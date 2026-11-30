@@ -60,3 +60,24 @@ through EAS (`eas.json`: `development`, `preview` APK, `production`):
 ```bash
 npx eas-cli build --platform android --profile preview
 ```
+
+## Over-the-air updates (EAS Update)
+
+`expo-updates` lets installed builds download new JavaScript and assets without a store release.
+`app.json` points `updates.url` at the EAS project and uses `runtimeVersion: { policy: "fingerprint" }`;
+each build profile in `eas.json` listens on the channel of the same name (`development`, `preview`,
+`production`).
+
+`.eas/workflows/publish-update.yml` publishes an update to the `preview` channel (EAS environment
+`preview`) on every push to `main`. To ship to production by hand:
+
+```bash
+npx eas-cli update --channel production --environment production --message "..."
+```
+
+- An update is built on EAS, not from `eas.json` build `env`, so `EXPO_PUBLIC_API_URL`,
+  `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` and `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` must be set as EAS
+  environment variables for `preview` and `production` (expo.dev > project > Environment variables).
+- An update only reaches builds with the same fingerprint. A native change (new native module or
+  config plugin, permission, native `app.json` setting, Expo SDK upgrade) changes the fingerprint and
+  needs a new `eas build`; builds made before `expo-updates` was added never receive updates.

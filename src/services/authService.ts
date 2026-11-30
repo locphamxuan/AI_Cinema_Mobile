@@ -77,7 +77,7 @@ class AuthService {
     const user = res.data?.user;
 
     if (res.success && token && user && user.role !== MEMBER_ROLE) {
-      // Creator, Reviewer, Staff and Admin work on the web portal, a studio on the Studio Web; end the session.
+      // Content Managers, Staff and Admins work on the web portal, a studio on the Studio Web; end the session.
       if (res.data.refreshToken) {
         await apiClient.post(API_ROUTES.AUTH.LOGOUT, { refreshToken: res.data.refreshToken }, AUTH_CALL);
       }

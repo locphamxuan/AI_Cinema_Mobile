@@ -6,13 +6,6 @@
 /** How the playback access was granted (MF-2 handoff access_type). */
 export type PlaybackAccessType = 'FREE_STARTER' | 'SUBSCRIPTION' | 'COIN_UNLOCK' | 'ADMIN_GRANT';
 
-/** One mid-roll cue still to play in the session and the ad shown when the playhead gets there. */
-export interface AdScheduleItem {
-  breakId: string;
-  positionSeconds: number;
-  ad: { id: string; title: string; mediaUrl: string; durationSeconds: number };
-}
-
 /** POST /playback/sessions */
 export interface StreamingSession {
   sessionId: string;
@@ -26,7 +19,6 @@ export interface StreamingSession {
   aiLabel: { type: string; text: string; displayLocation: string | null } | null;
   /** Saved position for the resume-or-restart question; absent when none. */
   resumePositionSeconds?: number;
-  adSchedule: AdScheduleItem[];
   reused?: boolean;
 }
 
@@ -53,6 +45,4 @@ export interface SessionState {
   status: string;
   positionSeconds: number;
   completed: boolean;
-  /** Heartbeat only: the break the playhead passed without playing it; the player plays it now. */
-  dueAdBreakId: string | null;
 }

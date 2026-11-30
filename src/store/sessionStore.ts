@@ -5,7 +5,6 @@ import { storage, STORAGE_KEYS } from '../lib/storage';
 import { adaptUserProfile } from '../lib/apiAdapter';
 import { MIN_PASSWORD } from '../lib/authForm';
 import { resetFailureMessage } from '../lib/passwordReset';
-import { isNewAccount } from '../lib/homeFeed';
 import { authService } from '../services';
 import { apiClient } from '../services/apiClient';
 import { changePasswordFailureMessage, profileFailureMessage } from '../lib/accountForm';
@@ -13,11 +12,12 @@ import type { BEUserDto, UpdateProfileRequestDto } from '../types/api';
 import type { UserProfile } from '../types/auth';
 import { useAccountStore } from './accountStore';
 import { useUiStore } from './uiStore';
+import { useGuestWatchStore } from './guestWatchStore';
 
 const NETWORK_ERROR = 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.';
 const errorMessage = (e: unknown) => (e instanceof Error && e.message) || NETWORK_ERROR;
 
-type AuthResult = { success: boolean; error?: string; redirectUrl?: string; role?: string };
+type AuthResult = { success: boolean; error?: string; role?: string };
 
 interface SessionState {
   isAuthenticated: boolean;
@@ -48,14 +48,15 @@ export function signOutEverywhere() {
 
 /**
  * Opens the member's session; whether they have a plan is the BE's answer (loadAccountData), not the profile's.
- * A just-opened account has nothing to recommend yet, so Home shows it "Phim mới" first.
+ * The films watched as a Guest on this device are forgotten: the member's own history is on the BE. A member who
+ * has not picked genres yet (a new account) is sent to the picker by GenreOnboardingGate.
  */
-async function startSession(user: BEUserDto, opensAccount = false) {
+async function startSession(user: BEUserDto) {
   const profile = adaptUserProfile(user);
   useAccountStore.getState().reset();
+  useGuestWatchStore.getState().clear();
   useSessionStore.setState({ isAuthenticated: true, user: { ...profile, role: 'user', isVIP: false } });
   useUiStore.getState().closeAuthModal();
-  if (opensAccount) useUiStore.getState().requestHomeTab('new');
   await useAccountStore.getState().loadAccountData();
 }
 
@@ -74,7 +75,7 @@ export const useSessionStore = create<SessionState>()(
           const res = await authService.login({ email: email.trim().toLowerCase(), password });
           if (res.success && res.data?.user) {
             await startSession(res.data.user);
-            return { success: true, redirectUrl: '/', role: 'user' };
+            return { success: true, role: 'user' };
           }
           return { success: false, error: res.message || 'Email hoặc mật khẩu chưa đúng.' };
         } catch (e) {
@@ -86,8 +87,7 @@ export const useSessionStore = create<SessionState>()(
         try {
           const res = await authService.googleLogin(acceptedTerms ? { idToken, acceptedTerms } : { idToken });
           if (res.success && res.data?.user) {
-            // The first Google sign-in opens the account (the BE answers no flag for it, only the creation time).
-            await startSession(res.data.user, isNewAccount(res.data.user.createdAt));
+            await startSession(res.data.user);
             return { success: true };
           }
           if (res.reason === 'GOOGLE_TERMS_REQUIRED') return { success: false, termsRequired: true };
@@ -110,7 +110,7 @@ export const useSessionStore = create<SessionState>()(
         try {
           const res = await authService.register({ fullName: trimmedName, email: trimmedEmail, password, dateOfBirth: trimmedDob, acceptedTerms: true });
           if (res.success && res.data?.user) {
-            await startSession(res.data.user, true);
+            await startSession(res.data.user);
             return { success: true };
           }
           return { success: false, error: res.message || 'Chưa tạo được tài khoản. Thử lại sau ít phút.' };

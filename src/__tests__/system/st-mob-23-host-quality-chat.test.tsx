@@ -4,18 +4,13 @@ import { enterRoom, serverSends } from './support/room';
 import { episodePlayer } from './support/watch';
 import { ROOM_EVENT } from '../../lib/roomEvents';
 
-describe('ST-MOB-23 Host ads, quality and chat', () => {
-  it('ST-MOB-23 makes members wait for the Host ad, follow the Host quality, and words refused chat lines in Vietnamese', async () => {
+describe('ST-MOB-23 Host quality and chat', () => {
+  it('ST-MOB-23 makes members follow the Host quality, keeps the AI label on top, and words refused chat lines in Vietnamese', async () => {
     await enterRoom();
-    const player = episodePlayer('ep-1');
+    expect(episodePlayer('ep-1')).toBeDefined();
 
-    // 1. The Host reached an ad: the member sees it paused, with no skip of their own.
-    await serverSends(ROOM_EVENT.AD_STATE, { active: true, title: 'Quảng cáo nước cam', durationSeconds: 15, startedAt: Date.now() });
-    expect(player.pause).toHaveBeenCalled();
-    expect(screen.getByText('Chờ chủ phòng bỏ qua quảng cáo')).toBeOnTheScreen();
+    // 1. The AI label stays on the shared screen (BR-10).
     expect(screen.getAllByTestId('ai-label-overlay')).toHaveLength(1);
-    await serverSends(ROOM_EVENT.AD_STATE, { active: false });
-    expect(screen.queryByText('Chờ chủ phòng bỏ qua quảng cáo')).toBeNull();
 
     // 2. The Host picked 720p: members follow and cannot change it.
     await serverSends(ROOM_EVENT.QUALITY_CHANGED, { quality: '720p' });

@@ -1,0 +1,18 @@
+# Publishes an over-the-air update to the `preview` channel on every push to main.
+# Only JS/asset changes reach installed apps this way; a native change (new native module, plugin,
+# permission or app.json native setting) changes the fingerprint runtime and needs a new EAS build.
+name: Publish preview update
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  publish_preview_update:
+    name: Publish preview update
+    type: update
+    # EAS environment variables (EXPO_PUBLIC_API_URL, EXPO_PUBLIC_GOOGLE_*) are read from `preview`.
+    environment: preview
+    params:
+      channel: preview

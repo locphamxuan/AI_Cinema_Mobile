@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { useAccountStore } from './accountStore';
 import type { Episode } from '../types/movie';
-import type { HomeTabKey } from '../lib/homeFeed';
 
 export type AuthModalMode = 'login' | 'register';
 
@@ -32,11 +31,14 @@ interface UiState {
   isChatModalOpen: boolean;
   setChatModalOpen: (open: boolean) => void;
 
-  /** A tab Home should switch to next (a new member starts on "Phim mới": nothing to recommend yet). */
-  homeTabRequest: HomeTabKey | null;
-  requestHomeTab: (tab: HomeTabKey | null) => void;
-  /** Hands the requested tab to Home, once. */
-  takeHomeTabRequest: () => HomeTabKey | null;
+  /**
+   * The episode a Guest tried to watch when the BE asked them to sign in: once signed in (or registered) the same
+   * screen asks the BE again for that episode, instead of the app jumping to Home. Dropped when they dismiss the form.
+   */
+  signInIntent: { gateId: string; episode: Episode } | null;
+  setSignInIntent: (intent: { gateId: string; episode: Episode } | null) => void;
+  /** Hands the waiting episode to the gate that asked for it, once. */
+  takeSignInIntent: (gateId: string) => Episode | null;
 
   /** Set when a purchase sends the member to top up; cleared when they go back to it or give up. */
   pendingPurchase: PurchaseIntent | null;
@@ -67,12 +69,13 @@ export const useUiStore = create<UiState>()((set, get) => ({
   isChatModalOpen: false,
   setChatModalOpen: (open) => set({ isChatModalOpen: open }),
 
-  homeTabRequest: null,
-  requestHomeTab: (tab) => set({ homeTabRequest: tab }),
-  takeHomeTabRequest: () => {
-    const tab = get().homeTabRequest;
-    if (tab) set({ homeTabRequest: null });
-    return tab;
+  signInIntent: null,
+  setSignInIntent: (intent) => set({ signInIntent: intent }),
+  takeSignInIntent: (gateId) => {
+    const intent = get().signInIntent;
+    if (!intent || intent.gateId !== gateId) return null;
+    set({ signInIntent: null });
+    return intent.episode;
   },
 
   pendingPurchase: null,

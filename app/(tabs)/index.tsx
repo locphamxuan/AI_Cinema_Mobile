@@ -8,15 +8,15 @@ import { HomeTabBar } from '../../src/components/home/HomeTabBar';
 import { PosterGrid } from '../../src/components/home/PosterGrid';
 import { RankingList } from '../../src/components/home/RankingList';
 import { useTheme } from '../../src/theme';
-import { useSessionStore, useAccountStore, useCatalogStore, useUiStore, loadInitialData } from '../../src/store';
+import { useSessionStore, useAccountStore, useCatalogStore, loadInitialData } from '../../src/store';
 import { movieService } from '../../src/services';
-import { useHomeRecommendations } from '../../src/hooks/useHomeRecommendations';
+import { useHomeFeed } from '../../src/hooks/useHomeFeed';
+import { RecommendationRail } from '../../src/components/movie/RecommendationRail';
+import { continueEpisodeOf, homeSections } from '../../src/lib/homeSections';
 import { LoadError } from '../../src/components/common/LoadError';
-import { ALL_GENRES, collectGenres, filterByGenre, newestFirst, suggestionPage, type HomeTabKey } from '../../src/lib/homeFeed';
+import { ALL_GENRES, collectGenres, filterByGenre, newestFirst, type HomeTabKey } from '../../src/lib/homeFeed';
 import { Movie } from '../../src/types/movie';
 import { styles } from '../../src/styles/screens/tabs/index.styles';
-
-const RECOMMEND_SIZE = 9;
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -25,21 +25,12 @@ export default function HomeScreen() {
   const { isAuthenticated, user } = useSessionStore();
   const { loadDailyReward } = useAccountStore();
   const { movies } = useCatalogStore();
-  const recommendations = useHomeRecommendations(isAuthenticated, user?.id);
+  const home = useHomeFeed(isAuthenticated, user?.id);
 
   const [tab, setTab] = useState<HomeTabKey>('recommend');
   const [genre, setGenre] = useState(ALL_GENRES);
-  const [page, setPage] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const [ranked, setRanked] = useState<Movie[]>([]);
-  const homeTabRequest = useUiStore((s) => s.homeTabRequest);
-
-  // A tab asked for from elsewhere: a member who just opened their account starts on "Phim mới". The tab follows
-  // the request while rendering, then the request is used up, so the member can change tabs right after.
-  if (homeTabRequest && homeTabRequest !== tab) setTab(homeTabRequest);
-  useEffect(() => {
-    if (homeTabRequest) useUiStore.getState().takeHomeTabRequest();
-  }, [homeTabRequest]);
 
   const loadRanking = () =>
     movieService.ranking().then((res) => {
@@ -64,23 +55,28 @@ export default function HomeScreen() {
   const newest = useMemo(() => newestFirst(movies), [movies]);
   const byGenre = useMemo(() => filterByGenre(movies, genre), [movies, genre]);
 
-  const pool = recommendations.movies;
-  const recommended = useMemo(() => suggestionPage(pool, page, RECOMMEND_SIZE), [pool, page]);
-  // Why these picks, in the BE's own words (BR-68), not guessed on the phone.
-  const reason = pool.find((movie) => movie.recommendReason)?.recommendReason;
+  // Owner's Home rules (2026-11-30): the BE decides which sections a Member or a Guest gets; empty ones are not drawn.
+  const sections = useMemo(() => homeSections(home.feed), [home.feed]);
 
   const onRefresh = async () => {
     setRefreshing(true);
     await Promise.all([
       loadInitialData(),
       tab === 'ranking' ? loadRanking() : undefined,
-      recommendations.reload(),
+      home.reload(),
     ]);
     setRefreshing(false);
   };
 
   const openMovie = (movie: Movie) => {
     router.push({ pathname: '/movie/[id]', params: { id: movie.id } });
+  };
+
+  // "Đang xem dở" reopens the episode the member stopped on; the watch screen still asks the BE for access.
+  const resumeMovie = (movie: Movie) => {
+    const episodeId = continueEpisodeOf(home.feed, movie.id);
+    if (!episodeId) return openMovie(movie);
+    router.push({ pathname: '/watch/[id]', params: { id: movie.id, episodeId } });
   };
 
   return (
@@ -103,17 +99,17 @@ export default function HomeScreen() {
       >
         {tab === 'recommend' && (
           <>
-            {pool.length > 0 && (
-              <View style={styles.recommendHead}>
-                <Text style={[styles.recommendTitle, { color: colors.text }]}>
-                  {isAuthenticated ? 'Đề xuất dành riêng cho bạn' : 'Đề xuất nổi bật hôm nay'}
-                </Text>
-                {reason ? <Text style={[styles.recommendNote, { color: colors.textMuted }]}>{reason}</Text> : null}
-              </View>
-            )}
-            {recommendations.error && pool.length === 0 ? (
-              <LoadError message={recommendations.error} onRetry={() => void recommendations.reload()} />
-            ) : !recommendations.loading && pool.length === 0 && movies.length > 0 ? (
+            {sections.map((section) => (
+              <RecommendationRail
+                key={section.key}
+                title={section.title}
+                movies={section.movies}
+                onMoviePress={section.key === 'continue' ? resumeMovie : openMovie}
+              />
+            ))}
+            {home.error && sections.length === 0 ? (
+              <LoadError message={home.error} onRetry={() => void home.reload()} />
+            ) : !home.loading && sections.length === 0 && movies.length > 0 ? (
               <View style={styles.emptyBox}>
                 <Text style={[styles.empty, styles.emptyInBox, { color: colors.textMuted }]}>
                   Chưa có phim để đề xuất. Xem thử vài phim mới, các đề xuất sẽ hiện ở đây.
@@ -126,23 +122,7 @@ export default function HomeScreen() {
                   <Text style={[styles.moreText, { color: colors.white }]}>Xem phim mới</Text>
                 </TouchableOpacity>
               </View>
-            ) : (
-              <PosterGrid movies={recommended} onMoviePress={openMovie} />
-            )}
-            {pool.length > 0 && (
-              <View style={styles.moreRow}>
-                <TouchableOpacity style={[styles.moreBtn, { backgroundColor: colors.card }]} onPress={() => setTab('new')}>
-                  <Text style={[styles.moreText, { color: colors.textSecondary }]}>Xem thêm</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.moreBtn, { backgroundColor: colors.card, opacity: pool.length <= RECOMMEND_SIZE ? 0.45 : 1 }]}
-                  onPress={() => setPage((p) => p + 1)}
-                  disabled={pool.length <= RECOMMEND_SIZE}
-                >
-                  <Text style={[styles.moreText, { color: colors.textSecondary }]}>Đổi mới</Text>
-                </TouchableOpacity>
-              </View>
-            )}
+            ) : null}
           </>
         )}
 

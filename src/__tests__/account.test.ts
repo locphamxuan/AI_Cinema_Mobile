@@ -80,6 +80,7 @@ describe('change password', () => {
     });
     expect(passwordChangeErrors({ current: 'abc12345', next: 'abc12345', confirm: 'abc12345' }).next).toContain('khác');
     expect(passwordChangeErrors({ current: 'old12345', next: 'new12345', confirm: 'new12345' })).toEqual({});
+    expect(passwordChangeErrors({ current: 'x'.repeat(73), next: 'new12345', confirm: 'new12345' }).current).toBe('Mật khẩu dài tối đa 72 ký tự.');
   });
 
   it('names a wrong current password and a Google account', () => {

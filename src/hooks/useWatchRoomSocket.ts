@@ -3,7 +3,7 @@ import { io, type Socket } from 'socket.io-client';
 import { API_CONFIG } from '../constants/config';
 import { apiClient } from '../services/apiClient';
 import { CHAT_KEEP, CHAT_REJECTED_NOTICE, NOTICES, ROOM_EVENT, roomErrorCode, roomErrorNotice } from '../lib/roomEvents';
-import type { RoomAdState, RoomChatMessage, RoomPlaybackState, RoomScreen, RoomSync, WatchRoom } from '../types/watchRoom';
+import type { RoomChatMessage, RoomPlaybackState, RoomScreen, RoomSync, WatchRoom } from '../types/watchRoom';
 
 export { ROOM_EVENT };
 
@@ -32,8 +32,6 @@ export interface WatchRoomLive {
   closed: boolean;
   /** The room chat, oldest first (the latest 50 lines). */
   chat: RoomChatMessage[];
-  /** The Host's ad the whole room is watching; members wait for the Host to skip it. */
-  ad: RoomAdState;
   /** The stream quality the Host picked for everyone (`auto` = adaptive). */
   quality: string;
 }
@@ -58,7 +56,6 @@ export function useWatchRoomSocket(
     notice: null,
     closed: false,
     chat: [],
-    ad: { active: false },
     quality: 'auto',
   });
 
@@ -128,7 +125,7 @@ export function useWatchRoomSocket(
         socket?.emit(ROOM_EVENT.SCREEN_STATE, { roomId });
       });
       socket.on(ROOM_EVENT.SCREEN, (screen: RoomScreen) =>
-        patch({ chat: screen.chat ?? [], ad: screen.ad ?? { active: false }, quality: screen.quality ?? 'auto' }),
+        patch({ chat: screen.chat ?? [], quality: screen.quality ?? 'auto' }),
       );
       socket.on(ROOM_EVENT.CHAT_MESSAGE, (message: RoomChatMessage) =>
         setLive((prev) => ({ ...prev, chat: [...prev.chat, message].slice(-CHAT_KEEP) })),
@@ -136,7 +133,6 @@ export function useWatchRoomSocket(
       socket.on(ROOM_EVENT.CHAT_REJECTED, ({ reason }: { reason?: string }) =>
         patch({ notice: CHAT_REJECTED_NOTICE[reason ?? ''] ?? 'Chưa gửi được tin nhắn.' }),
       );
-      socket.on(ROOM_EVENT.AD_STATE, (ad: RoomAdState) => patch({ ad }));
       socket.on(ROOM_EVENT.QUALITY_CHANGED, ({ quality }: { quality: string }) => patch({ quality }));
       const onSync = (sync: RoomSync) => patch({ lastSync: sync, voteOpen: false });
       socket.on(ROOM_EVENT.SYNC_PLAYBACK, onSync);
@@ -150,7 +146,6 @@ export function useWatchRoomSocket(
           hostUserId: newHostUserId,
           notice: NOTICES[ROOM_EVENT.HOST_CHANGED],
           voteOpen: false,
-          ad: { active: false },
         }),
       );
       for (const event of [ROOM_EVENT.HOST_DISCONNECTED, ROOM_EVENT.HOST_RECONNECTED, ROOM_EVENT.EPISODE_ENDED]) {
@@ -206,16 +201,11 @@ export function useWatchRoomSocket(
   const voteHost = useCallback(() => socketRef.current?.emit(ROOM_EVENT.VOTE_HOST, { roomId }), [roomId]);
   const leave = useCallback(() => socketRef.current?.emit(ROOM_EVENT.LEAVE, { roomId }), [roomId]);
   const sendChat = useCallback((text: string) => socketRef.current?.emit(ROOM_EVENT.CHAT, { roomId, text }), [roomId]);
-  /** Host only: the BE looks the ad up in the Host's own session by breakId and mirrors it to the room. */
-  const sendAd = useCallback(
-    (active: boolean, breakId?: string) => socketRef.current?.emit(ROOM_EVENT.AD_BREAK, { roomId, active, breakId }),
-    [roomId],
-  );
   /** Host only: `auto` or a rendition name such as `720p`. */
   const sendQuality = useCallback(
     (quality: string) => socketRef.current?.emit(ROOM_EVENT.QUALITY, { roomId, quality }),
     [roomId],
   );
 
-  return { live, sendPlayback, voteHost, leave, invite, sendChat, sendAd, sendQuality };
+  return { live, sendPlayback, voteHost, leave, invite, sendChat, sendQuality };
 }
