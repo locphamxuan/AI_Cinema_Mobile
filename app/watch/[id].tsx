@@ -5,6 +5,7 @@ import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAccountStore, useCatalogStore, useSessionStore, useUiStore } from '../../src/store';
+import { useGuestWatchStore } from '../../src/store/guestWatchStore';
 import { useEpisodeGate } from '../../src/hooks/useEpisodeGate';
 import { useMovieWithEpisodes } from '../../src/hooks/useMovieWithEpisodes';
 import { LoadError } from '../../src/components/common/LoadError';
@@ -68,6 +69,13 @@ export default function WatchScreen() {
     if (currentActiveEpisode.episodeNumber < lastEpisodeNumber) return;
     loadAfter();
   }, [isAuthenticated, currentActiveEpisode, lastEpisodeNumber, loadAfter]);
+
+  // A Guest's film counts as watched once an episode of it is seen to 90 % or its end; Home sends the list to the BE
+  // for "Phim tương tự". A member's history is the BE's own, so nothing is kept on the phone for them.
+  const movieId = movie?.id;
+  const onWatched = useCallback(() => {
+    if (!isAuthenticated && movieId) useGuestWatchStore.getState().remember(movieId);
+  }, [isAuthenticated, movieId]);
 
   // BR-69: the lobby opens the room on this episode (the BE checks the Host's own right to watch it) and invites friends.
   const startWatchParty = useCallback(() => {
@@ -177,6 +185,7 @@ export default function WatchScreen() {
         audioLabel={tracks.length > 0 ? languageName(movie.language) : undefined}
         onStarted={countView}
         onFinished={onFinished}
+        onWatched={onWatched}
       />
 
       <ScrollView ref={scrollViewRef} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 + insets.bottom }}>
