@@ -2,7 +2,6 @@ import React from 'react';
 import { Modal, Pressable, Text, TouchableOpacity, View, FlatList } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../theme';
-import { useUiStore } from '../../store/uiStore';
 import { styles } from '../../styles/screens/watchParty.styles';
 
 interface Participant {

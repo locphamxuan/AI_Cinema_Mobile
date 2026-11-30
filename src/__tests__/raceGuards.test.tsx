@@ -51,8 +51,8 @@ describe('leaving a watch room', () => {
     expect(mockRouter.back).not.toHaveBeenCalled();
     await answerDialog('Chuyển quyền');
     await settle();
-    expect(shownDialog()?.title).toBe('Chọn chủ phòng mới');
-    await answerDialog('Lan Anh');
+    expect(screen.getByText('Chọn chủ phòng mới')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByLabelText('Chuyển quyền cho Lan Anh'));
     await settle();
     expect(api.called('POST /watch-rooms/r-1/leave')[0].body).toEqual({
       action: 'TRANSFER',
