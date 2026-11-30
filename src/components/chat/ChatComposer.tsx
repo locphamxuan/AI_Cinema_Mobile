@@ -6,7 +6,7 @@ import type { ThemeColors } from '../../theme';
 import { styles } from '../../styles/components/chat/ChatModal.styles';
 
 /** The BE takes a support message of 1 to 4000 characters (SendSupportMessageRequestDto). */
-export const SUPPORT_MESSAGE_MAX = 4000;
+const SUPPORT_MESSAGE_MAX = 4000;
 
 interface ChatComposerProps {
   colors: ThemeColors;
