@@ -21,7 +21,7 @@ export const MEMBER_NOTIFICATION_TABS: MemberNotificationTab[] = [
   {
     key: 'plan',
     label: 'Gói Tháng',
-    types: ['SUB_RENEWED', 'SUB_RENEWAL_FAILED', 'SUB_EXPIRING', 'SUBSCRIPTION_CANCELLED'],
+    types: ['SUB_RENEWED', 'SUB_RENEWAL_FAILED', 'SUBSCRIPTION_CANCELLED'],
   },
   { key: 'movies', label: 'Phim và quà', types: ['EPISODE_ACCESS_REFUNDED', 'REWARD_SPIN_WON'] },
   { key: 'social', label: 'Xem nhóm và hỗ trợ', types: ['ROOM_INVITE', 'SUPPORT_AGENT_REPLIED', 'SUPPORT_CASE_CLOSED'] },

@@ -18,6 +18,7 @@ describe('member notification routing', () => {
       expect(types).toContain(type);
     }
     expect(types).not.toContain('COIN_ADJUSTED');
+    expect(types).not.toContain('SUB_EXPIRING');
     expect(notificationIcon('ROOM_INVITE')).toBe('people-outline');
     expect(notificationIcon('SUPPORT_CASE_CLOSED')).toBe('chatbubbles-outline');
   });
