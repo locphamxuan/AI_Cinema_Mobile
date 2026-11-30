@@ -47,8 +47,6 @@ describe('ST-MOB-28 Player settings sheet on a small phone', () => {
         audioLabel="Âm thanh gốc của phim"
         onHostAction={() => undefined}
         onEnded={() => undefined}
-        roomAd={{ active: false }}
-        onAdChange={() => undefined}
         quality="auto"
         onQualityChange={() => undefined}
       />,

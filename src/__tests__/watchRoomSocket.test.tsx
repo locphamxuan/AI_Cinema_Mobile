@@ -36,12 +36,12 @@ describe('useWatchRoomSocket shared screen (BR-69)', () => {
   });
   afterEach(() => act(() => root.unmount()));
 
-  it('asks for the room screen once joined and catches up on quality, ad and chat', () => {
+  it('asks for the room screen once joined and catches up on quality and chat', () => {
     fire(ROOM_EVENT.JOINED, { room: { id: 'r1', hostUserId: 'h', participantCount: 2 } });
     expect(mockEmit).toHaveBeenCalledWith(ROOM_EVENT.SCREEN_STATE, { roomId: 'r1' });
     const chat = [{ id: '1', userId: 'h', fullName: 'Host', text: 'hi', sentAt: 1 }];
-    fire(ROOM_EVENT.SCREEN, { quality: '720p', ad: { active: true, title: 'Ad' }, chat });
-    expect(probe.hook!.live).toMatchObject({ quality: '720p', ad: { active: true }, chat });
+    fire(ROOM_EVENT.SCREEN, { quality: '720p', chat });
+    expect(probe.hook!.live).toMatchObject({ quality: '720p', chat });
   });
 
   it('appends chat lines, explains a refused one, and sends with the room id', () => {
@@ -55,18 +55,12 @@ describe('useWatchRoomSocket shared screen (BR-69)', () => {
     expect(mockEmit).toHaveBeenCalledWith(ROOM_EVENT.CHAT, { roomId: 'r1', text: 'hello' });
   });
 
-  it('follows the Host ad and quality, and drops the ad when the Host changes', () => {
-    fire(ROOM_EVENT.AD_STATE, { active: true, mediaUrl: 'https://cdn/ad.mp4' });
-    expect(probe.hook!.live.ad.active).toBe(true);
+  it('follows the Host quality and sends the Host pick with the room id', () => {
     fire(ROOM_EVENT.QUALITY_CHANGED, { quality: '480p' });
     expect(probe.hook!.live.quality).toBe('480p');
-    fire(ROOM_EVENT.HOST_CHANGED, { newHostUserId: 'm' });
-    expect(probe.hook!.live.ad.active).toBe(false);
     act(() => {
-      probe.hook!.sendAd(true, 'b1');
       probe.hook!.sendQuality('1080p');
     });
-    expect(mockEmit).toHaveBeenCalledWith(ROOM_EVENT.AD_BREAK, { roomId: 'r1', active: true, breakId: 'b1' });
     expect(mockEmit).toHaveBeenCalledWith(ROOM_EVENT.QUALITY, { roomId: 'r1', quality: '1080p' });
   });
 });
