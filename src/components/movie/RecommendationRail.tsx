@@ -36,6 +36,11 @@ export const RecommendationRail: React.FC<RecommendationRailProps> = ({ title, c
             <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>
               {item.title}
             </Text>
+            {item.recommendReason ? (
+              <Text style={[styles.reason, { color: colors.textSecondary }]} numberOfLines={2}>
+                {item.recommendReason}
+              </Text>
+            ) : null}
           </TouchableOpacity>
         )}
       />
