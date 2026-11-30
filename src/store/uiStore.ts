@@ -38,6 +38,15 @@ interface UiState {
   /** Hands the requested tab to Home, once. */
   takeHomeTabRequest: () => HomeTabKey | null;
 
+  /**
+   * The episode a Guest tried to watch when the BE asked them to sign in: once signed in (or registered) the same
+   * screen asks the BE again for that episode, instead of the app jumping to Home. Dropped when they dismiss the form.
+   */
+  signInIntent: { gateId: string; episode: Episode } | null;
+  setSignInIntent: (intent: { gateId: string; episode: Episode } | null) => void;
+  /** Hands the waiting episode to the gate that asked for it, once. */
+  takeSignInIntent: (gateId: string) => Episode | null;
+
   /** Set when a purchase sends the member to top up; cleared when they go back to it or give up. */
   pendingPurchase: PurchaseIntent | null;
   setPendingPurchase: (intent: PurchaseIntent | null) => void;
@@ -73,6 +82,15 @@ export const useUiStore = create<UiState>()((set, get) => ({
     const tab = get().homeTabRequest;
     if (tab) set({ homeTabRequest: null });
     return tab;
+  },
+
+  signInIntent: null,
+  setSignInIntent: (intent) => set({ signInIntent: intent }),
+  takeSignInIntent: (gateId) => {
+    const intent = get().signInIntent;
+    if (!intent || intent.gateId !== gateId) return null;
+    set({ signInIntent: null });
+    return intent.episode;
   },
 
   pendingPurchase: null,

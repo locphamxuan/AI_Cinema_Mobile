@@ -17,7 +17,7 @@ import { useUiStore } from './uiStore';
 const NETWORK_ERROR = 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.';
 const errorMessage = (e: unknown) => (e instanceof Error && e.message) || NETWORK_ERROR;
 
-type AuthResult = { success: boolean; error?: string; redirectUrl?: string; role?: string };
+type AuthResult = { success: boolean; error?: string; role?: string };
 
 interface SessionState {
   isAuthenticated: boolean;
@@ -74,7 +74,7 @@ export const useSessionStore = create<SessionState>()(
           const res = await authService.login({ email: email.trim().toLowerCase(), password });
           if (res.success && res.data?.user) {
             await startSession(res.data.user);
-            return { success: true, redirectUrl: '/', role: 'user' };
+            return { success: true, role: 'user' };
           }
           return { success: false, error: res.message || 'Email hoặc mật khẩu chưa đúng.' };
         } catch (e) {
