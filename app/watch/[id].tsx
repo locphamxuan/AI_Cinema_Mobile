@@ -105,7 +105,7 @@ export default function WatchScreen() {
     showDialog(title, 'Tài khoản của bạn chưa đủ 18 tuổi nên chưa xem được tập này.');
   };
 
-  // MF-3: a granted episode plays through a streaming session (ads, stream limit, progress).
+  // MF-3: a granted episode plays through a streaming session (stream limit, progress).
   const play = async (ep: Episode) => {
     // One session at a time: a second one opened meanwhile would never be stopped and hold a stream slot.
     if (openingRef.current) return;

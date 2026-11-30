@@ -22,7 +22,7 @@ export interface AccessDecision {
   source: AccessSourceName;
   actorType: 'GUEST' | 'MEMBER';
   planCode?: string;
-  /** @deprecated Bypasses Main Flow 3 (ads, stream limit, progress); the player opens a playback session. */
+  /** @deprecated Bypasses Main Flow 3 (stream limit, progress); the player opens a playback session. */
   streamUrl?: string;
   accessMethods: AccessMethod[];
   availability?: 'AVAILABLE' | 'UNDER_REVISION' | 'MEDIA_NOT_READY';

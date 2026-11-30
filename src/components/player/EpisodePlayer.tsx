@@ -20,7 +20,7 @@ import { PlayerControls } from './PlayerControls';
 import { PlayerSettingsSheet } from './PlayerSettingsSheet';
 import { AiLabelOverlay } from './AiLabelOverlay';
 import { FullscreenStage } from './FullscreenStage';
-import { AdBreakOverlay, ResumePrompt } from './PlaybackOverlays';
+import { ResumePrompt } from './PlaybackOverlays';
 import { NetworkOverlay } from './NetworkOverlay';
 import { styles } from '../../styles/components/player/EpisodePlayer.styles';
 const HIDE_CONTROLS_MS = 3000;
@@ -28,7 +28,7 @@ const HIDE_CONTROLS_MS = 3000;
 interface EpisodePlayerProps {
   /** The session's stream once Main Flow 3 opened one; empty until the viewer presses play. */
   streamUrl: string;
-  /** The streaming session the stream belongs to: ads, heartbeat and the resume point. */
+  /** The streaming session the stream belongs to: heartbeat and the resume point. */
   session?: StreamingSession;
   posterUrl: string;
   /** AI label text that stays on the picture while the video plays (BR-10). */
@@ -143,7 +143,7 @@ function StreamPlayer(props: StreamPlayerProps) {
           </Text>
         </View>
       ) : null}
-      {controls && !playback.activeAd && (
+      {controls && (
         <PlayerControls
           currentTime={currentTime}
           duration={duration}
@@ -157,12 +157,9 @@ function StreamPlayer(props: StreamPlayerProps) {
           onToggleFullscreen={() => touched(toggleFullscreen)()}
         />
       )}
-      {!playback.activeAd ? <NetworkOverlay health={health} /> : null}
-      {playback.resumeAt !== null && !playback.activeAd ? (
+      <NetworkOverlay health={health} />
+      {playback.resumeAt !== null ? (
         <ResumePrompt at={playback.resumeAt} onAnswer={playback.answerResume} />
-      ) : null}
-      {playback.activeAd ? (
-        <AdBreakOverlay key={playback.activeAd.breakId} cue={playback.activeAd} onEnded={playback.adEnded} onDone={playback.finishAd} />
       ) : null}
       <AiLabelOverlay text={aiLabel} />
     </View>
