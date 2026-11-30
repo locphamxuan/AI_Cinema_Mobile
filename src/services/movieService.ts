@@ -1,4 +1,3 @@
-import { recommendationService } from './recommendationService';
 import { apiClient } from './apiClient';
 import { API_ROUTES } from '../constants/apiRoutes';
 import { adaptApiMovieToMovie, adaptApiEpisodeToEpisode } from '../lib/apiAdapter';
@@ -37,11 +36,6 @@ class MovieService {
   async ranking(): Promise<ApiResponse<Movie[]>> {
     const res = await apiClient.get<CatalogMovieDto[]>(API_ROUTES.MOVIES.RANKING);
     return { ...res, data: res.success && Array.isArray(res.data) ? res.data.map(adaptApiMovieToMovie) : [] };
-  }
-
-  /** Personalized AI recommendations for the signed-in member (BR-68, behavior-based). */
-  recommendations(): Promise<ApiResponse<Movie[]>> {
-    return recommendationService.forYou();
   }
 
   async getMovieDetail(id: string): Promise<ApiResponse<Movie>> {

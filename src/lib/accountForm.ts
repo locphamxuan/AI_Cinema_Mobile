@@ -1,5 +1,5 @@
 import type { ApiResponse } from '../types/api';
-import { PASSWORD_RULE_ERROR, formatDobDisplay, isAtLeast18, normalizeDateOfBirth, passwordOk } from './authForm';
+import { MAX_PASSWORD, PASSWORD_RULE_ERROR, PASSWORD_TOO_LONG, formatDobDisplay, isAtLeast18, normalizeDateOfBirth, passwordOk } from './authForm';
 import { SAME_PASSWORD_MESSAGE, TOO_MANY_MESSAGE } from './passwordReset';
 
 /** Same shape as the BE rule: an optional +, then 8 to 15 digits with spaces or dots between them. */
@@ -82,6 +82,7 @@ export type PasswordChangeErrors = Partial<Record<keyof PasswordChangeForm, stri
 export function passwordChangeErrors(form: PasswordChangeForm): PasswordChangeErrors {
   const errors: PasswordChangeErrors = {};
   if (!form.current) errors.current = 'Nhập mật khẩu đang dùng.';
+  else if (form.current.length > MAX_PASSWORD) errors.current = PASSWORD_TOO_LONG;
   if (!passwordOk(form.next)) errors.next = PASSWORD_RULE_ERROR;
   else if (form.next === form.current) errors.next = SAME_PASSWORD_MESSAGE;
   if (form.confirm !== form.next) errors.confirm = 'Hai mật khẩu chưa giống nhau.';

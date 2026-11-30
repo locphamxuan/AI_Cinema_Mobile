@@ -3,6 +3,12 @@
     "name": "AI Cinema",
     "slug": "ai-cinema-mobile",
     "version": "1.0.0",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/3522947a-ce50-44e7-b768-8d160b12f126"
+    },
     "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "aicinema",

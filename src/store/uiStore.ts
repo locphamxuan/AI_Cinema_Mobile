@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { useAccountStore } from './accountStore';
 import type { Episode } from '../types/movie';
-import type { HomeTabKey } from '../lib/homeFeed';
 
 export type AuthModalMode = 'login' | 'register';
 
@@ -31,12 +30,6 @@ interface UiState {
   setTopUpModalOpen: (open: boolean) => void;
   isChatModalOpen: boolean;
   setChatModalOpen: (open: boolean) => void;
-
-  /** A tab Home should switch to next (a new member starts on "Phim mới": nothing to recommend yet). */
-  homeTabRequest: HomeTabKey | null;
-  requestHomeTab: (tab: HomeTabKey | null) => void;
-  /** Hands the requested tab to Home, once. */
-  takeHomeTabRequest: () => HomeTabKey | null;
 
   /**
    * The episode a Guest tried to watch when the BE asked them to sign in: once signed in (or registered) the same
@@ -75,14 +68,6 @@ export const useUiStore = create<UiState>()((set, get) => ({
   setTopUpModalOpen: (open) => set({ isTopUpModalOpen: open }),
   isChatModalOpen: false,
   setChatModalOpen: (open) => set({ isChatModalOpen: open }),
-
-  homeTabRequest: null,
-  requestHomeTab: (tab) => set({ homeTabRequest: tab }),
-  takeHomeTabRequest: () => {
-    const tab = get().homeTabRequest;
-    if (tab) set({ homeTabRequest: null });
-    return tab;
-  },
 
   signInIntent: null,
   setSignInIntent: (intent) => set({ signInIntent: intent }),

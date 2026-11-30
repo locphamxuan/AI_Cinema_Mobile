@@ -53,7 +53,7 @@ export const decision = (episodeId: string, overrides: Record<string, unknown> =
 export const granted = (episodeId: string, source = 'FREE_STARTER') =>
   decision(episodeId, { accessGranted: true, source, accessMethods: [], nextAction: 'HANDOFF_TO_PLAYBACK' });
 
-/** POST /playback/sessions: the stream, the AI label (BR-10) and the ad slots of the plan. */
+/** POST /playback/sessions: the stream, the AI label (BR-10) and the resume point. */
 export const streamingSession = (episodeId: string, overrides: Record<string, unknown> = {}) => ({
   sessionId: `s-${episodeId}`,
   episodeId,
@@ -62,7 +62,6 @@ export const streamingSession = (episodeId: string, overrides: Record<string, un
   status: 'ACTIVE',
   stream: { masterUrl: `https://cdn.test/${episodeId}/master.m3u8`, qualities: ['720p'], durationSeconds: 1200 },
   aiLabel: { type: 'AI_GENERATED', text: 'Nội dung được tạo bằng AI', displayLocation: 'TOP_RIGHT' },
-  adSchedule: [],
   ...overrides,
 });
 

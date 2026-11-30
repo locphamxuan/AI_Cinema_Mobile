@@ -153,13 +153,10 @@ describe('usePlaybackSession', () => {
     sessionId: 's1',
     stream: { masterUrl: 'u', qualities: [], durationSeconds: 600 },
     resumePositionSeconds: 90,
-    adSchedule: [{ breakId: 'b1', positionSeconds: 30, ad: { id: 'a', title: 'Ad', mediaUrl: 'm', durationSeconds: 5 } }],
   } as unknown as StreamingSession;
 
   const spies = () => ({
     stop: jest.spyOn(playbackService, 'stop').mockResolvedValue(ok({} as never)),
-    adStarted: jest.spyOn(playbackService, 'adStarted').mockResolvedValue(ok(undefined)),
-    adFinished: jest.spyOn(playbackService, 'adFinished').mockResolvedValue(ok(undefined)),
   });
   const player = mockPlayer as unknown as VideoPlayer;
   const useSession = (currentTime: number) => usePlaybackSession(player, session, currentTime);
@@ -172,48 +169,6 @@ describe('usePlaybackSession', () => {
     hook.rerender(12.7);
     hook.unmount();
     expect(stop).toHaveBeenCalledWith('s1', 12);
-  });
-
-  it('pauses at a mid-roll cue with the current position, records the end of the ad, then resumes', () => {
-    const { adStarted, adFinished } = spies();
-    const hook = renderHook(useSession, 10 as number);
-    hook.rerender(30.4);
-    expect(adStarted).toHaveBeenCalledWith('s1', 'b1', 30);
-    expect(mockPlayer.pause).toHaveBeenCalledTimes(1);
-    expect(hook.last().activeAd?.breakId).toBe('b1');
-
-    act(() => hook.last().adEnded());
-    expect(adFinished).toHaveBeenCalledWith('s1', 'b1');
-    // The ad is over but the episode waits for "Bỏ qua quảng cáo".
-    expect(mockPlayer.play).not.toHaveBeenCalled();
-    act(() => hook.last().finishAd());
-    expect(mockPlayer.play).toHaveBeenCalledTimes(1);
-    expect(hook.last().activeAd).toBeNull();
-
-    // Seeking back over the cue never plays it again.
-    hook.rerender(5);
-    hook.rerender(31);
-    expect(adStarted).toHaveBeenCalledTimes(1);
-    hook.unmount();
-  });
-
-  it('resumes without a completed view when the ad could not play', () => {
-    const { adFinished } = spies();
-    const hook = renderHook(useSession, 31 as number);
-    act(() => hook.last().finishAd());
-    expect(adFinished).not.toHaveBeenCalled();
-    expect(mockPlayer.play).toHaveBeenCalledTimes(1);
-    hook.unmount();
-  });
-
-  it('never plays an ad of its own for a watch-room member (the room sees the Host ad)', () => {
-    const { adStarted } = spies();
-    const hook = renderHook((t: number) => usePlaybackSession(player, session, t, false), 10 as number);
-    hook.rerender(30.4);
-    expect(adStarted).not.toHaveBeenCalled();
-    expect(mockPlayer.pause).not.toHaveBeenCalled();
-    expect(hook.last().activeAd).toBeNull();
-    hook.unmount();
   });
 
   it('seeks to the saved position only when the viewer accepts', () => {

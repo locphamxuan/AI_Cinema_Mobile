@@ -40,7 +40,7 @@ export default function WatchPartyScreen() {
   const [isLastEpisode, setIsLastEpisode] = useState(false);
   const after = useAfterWatching(session?.movieId, session?.episodeId);
   const loadAfter = after.load;
-  const { live, sendPlayback, voteHost, invite, sendChat, sendAd, sendQuality } = useWatchRoomSocket(roomId, {
+  const { live, sendPlayback, voteHost, invite, sendChat, sendQuality } = useWatchRoomSocket(roomId, {
     enabled: access.status === 'allowed',
   });
 
@@ -262,8 +262,6 @@ export default function WatchPartyScreen() {
             audioLabel="Âm thanh gốc của phim"
             onHostAction={onHostAction}
             onEnded={onEnded}
-            roomAd={live.ad}
-            onAdChange={sendAd}
             quality={live.quality}
             onQualityChange={sendQuality}
           />

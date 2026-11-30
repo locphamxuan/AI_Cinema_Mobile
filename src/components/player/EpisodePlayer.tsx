@@ -8,6 +8,8 @@ import { usePlaybackSession } from '../../hooks/usePlaybackSession';
 import { useSubtitleCues } from '../../hooks/useSubtitleCues';
 import { useStreamQuality } from '../../hooks/useStreamQuality';
 import { usePlayerHealth } from '../../hooks/usePlayerHealth';
+import { useSeenThrough } from '../../hooks/useSeenThrough';
+import { GUEST_WATCHED_RATIO } from '../../lib/guestWatched';
 import { lockLandscape, lockPortrait } from '../../lib/orientation';
 import { seekTarget } from '../../lib/seek';
 import { cueAt } from '../../lib/vtt';
@@ -18,7 +20,7 @@ import { PlayerControls } from './PlayerControls';
 import { PlayerSettingsSheet } from './PlayerSettingsSheet';
 import { AiLabelOverlay } from './AiLabelOverlay';
 import { FullscreenStage } from './FullscreenStage';
-import { AdBreakOverlay, ResumePrompt } from './PlaybackOverlays';
+import { ResumePrompt } from './PlaybackOverlays';
 import { NetworkOverlay } from './NetworkOverlay';
 import { styles } from '../../styles/components/player/EpisodePlayer.styles';
 const HIDE_CONTROLS_MS = 3000;
@@ -26,7 +28,7 @@ const HIDE_CONTROLS_MS = 3000;
 interface EpisodePlayerProps {
   /** The session's stream once Main Flow 3 opened one; empty until the viewer presses play. */
   streamUrl: string;
-  /** The streaming session the stream belongs to: ads, heartbeat and the resume point. */
+  /** The streaming session the stream belongs to: heartbeat and the resume point. */
   session?: StreamingSession;
   posterUrl: string;
   /** AI label text that stays on the picture while the video plays (BR-10). */
@@ -43,16 +45,18 @@ interface EpisodePlayerProps {
   onStarted?: () => void;
   /** Called once when the episode is seen through (85 % or its end), e.g. to show the AI suggestions after the last one. */
   onFinished?: () => void;
+  /** Called once at 90 % or the end of the episode, e.g. to remember a Guest's watched film. */
+  onWatched?: () => void;
 }
 
-type StreamPlayerProps = Required<Omit<EpisodePlayerProps, 'posterUrl' | 'checking' | 'onRequestPlay' | 'onStarted' | 'onFinished' | 'session'>> &
-  Pick<EpisodePlayerProps, 'onStarted' | 'onFinished' | 'session'>;
+type StreamPlayerProps = Required<Omit<EpisodePlayerProps, 'posterUrl' | 'checking' | 'onRequestPlay' | 'onStarted' | 'onFinished' | 'onWatched' | 'session'>> &
+  Pick<EpisodePlayerProps, 'onStarted' | 'onFinished' | 'onWatched' | 'session'>;
 
 /** Share of an episode at which it counts as seen through, as on the BE (`recommendation-taste.ts`). */
 export const FINISHED_RATIO = 0.85;
 
 function StreamPlayer(props: StreamPlayerProps) {
-  const { streamUrl, session, aiLabel, subtitles, subtitleTrackId, onSubtitleChange, audioLabel, onStarted, onFinished } = props;
+  const { streamUrl, session, aiLabel, subtitles, subtitleTrackId, onSubtitleChange, audioLabel, onStarted, onFinished, onWatched } = props;
   const player = useVideoPlayer({ uri: streamUrl }, (p) => {
     p.timeUpdateEventInterval = 0.25;
     p.play();
@@ -75,22 +79,9 @@ function StreamPlayer(props: StreamPlayerProps) {
   const host = React.useRef<React.ComponentRef<typeof View>>(null);
 
   // Seen through at 85 % (the BE's FINISHED_RATIO, credits included) or at the very end, once per stream.
-  const finished = React.useRef(false);
-  React.useEffect(() => {
-    finished.current = false;
-  }, [streamUrl]);
-  const finish = React.useCallback(() => {
-    if (finished.current) return;
-    finished.current = true;
-    onFinished?.();
-  }, [onFinished]);
-  React.useEffect(() => {
-    const end = player.addListener('playToEnd', finish);
-    return () => end.remove();
-  }, [player, finish]);
-  React.useEffect(() => {
-    if (duration > 0 && currentTime / duration >= FINISHED_RATIO) finish();
-  }, [currentTime, duration, finish]);
+  useSeenThrough(player, currentTime, duration, FINISHED_RATIO, onFinished);
+  // A Guest's film counts as watched on the device at 90 % or the end (Home's "Phim tương tự").
+  useSeenThrough(player, currentTime, duration, GUEST_WATCHED_RATIO, onWatched);
   React.useEffect(() => attachWebStream(host.current, stream.url), [stream.url]);
   React.useEffect(() => watchWebFullscreen(host.current, setFullscreen), []);
   React.useEffect(() => {
@@ -152,7 +143,7 @@ function StreamPlayer(props: StreamPlayerProps) {
           </Text>
         </View>
       ) : null}
-      {controls && !playback.activeAd && (
+      {controls && (
         <PlayerControls
           currentTime={currentTime}
           duration={duration}
@@ -166,12 +157,9 @@ function StreamPlayer(props: StreamPlayerProps) {
           onToggleFullscreen={() => touched(toggleFullscreen)()}
         />
       )}
-      {!playback.activeAd ? <NetworkOverlay health={health} /> : null}
-      {playback.resumeAt !== null && !playback.activeAd ? (
+      <NetworkOverlay health={health} />
+      {playback.resumeAt !== null ? (
         <ResumePrompt at={playback.resumeAt} onAnswer={playback.answerResume} />
-      ) : null}
-      {playback.activeAd ? (
-        <AdBreakOverlay key={playback.activeAd.breakId} cue={playback.activeAd} onEnded={playback.adEnded} onDone={playback.finishAd} />
       ) : null}
       <AiLabelOverlay text={aiLabel} />
     </View>
@@ -211,6 +199,7 @@ export function EpisodePlayer({
   audioLabel = 'tiếng gốc',
   onStarted,
   onFinished,
+  onWatched,
 }: EpisodePlayerProps) {
   // The key makes a new episode start from its own player instead of reusing the old one.
   if (streamUrl) {
@@ -226,6 +215,7 @@ export function EpisodePlayer({
         audioLabel={audioLabel}
         onStarted={onStarted}
         onFinished={onFinished}
+        onWatched={onWatched}
       />
     );
   }

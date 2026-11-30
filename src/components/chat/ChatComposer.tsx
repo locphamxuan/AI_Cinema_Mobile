@@ -5,6 +5,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import type { ThemeColors } from '../../theme';
 import { styles } from '../../styles/components/chat/ChatModal.styles';
 
+/** The BE takes a support message of 1 to 4000 characters (SendSupportMessageRequestDto). */
+export const SUPPORT_MESSAGE_MAX = 4000;
+
 interface ChatComposerProps {
   colors: ThemeColors;
   isDark: boolean;
@@ -51,7 +54,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({ colors, isDark, draf
         placeholderTextColor={colors.textMuted}
         style={[styles.input, { color: colors.text }]}
         multiline
-        maxLength={2000}
+        maxLength={SUPPORT_MESSAGE_MAX}
         editable={canType && !busy}
         onKeyPress={onKeyPress}
         onSubmitEditing={onSend}

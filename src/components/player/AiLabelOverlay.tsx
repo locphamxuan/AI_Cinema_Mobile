@@ -6,7 +6,7 @@ import { styles } from '../../styles/components/player/EpisodePlayer.styles';
 
 /**
  * BR-10 (Điều 44 Luật 134/2025/QH15, Điều 18 NĐ 142/2026/NĐ-CP): the AI label on every picture the viewer sees,
- * poster, video, ads and fullscreen. Render it as the LAST child of the stage so no overlay can cover it.
+ * poster, video and fullscreen. Render it as the LAST child of the stage so no overlay can cover it.
  */
 export function AiLabelOverlay({ text }: { text?: string | null }) {
   return (
