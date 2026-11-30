@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { watchRoomService } from '../../src/services/watchRoomService';
 import { WatchPartyAccessGate } from '../../src/components/watchParty/WatchPartyAccessGate';
 import { useWatchPartyAccess } from '../../src/hooks/useWatchPartyAccess';
-import { formatRoomCodeInput } from '../../src/lib/roomEvents';
+import { formatRoomCodeInput, ROOM_CAPACITY } from '../../src/lib/roomEvents';
 import { useTheme } from '../../src/theme';
 import { styles } from '../../src/styles/screens/watchParty.styles';
 
@@ -54,7 +54,7 @@ export default function JoinWatchPartyScreen() {
           </View>
           <Text style={[styles.title, { color: colors.text }]}>Vào phòng của bạn bè</Text>
           <Text style={[styles.meta, { color: colors.textSecondary, textAlign: 'center' }]}>
-            Nhập mã 6 ký tự bạn bè gửi. Phim phát cùng lúc theo chủ phòng, mỗi người cần quyền xem tập đó.
+            Nhập mã 6 ký tự bạn bè gửi. Phim phát cùng lúc theo chủ phòng, mỗi người cần quyền xem tập đó. Phòng có tối đa {ROOM_CAPACITY} người.
           </Text>
         </View>
         <TextInput

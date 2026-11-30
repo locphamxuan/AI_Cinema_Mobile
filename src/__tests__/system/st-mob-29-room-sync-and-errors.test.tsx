@@ -1,6 +1,7 @@
-import { screen } from '@testing-library/react-native';
+import { fireEvent, screen } from '@testing-library/react-native';
 import { enterRoom, serverSends } from './support/room';
 import { episodePlayer, playTo } from './support/watch';
+import { mockSocket } from './support/harness';
 import { ROOM_EVENT } from '../../lib/roomEvents';
 import { installGlobalErrorHandler, type ErrorUtilsLike } from '../../lib/globalErrorHandler';
 
@@ -25,6 +26,16 @@ describe('ST-MOB-29 Watch room sync and errors', () => {
     await serverSends(ROOM_EVENT.SYNC_PLAYBACK, { state: 'PAUSED', positionSeconds: 300, serverTimestamp: Date.now() });
     expect(writes).toEqual([300]);
     expect(screen.getAllByTestId('ai-label-overlay')).toHaveLength(1);
+  });
+
+  it('ST-MOB-29 lets a member vote for a new Host once the room opens a vote, and shows the 4-seat capacity', async () => {
+    await enterRoom();
+    expect(screen.queryByText('Bỏ phiếu đổi chủ phòng')).toBeNull();
+    expect(screen.getAllByText(/\/4 người\)/).length).toBeGreaterThan(0);
+
+    await serverSends(ROOM_EVENT.VOTE_OPEN, {});
+    fireEvent.press(screen.getByText('Bỏ phiếu đổi chủ phòng'));
+    expect(mockSocket.emitted.some(([event]) => event === ROOM_EVENT.VOTE_HOST)).toBe(true);
   });
 
   it('ST-MOB-29 keeps a release build open and logs an error thrown outside a screen (D-42)', () => {

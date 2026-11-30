@@ -245,7 +245,7 @@ export default function WatchPartyScreen() {
         <Text style={[styles.topTitle, { color: colors.text }]}>Phòng xem nhóm</Text>
         <View style={[styles.chip, { backgroundColor: colors.card }]}>
           <View
-            style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: live.connected ? '#2ecc71' : colors.textMuted }}
+            style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: live.connected ? colors.verified : colors.textMuted }}
           />
           <Text style={[styles.chipText, { color: colors.textSecondary }]}>
             {live.connected ? 'Trực tiếp' : 'Đang kết nối lại…'}
@@ -321,7 +321,16 @@ export default function WatchPartyScreen() {
           {/* Invite friends, add new ones by email and answer requests without leaving the room. */}
           {!live.closed ? <FriendsPanel onInvite={invite} /> : null}
 
-          <ParticipantsPanel participants={current?.participants ?? []} sync={live.lastSync} />
+          {live.voteOpen && !isHost && !live.closed ? (
+            <TouchableOpacity
+              style={[styles.button, { flex: 0, backgroundColor: colors.ruby }]}
+              onPress={voteHost}
+              accessibilityRole="button"
+            >
+              <Ionicons name="hand-left-outline" size={18} color={colors.white} />
+              <Text style={styles.buttonText}>Bỏ phiếu đổi chủ phòng</Text>
+            </TouchableOpacity>
+          ) : null}
 
           <View style={styles.actionsRow}>
             {isHost && !live.closed ? (

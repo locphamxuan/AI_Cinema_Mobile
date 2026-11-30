@@ -1,7 +1,9 @@
 import React from 'react';
 import { Modal, Pressable, Text, TouchableOpacity, View, FlatList } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme';
+import { Button } from '../common/Button';
 import { styles } from '../../styles/screens/watchParty.styles';
 
 interface Participant {
@@ -17,6 +19,7 @@ interface TransferOwnershipModalProps {
   onCancel: () => void;
 }
 
+/** Bottom sheet the Host uses to hand the room to a member still in it before leaving. */
 export const TransferOwnershipModal: React.FC<TransferOwnershipModalProps> = ({
   visible,
   participants,
@@ -25,25 +28,21 @@ export const TransferOwnershipModal: React.FC<TransferOwnershipModalProps> = ({
   onCancel,
 }) => {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const candidates = participants.filter((p) => p.userId !== hostId);
-
-  const close = () => {
-    onCancel();
-  };
 
   if (!visible) return null;
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={close} presentationStyle="pageSheet">
-      <Pressable style={styles.modalOverlay} onPress={close} accessibilityLabel="Đóng">
-        <View style={styles.modalContent}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Chọn chủ phòng mới</Text>
-            <TouchableOpacity onPress={close} style={styles.modalClose} accessibilityLabel="Đóng">
-              <Ionicons name="close" size={24} color={colors.textSecondary} />
-            </TouchableOpacity>
-          </View>
-          <Text style={styles.modalSubtitle}>Chỉ thành viên đang ở trong phòng mới được chọn.</Text>
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onCancel}>
+      <View style={[styles.modalOverlay, { backgroundColor: colors.overlay }]}>
+        <Pressable style={{ flex: 1 }} onPress={onCancel} accessibilityLabel="Đóng" />
+        <View style={[styles.modalContent, { backgroundColor: colors.surface, paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
+          <View style={[styles.modalHandle, { backgroundColor: colors.borderLight }]} />
+          <Text style={[styles.modalTitle, { color: colors.text }]}>Chọn chủ phòng mới</Text>
+          <Text style={[styles.modalSubtitle, { color: colors.textSecondary }]}>
+            Người được chọn sẽ điều khiển phim cho cả phòng. Bạn rời phòng ngay sau khi chuyển quyền.
+          </Text>
           <FlatList
             data={candidates}
             keyExtractor={(item) => item.userId}
@@ -52,17 +51,17 @@ export const TransferOwnershipModal: React.FC<TransferOwnershipModalProps> = ({
                 style={styles.candidateRow}
                 onPress={() => {
                   onTransfer(item.userId);
-                  close();
+                  onCancel();
                 }}
                 accessibilityRole="button"
                 accessibilityLabel={`Chuyển quyền cho ${item.fullName}`}
               >
                 <View style={[styles.candidateAvatar, { backgroundColor: colors.ruby }]}>
-                  <Text style={styles.candidateAvatarText}>{item.fullName.charAt(0).toUpperCase()}</Text>
+                  <Text style={[styles.candidateAvatarText, { color: colors.white }]}>{item.fullName.charAt(0).toUpperCase()}</Text>
                 </View>
                 <View style={styles.candidateInfo}>
-                  <Text style={styles.candidateName}>{item.fullName}</Text>
-                  <Text style={styles.candidateRole}>Thành viên</Text>
+                  <Text style={[styles.candidateName, { color: colors.text }]}>{item.fullName}</Text>
+                  <Text style={[styles.candidateRole, { color: colors.textMuted }]}>Thành viên</Text>
                 </View>
                 <View style={styles.candidateAction}>
                   <Text style={[styles.candidateActionText, { color: colors.ruby }]}>Chuyển quyền</Text>
@@ -70,16 +69,17 @@ export const TransferOwnershipModal: React.FC<TransferOwnershipModalProps> = ({
                 </View>
               </TouchableOpacity>
             )}
-            ItemSeparatorComponent={() => <View style={styles.candidateSeparator} />}
+            ItemSeparatorComponent={() => <View style={[styles.candidateSeparator, { borderBottomColor: colors.border }]} />}
             ListEmptyComponent={
               <View style={styles.emptyState}>
                 <Ionicons name="people-outline" size={40} color={colors.textMuted} />
-                <Text style={styles.emptyText}>Không có thành viên khác trong phòng</Text>
+                <Text style={[styles.emptyText, { color: colors.textMuted }]}>Không còn thành viên nào khác trong phòng.</Text>
               </View>
             }
           />
+          <Button label="Huỷ" variant="secondary" onPress={onCancel} />
         </View>
-      </Pressable>
+      </View>
     </Modal>
   );
 };

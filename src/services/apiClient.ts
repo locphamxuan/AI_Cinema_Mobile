@@ -3,6 +3,7 @@ import { storage, STORAGE_KEYS } from '../lib/storage';
 import { tokenExpiresSoon } from '../lib/jwt';
 import type { ApiResponse } from '../types/api';
 import { inVietnamese } from '../lib/apiMessages';
+import { ROOM_FULL_NOTICE } from '../lib/roomEvents';
 
 interface RequestOptions extends Omit<RequestInit, 'body'> {
   /** Sent as is when a string, otherwise as JSON. */
@@ -67,7 +68,7 @@ const REASON_MESSAGES: Record<string, string> = {
   DEVICE_LIMIT_EXCEEDED: 'Tài khoản đang phát trên đủ số thiết bị của gói. Dừng xem ở một thiết bị rồi vào phòng lại.',
   ENTITLEMENT_REQUIRED: 'Bạn chưa có quyền xem tập này. Mở khóa tập hoặc đăng ký gói Tháng để vào phòng.',
   AGE_RESTRICTED: 'Tập này dành cho người từ 18 tuổi trở lên.',
-  ROOM_FULL: 'Phòng đã đủ 8 người.',
+  ROOM_FULL: ROOM_FULL_NOTICE,
   NEW_HOST_REQUIRED: 'Chọn một thành viên đang ở trong phòng để chuyển quyền chủ phòng.',
   NEW_HOST_NOT_IN_ROOM: 'Thành viên được chọn không còn ở trong phòng. Hãy tải lại danh sách rồi thử lại.',
   ROOM_CHANGED: 'Phòng vừa thay đổi. Hãy tải lại rồi thử lại.',
