@@ -5,9 +5,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { ScreenHeader } from '../src/components/common/ScreenHeader';
 import { LoadError } from '../src/components/common/LoadError';
 import { notificationService, type AppNotification } from '../src/services/notificationService';
-import { MEMBER_NOTIFICATION_TABS, notificationIcon } from '../src/lib/notificationTabs';
+import { MEMBER_NOTIFICATION_TABS, notificationIcon, notificationTarget } from '../src/lib/notificationTabs';
 import { dayKey } from '../src/lib/date';
-import { useSessionStore } from '../src/store';
+import { useSessionStore, useUiStore } from '../src/store';
 import { useNotificationRevision } from '../src/components/notifications/NotificationRealtimeProvider';
 import { useTheme } from '../src/theme';
 import { styles } from '../src/styles/screens/notifications.styles';
@@ -23,11 +23,12 @@ function when(iso: string, now = new Date()): string {
   return `${time}, ${d.getDate()}/${d.getMonth() + 1}${year}`;
 }
 
-/** The Member's notifications in tabs: Coin in and out, the monthly plan, refunds and rewards. */
+/** The Member's notifications in tabs: Coin, the monthly plan, refunds and rewards, watch-room invites and support replies. */
 export default function NotificationsScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const isAuthenticated = useSessionStore((s) => s.isAuthenticated);
+  const setChatModalOpen = useUiStore((s) => s.setChatModalOpen);
   const revision = useNotificationRevision();
   const [tab, setTab] = React.useState(MEMBER_NOTIFICATION_TABS[0]);
   const [items, setItems] = React.useState<AppNotification[]>([]);
@@ -72,9 +73,10 @@ export default function NotificationsScreen() {
         setItems((list) => list.map((n) => (n.id === item.id ? { ...n, readAt: new Date().toISOString() } : n)));
       }
     }
-    // BR-69: a friend's invite opens their watch room (the BE links it as /watch-rooms/:roomId).
-    const roomId = item.type === 'ROOM_INVITE' ? item.link?.match(/\/watch-rooms\/([^/?#]+)/)?.[1] : undefined;
-    if (roomId) router.push(`/watch-party/${roomId}` as Href);
+    // The BE link is written for the web; open the Mobile screen that shows the same thing.
+    const target = notificationTarget(item);
+    if (target?.kind === 'screen') router.push(target.path as Href);
+    else if (target?.kind === 'chat') setChatModalOpen(true);
   };
 
   const readAll = async () => {
@@ -115,7 +117,7 @@ export default function NotificationsScreen() {
       </ScrollView>
 
       {!isAuthenticated ? (
-        <Text style={[styles.empty, { color: colors.textMuted }]}>Đăng nhập để xem thông báo về Coin và gói Tháng.</Text>
+        <Text style={[styles.empty, { color: colors.textMuted }]}>Đăng nhập để xem thông báo của bạn.</Text>
       ) : (
         <FlatList
           data={items}
