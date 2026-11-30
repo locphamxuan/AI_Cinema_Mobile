@@ -13,11 +13,9 @@ import { seekTarget } from '../../lib/seek';
 import { cueAt } from '../../lib/vtt';
 import type { SubtitleTrack } from '../../types/movie';
 import type { StreamingSession } from '../../types/playback';
-import type { RoomAdState, RoomPlaybackState, RoomSync } from '../../types/watchRoom';
+import type { RoomPlaybackState, RoomSync } from '../../types/watchRoom';
 import { PlayerControls } from '../player/PlayerControls';
 import { PlayerSettingsSheet } from '../player/PlayerSettingsSheet';
-import { AdBreakOverlay } from '../player/PlaybackOverlays';
-import { RoomAdOverlay } from './RoomAdOverlay';
 import { AiLabelOverlay } from '../player/AiLabelOverlay';
 import { FullscreenStage } from '../player/FullscreenStage';
 import { styles } from '../../styles/components/player/EpisodePlayer.styles';
@@ -35,10 +33,6 @@ interface PartyPlayerProps {
   audioLabel: string;
   onHostAction: (state: RoomPlaybackState, positionSeconds: number) => void;
   onEnded: () => void;
-  /** The Host's ad the room is watching (members wait for the Host to skip it). */
-  roomAd: RoomAdState;
-  /** Host only: tell the room an ad started (its breakId) or ended. */
-  onAdChange: (active: boolean, breakId?: string) => void;
   /** The quality the Host picked for the room. */
   quality: string;
   /** Host only: pick the room quality. */
@@ -58,22 +52,18 @@ export function syncTarget(sync: RoomSync, now = Date.now()): number | null {
 /**
  * The shared screen of a watch room (BR-69, 13/11/2026): the room watches the Host's screen. The Host has the full
  * controls (play, ±10 s, seek bar, quality) and every action reaches the room; members follow the Host's clock and
- * quality and only pick their own subtitles. Only the Host is served mid-roll ads: the room sees the same ad and
- * waits until the Host skips it. The AI label stays on top the whole time (BR-10, mandatory).
+ * quality and only pick their own subtitles. The AI label stays on top the whole time (BR-10, mandatory).
  */
 export function PartyPlayer(props: PartyPlayerProps) {
   const { session, isHost, sync, subtitles, audioLabel, onHostAction, onEnded } = props;
-  const { roomAd, onAdChange, quality, onQualityChange } = props;
+  const { quality, onQualityChange } = props;
   const player = useVideoPlayer({ uri: session.stream.masterUrl }, (p) => {
     p.timeUpdateEventInterval = 0.25;
   });
   const { currentTime, duration, playing } = usePlayerClock(player);
-  // Heartbeats keep this viewer's own streaming session alive. The BE lays mid-roll cues only for a viewer without a
-  // running plan (BR-32), exactly as outside a room; inside a room only the Host's cues play, for everyone.
-  const playback = usePlaybackSession(player, session, currentTime, isHost);
+  // Heartbeats keep this viewer's own streaming session alive.
+  const playback = usePlaybackSession(player, session, currentTime);
   const stream = useStreamQuality(player, session.stream.masterUrl, quality);
-  const memberAd = !isHost && roomAd.active;
-  const adShown = useRef(false);
   const host = useRef<React.ComponentRef<typeof View>>(null);
   const [controls, setControls] = useState(true);
   const [touchedAt, setTouchedAt] = useState(0);
@@ -97,33 +87,14 @@ export function PartyPlayer(props: PartyPlayerProps) {
     if (playback.resumeAt !== null) playback.answerResume(false);
   }, [playback]);
 
-  // Mid-roll ad of the Host: the room sees the same ad and stays PAUSED until the Host skips it, then plays on.
-  useEffect(() => {
-    if (!isHost) return;
-    if (playback.activeAd && !adShown.current) {
-      adShown.current = true;
-      onHostAction('PAUSED', player.currentTime);
-      onAdChange(true, playback.activeAd.breakId);
-    } else if (!playback.activeAd && adShown.current) {
-      adShown.current = false;
-      onAdChange(false);
-      onHostAction('PLAYING', player.currentTime);
-    }
-  }, [isHost, playback.activeAd, onHostAction, onAdChange, player]);
-
-  // A member pauses under the Host's ad; the Host's PLAYING sync after the skip resumes everyone together.
-  useEffect(() => {
-    if (memberAd) player.pause();
-  }, [memberAd, player]);
-
   // Members follow the Host: jump when drifting, mirror play / pause.
   useEffect(() => {
-    if (isHost || !sync || memberAd) return;
+    if (isHost || !sync) return;
     const target = syncTarget(sync);
     if (target !== null && Math.abs(player.currentTime - target) > DRIFT_TOLERANCE_S) player.currentTime = target;
     if (sync.state === 'PLAYING') player.play();
     else player.pause();
-  }, [sync, isHost, player, memberAd]);
+  }, [sync, isHost, player]);
 
   useEffect(() => {
     if (!controls || !playing || settings) return;
@@ -169,7 +140,7 @@ export function PartyPlayer(props: PartyPlayerProps) {
             <Text style={styles.subtitle}>{line}</Text>
           </View>
         ) : null}
-        {controls && isHost && !playback.activeAd ? (
+        {controls && isHost ? (
           <PlayerControls
             currentTime={currentTime}
             duration={duration}
@@ -183,7 +154,7 @@ export function PartyPlayer(props: PartyPlayerProps) {
             onToggleFullscreen={() => touched(toggleFullscreen)()}
           />
         ) : null}
-        {controls && !isHost && !memberAd ? (
+        {controls && !isHost ? (
           <View style={party.memberBar}>
             <View style={party.followPill}>
               <Ionicons name="people" size={13} color="#fff" />
@@ -199,11 +170,7 @@ export function PartyPlayer(props: PartyPlayerProps) {
             </View>
           </View>
         ) : null}
-        {playback.activeAd ? (
-          <AdBreakOverlay key={playback.activeAd.breakId} cue={playback.activeAd} onEnded={playback.adEnded} onDone={playback.finishAd} />
-        ) : null}
-        {memberAd ? <RoomAdOverlay key={roomAd.startedAt ?? 0} ad={roomAd} /> : null}
-        {/* Last child: above the video, the controls and both ad overlays (BR-10). */}
+        {/* Last child: above the video and the controls (BR-10). */}
         <AiLabelOverlay text={session.aiLabel?.text} />
       </View>
       <PlayerSettingsSheet
