@@ -160,10 +160,9 @@ describe('AI label in a watch room (BR-10)', () => {
     status: 'ACTIVE',
     stream: { masterUrl: 'https://cdn/master.m3u8', qualities: [], durationSeconds: 600 },
     aiLabel: null,
-    adSchedule: [],
   };
 
-  it('stays the top layer while a member waits through the Host ad', () => {
+  it('stays the top layer for a member following the Host', () => {
     jest.spyOn(playbackService, 'heartbeat').mockResolvedValue({ success: true, data: null as never });
     const root = render(
       <PartyPlayer
@@ -174,20 +173,17 @@ describe('AI label in a watch room (BR-10)', () => {
         audioLabel="tiếng gốc"
         onHostAction={() => undefined}
         onEnded={() => undefined}
-        roomAd={{ active: true, title: 'Quảng cáo', mediaUrl: 'https://cdn/ad.mp4', durationSeconds: 15, startedAt: 1 }}
-        onAdChange={() => undefined}
         quality="auto"
         onQualityChange={() => undefined}
       />,
     );
     const label = root.root.findAll((n) => n.props.testID === 'ai-label-overlay', { deep: true })[0];
     expect(label.findAll((n) => String(n.type) === 'Text').flatMap((n) => n.children)).toEqual([DEFAULT_AI_LABEL]);
-    // The stage's last child is the label, drawn after (above) the ad overlay.
-    // label = the badge View, its parent = <AiLabelOverlay>, whose parent is the stage holding the ad overlay too.
+    // The stage's last child is the label, drawn after (above) the video and the member bar.
+    // label = the badge View, its parent = <AiLabelOverlay>, whose parent is the stage.
     const overlay = label.parent!;
     const stage = overlay.parent!;
     const layers = stage.children.filter((c) => typeof c !== 'string') as (typeof overlay)[];
-    expect(layers.some((c) => (c.type as { name?: string }).name === 'RoomAdOverlay')).toBe(true);
     expect(layers[layers.length - 1]).toBe(overlay);
     act(() => root.unmount());
   });

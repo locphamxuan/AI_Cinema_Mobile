@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { resetFormError } from '../lib/authForm';
+import { emailFormatError, resetFormError } from '../lib/authForm';
 import { showDialog } from '../lib/dialog';
 import {
   CODE_SENT_MESSAGE,
@@ -52,8 +52,9 @@ export function usePasswordReset(initialEmail: string) {
 
   const sendCode = async () => {
     if (loading || secondsLeft > 0) return;
-    if (!looksLikeEmail(email)) {
-      setError('Nhập email đã dùng để đăng ký.');
+    const problem = looksLikeEmail(email) ? emailFormatError(email) : 'Nhập email đã dùng để đăng ký.';
+    if (problem) {
+      setError(problem);
       return;
     }
     setError(null);

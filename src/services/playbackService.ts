@@ -35,7 +35,7 @@ async function owner(headers: Record<string, string> = {}) {
 }
 
 class PlaybackService {
-  /** POST /playback/sessions - re-verifies access and hands back the stream, ads and resume point. */
+  /** POST /playback/sessions - re-verifies access and hands back the stream and resume point. */
   async openSession(episodeId: string, key = idempotencyKey('play-')): Promise<ApiResponse<StreamingSession>> {
     // The name and platform label this device on the member's device list.
     const body = (await isMember()) ? { episodeId, ...deviceIdentity() } : { episodeId };
@@ -54,14 +54,6 @@ class PlaybackService {
   /** The BE marks the episode completed only past its completion threshold. */
   async complete(sessionId: string, positionSeconds: number): Promise<ApiResponse<SessionState>> {
     return apiClient.post<SessionState>(PLAYBACK.COMPLETE(sessionId), { positionSeconds }, await owner());
-  }
-
-  async adStarted(sessionId: string, breakId: string, positionSeconds: number) {
-    return apiClient.post(PLAYBACK.AD_STARTED(sessionId, breakId), { positionSeconds }, await owner());
-  }
-
-  async adFinished(sessionId: string, breakId: string) {
-    return apiClient.post(PLAYBACK.AD_FINISHED(sessionId, breakId), {}, await owner());
   }
 
   /** GET /playback/history - the member's saved progress, newest first (guests keep none). */

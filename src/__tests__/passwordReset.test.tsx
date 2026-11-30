@@ -220,6 +220,16 @@ describe('forgot-password flow in the auth sheet', () => {
     act(() => root.unmount());
   });
 
+  it('refuses an email past the 255 characters the BE accepts before sending a code', async () => {
+    const fetchMock = routeFetch({ 'POST /auth/forgot-password': { status: 200 } });
+    const root = await openForgot();
+    await act(async () => input(root, 'Email nhận mã').props.onChangeText(`${'a'.repeat(250)}@mail.vn`));
+    await press(root, /^Gửi mã/);
+    expect(shows(root, 'Email dài tối đa 255 ký tự.')).toBe(true);
+    expect(sentBody(fetchMock, '/auth/forgot-password')).toBeUndefined();
+    act(() => root.unmount());
+  });
+
   it('keeps "Gửi lại mã" disabled for 60 seconds, then sends again', async () => {
     const fetchMock = routeFetch({ 'POST /auth/forgot-password': { status: 200 } });
     const root = await openForgot();

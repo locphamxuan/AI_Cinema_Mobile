@@ -15,11 +15,9 @@ describe('recommendationService (BR-68, real BE data)', () => {
     expect(res.data[0]).toMatchObject({ id: 'm1', title: 'Phim A', posterUrl: 'p.jpg', matchScore: 83, recommendReason: 'Vì bạn vừa xem "X"' });
   });
 
-  it('calls the for-you, trending and similar endpoints and is empty on failure', async () => {
+  it('calls the similar endpoint and is empty on failure', async () => {
     const get = jest.spyOn(apiClient, 'get').mockResolvedValue({ success: false, statusCode: 500, data: null });
-    await expect(recommendationService.forYou()).resolves.toMatchObject({ data: [] });
-    await recommendationService.trending();
-    await recommendationService.similar('m9');
-    expect(get.mock.calls.map((c) => c[0])).toEqual(['/recommendations/for-you', '/recommendations/trending', '/recommendations/similar/m9']);
+    await expect(recommendationService.similar('m9')).resolves.toMatchObject({ data: [] });
+    expect(get.mock.calls.map((c) => c[0])).toEqual(['/recommendations/similar/m9']);
   });
 });

@@ -21,7 +21,7 @@ export async function playEpisode(episodeId = 'ep-1', session: Record<string, un
   await settle();
 }
 
-/** The episode's own player (not an ad's). */
+/** The episode's own player. */
 export const episodePlayer = (episodeId = 'ep-1'): FakePlayer =>
   mockVideo.players.find((p) => p.source.uri.includes(`/${episodeId}/master.m3u8`))!;
 

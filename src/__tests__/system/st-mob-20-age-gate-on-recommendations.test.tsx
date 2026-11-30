@@ -10,12 +10,12 @@ const pick = (movieId: string, title: string, source: string) => ({ movieId, tit
 describe('ST-MOB-20 Age gate on recommendations', () => {
   it('ST-MOB-20 shows a Guest only the BE trending picks, never a T18 movie from the catalog', async () => {
     api.on('GET /movies', ok(catalog));
-    api.on('GET /recommendations/trending', ok([pick('m-1', 'Mùa Hạ Trong Gương', 'trending')]));
+    api.on('GET /home-feed/guest', ok({ trendingMovies: [pick('m-1', 'Mùa Hạ Trong Gương', 'trending')], similarMovies: [] }));
     await renderApp(<HomeScreen />);
     await settle();
 
-    expect(api.called('GET /recommendations/trending')).toHaveLength(1);
-    expect(api.called('GET /recommendations/for-you')).toHaveLength(0);
+    expect(api.called('GET /home-feed/guest')).toHaveLength(1);
+    expect(api.called('GET /home-feed')).toHaveLength(0);
     expect(screen.getByLabelText('Mùa Hạ Trong Gương')).toBeOnTheScreen();
     expect(screen.queryByLabelText('Đêm Đỏ')).toBeNull();
   });
@@ -26,12 +26,12 @@ describe('ST-MOB-20 Age gate on recommendations', () => {
     api.on('GET /movies', ok(catalog));
     api.on('GET /auth/me', ok({ id: MEMBER.id, email: MEMBER.email, fullName: MEMBER.name, dateOfBirth: '2011-03-02', role: 'MEMBER' }));
     api.on('GET /daily-rewards/status', ok(null));
-    api.on('GET /recommendations/for-you', ok([pick('m-1', 'Mùa Hạ Trong Gương', 'hybrid')]));
+    api.on('GET /home-feed', ok({ recommendedForYou: [pick('m-1', 'Mùa Hạ Trong Gương', 'hybrid')], trendingMovies: [], continueWatching: [] }));
     await renderApp(<HomeScreen />);
     await settle();
 
-    expect(api.called('GET /recommendations/for-you')).toHaveLength(1);
-    expect(api.called('GET /recommendations/for-you')[0].headers.Authorization).toMatch(/^Bearer /);
+    expect(api.called('GET /home-feed')).toHaveLength(1);
+    expect(api.called('GET /home-feed')[0].headers.Authorization).toMatch(/^Bearer /);
     expect(screen.getByText('Đề xuất dành riêng cho bạn')).toBeOnTheScreen();
     expect(screen.getByLabelText('Mùa Hạ Trong Gương')).toBeOnTheScreen();
     expect(screen.queryByLabelText('Đêm Đỏ')).toBeNull();

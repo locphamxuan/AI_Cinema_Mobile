@@ -1,7 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { View, Text, Modal, TextInput, TouchableOpacity, KeyboardAvoidingView, ScrollView } from 'react-native';
 import { showDialog } from '../../lib/dialog';
-import { useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSessionStore, useUiStore } from '../../store';
@@ -18,11 +17,15 @@ import { EDGE_TO_EDGE, KEYBOARD_BEHAVIOR } from '../../lib/keyboard';
 const digitsOnly = (value: string, maxLen: number) => value.replace(/\D/g, '').slice(0, maxLen);
 
 export const AuthModal: React.FC = () => {
-  const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
   const { login, register } = useSessionStore();
-  const { isAuthModalOpen, closeAuthModal, authModalMode, openAuthModal, initialAuthEmail } = useUiStore();
+  const { isAuthModalOpen, closeAuthModal, authModalMode, openAuthModal, initialAuthEmail, setSignInIntent } = useUiStore();
+  // Dismissing the form gives up the episode that asked for it; signing in keeps it for its screen.
+  const dismiss = () => {
+    setSignInIntent(null);
+    closeAuthModal();
+  };
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -117,7 +120,6 @@ export const AuthModal: React.FC = () => {
       if (!result.success) return setError(result.error || 'Chưa đăng nhập được. Kiểm tra email, mật khẩu và kết nối mạng.');
       if (rememberMe) await rememberEmail(email);
       else await forgetSaved();
-      if (result.redirectUrl) router.replace(result.redirectUrl as Href);
     });
   };
 
@@ -131,13 +133,13 @@ export const AuthModal: React.FC = () => {
   );
 
   return (
-    <Modal visible={isAuthModalOpen} transparent animationType="slide" onRequestClose={closeAuthModal} {...EDGE_TO_EDGE}>
+    <Modal visible={isAuthModalOpen} transparent animationType="slide" onRequestClose={dismiss} {...EDGE_TO_EDGE}>
       {/* The sheet rises with the keyboard on Android too: edge to edge, the window itself no longer shrinks. */}
       <KeyboardAvoidingView behavior={KEYBOARD_BEHAVIOR} style={[styles.backdrop, { backgroundColor: colors.overlay }]}>
         <View style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
           <View style={styles.header}>
             <Text style={[styles.title, { color: colors.text }]}>{forgotOpen ? 'Quên mật khẩu' : isLogin ? 'Đăng nhập' : 'Tạo tài khoản'}</Text>
-            <TouchableOpacity onPress={closeAuthModal} hitSlop={10} accessibilityLabel="Đóng">
+            <TouchableOpacity onPress={dismiss} hitSlop={10} accessibilityLabel="Đóng">
               <Ionicons name="close" size={24} color={colors.textSecondary} />
             </TouchableOpacity>
           </View>

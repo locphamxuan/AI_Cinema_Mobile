@@ -1,13 +1,15 @@
 import { looksLikeEmail } from './passwordReset';
 
 export const MIN_PASSWORD = 8;
-const MAX_PASSWORD = 72;
+export const MAX_PASSWORD = 72;
 /** The BE caps e-mail and name at 255 characters and wants a name of at least 2 (RegisterRequestDto). */
 const MAX_TEXT = 255;
 const MIN_NAME = 2;
 /** Shown under every "new password" field (sign-up and password reset). */
 export const PASSWORD_HINT = `Ít nhất ${MIN_PASSWORD} ký tự, có cả chữ và số.`;
 export const PASSWORD_RULE_ERROR = `Mật khẩu cần ${MIN_PASSWORD} đến ${MAX_PASSWORD} ký tự, có cả chữ và số.`;
+/** Sign-in and "current password" only check the length the BE accepts (1 to 72, LoginRequestDto). */
+export const PASSWORD_TOO_LONG = `Mật khẩu dài tối đa ${MAX_PASSWORD} ký tự.`;
 
 export interface AuthForm {
   name: string;
@@ -103,7 +105,10 @@ export function isAtLeast18(dateOfBirth: string, now: Date = new Date()): boolea
 
 /** Why the sign-in / sign-up form cannot be sent yet, or null when it can. */
 export function authFormError(isLogin: boolean, form: AuthForm): string | null {
-  if (isLogin) return form.email.trim() && form.password ? emailFormatError(form.email) : 'Nhập email và mật khẩu.';
+  if (isLogin) {
+    if (!form.email.trim() || !form.password) return 'Nhập email và mật khẩu.';
+    return emailFormatError(form.email) ?? (form.password.length > MAX_PASSWORD ? PASSWORD_TOO_LONG : null);
+  }
   if (!form.name.trim() || !form.email.trim() || !form.dateOfBirth.trim() || !form.password) {
     return 'Điền đủ họ tên, ngày sinh, email và mật khẩu.';
   }
