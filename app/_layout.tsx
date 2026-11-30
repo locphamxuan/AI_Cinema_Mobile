@@ -15,6 +15,7 @@ import { ThemeProvider, useTheme } from '../src/theme';
 import { lockPortrait } from '../src/lib/orientation';
 import { purgeLegacyCredentials } from '../src/lib/rememberedLogin';
 import { AuthModal } from '../src/components/auth/AuthModal';
+import { GenreOnboardingGate } from '../src/components/auth/GenreOnboardingGate';
 import { AppDialog } from '../src/components/common/AppDialog';
 import { CheckInModal } from '../src/components/wallet/CheckInModal';
 import { TopUpModal } from '../src/components/wallet/TopUpModal';
@@ -68,9 +69,12 @@ function RootLayoutContent() {
         <Stack.Screen name="top-ups" options={{ headerShown: false, animation: 'slide_from_right' }} />
         <Stack.Screen name="account" options={{ headerShown: false, animation: 'slide_from_right' }} />
         <Stack.Screen name="friends" options={{ headerShown: false, animation: 'slide_from_right' }} />
+        {/* The genre picker after signing up cannot be swiped away: at least one genre is needed (Home rules). */}
+        <Stack.Screen name="genres" options={{ headerShown: false, gestureEnabled: false, animation: 'fade' }} />
       </Stack>
 
       <AuthModal />
+      <GenreOnboardingGate />
       <CheckInModal />
       <TopUpModal />
       <RewardSpinModal />
