@@ -64,6 +64,10 @@ export function CinemaTabBar({ state, emitter, navigateToTab }: TabBarProps) {
               size={22}
               color={focused ? '#FFFFFF' : colors.tabBarInactive}
             />
+            {focused && <Text style={styles.label}>{item.label}</Text>}
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
