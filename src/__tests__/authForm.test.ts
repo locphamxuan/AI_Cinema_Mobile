@@ -10,6 +10,11 @@ describe('auth form', () => {
     expect(authFormError(true, { ...filled, password: '' })).toBe('Nhập email và mật khẩu.');
   });
 
+  it('refuses a sign-in password past the 72 characters the BE accepts', () => {
+    expect(authFormError(true, { ...filled, password: 'x'.repeat(72) })).toBeNull();
+    expect(authFormError(true, { ...filled, password: 'x'.repeat(73) })).toBe('Mật khẩu dài tối đa 72 ký tự.');
+  });
+
   it('asks for every sign-up field', () => {
     expect(authFormError(false, filled)).toBeNull();
     expect(authFormError(false, { ...filled, dateOfBirth: '' })).toBe('Điền đủ họ tên, ngày sinh, email và mật khẩu.');
