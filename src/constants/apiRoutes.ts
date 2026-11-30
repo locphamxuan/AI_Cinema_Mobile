@@ -29,10 +29,20 @@ export const API_ROUTES = {
 
   // BR-68: AI recommendations read from the member's viewing behavior (BE RecommendationController)
   RECOMMENDATIONS: {
-    FOR_YOU: '/recommendations/for-you',
-    TRENDING: '/recommendations/trending',
     AFTER: (movieId: string) => `/recommendations/after/${movieId}`,
     SIMILAR: (movieId: string) => `/recommendations/similar/${movieId}`,
+  },
+
+  // Home sections (BE HomeFeedController): Member feed, and the Guest one built from the films watched on the device
+  HOME_FEED: {
+    MEMBER: '/home-feed',
+    GUEST: '/home-feed/guest',
+  },
+
+  // Genres: the public list (picker options) and the ones the member declared after signing up
+  GENRES: {
+    LIST: '/genres',
+    MINE: '/users/me/genres',
   },
 
   // BR-69 Watch Party and friends (Member only, permission watch-party:use)

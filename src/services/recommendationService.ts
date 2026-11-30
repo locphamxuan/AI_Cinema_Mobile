@@ -48,12 +48,10 @@ async function list(path: string): Promise<ApiResponse<Movie[]>> {
 }
 
 /**
- * BR-68 — AI recommendations from the BE: taste read from what the member watched to the end, dropped or left at
- * once, plus genres, countries and popularity. Guests get the trending list; T18 only for adults (server side).
+ * BR-68 — AI recommendations from the BE for one movie; Home's own sections come from homeFeedService.
+ * T18 only for adults (server side).
  */
 export const recommendationService = {
-  forYou: () => list(API_ROUTES.RECOMMENDATIONS.FOR_YOU),
-  trending: () => list(API_ROUTES.RECOMMENDATIONS.TRENDING),
   /** "AI đề xuất cho bạn" under the player once a movie ends (Member only). */
   afterWatching: (movieId: string) => list(API_ROUTES.RECOMMENDATIONS.AFTER(movieId)),
   /** "Phim tương tự" on a movie page (Guest too). */
