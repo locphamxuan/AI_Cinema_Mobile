@@ -6,6 +6,8 @@ import type { Movie, Episode } from '../types/movie';
 import type { CatalogEpisodeDto, CatalogMovieDto } from '../types/catalog';
 
 /** Older list shapes that wrapped the rows; the current BE sends the rows (unwrapped by apiClient). */
+export const SEARCH_PAGE_SIZE = 24;
+
 type MovieListBody = CatalogMovieDto[] | { items?: CatalogMovieDto[]; data?: CatalogMovieDto[] };
 
 class MovieService {
@@ -30,6 +32,16 @@ class MovieService {
       }
       return { ...res, data: [] };
     });
+  }
+
+  /** One page of the movies whose title matches `term`, with how many pages the BE has (GET /movies?search=). */
+  async searchMovies(term: string, page = 1, limit = SEARCH_PAGE_SIZE): Promise<ApiResponse<{ movies: Movie[]; totalPages: number }>> {
+    const res = await apiClient.get<{ data?: CatalogMovieDto[]; meta?: { totalPages?: number } }>(API_ROUTES.MOVIES.LIST, {
+      params: { search: term, page, limit },
+      keepEnvelope: true,
+    });
+    const rows = res.success && Array.isArray(res.data?.data) ? res.data.data : [];
+    return { ...res, data: { movies: rows.map(adaptApiMovieToMovie), totalPages: res.data?.meta?.totalPages ?? 1 } };
   }
 
   /** The ranking tab: listed movies by plays, most first. */

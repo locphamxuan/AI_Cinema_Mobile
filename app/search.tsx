@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { View, Text, TextInput, ScrollView, TouchableOpacity } from 'react-native';
+import { ActivityIndicator, View, Text, TextInput, ScrollView, TouchableOpacity, type NativeScrollEvent } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -24,7 +24,8 @@ export default function SearchScreen() {
 
   const [query, setQuery] = useState('');
   // The last answer and the term it answers: the old one stays up while a new term loads.
-  const [found, setFound] = useState<{ term: string; movies: Movie[]; error?: string } | null>(null);
+  const [found, setFound] = useState<{ term: string; movies: Movie[]; page: number; totalPages: number; error?: string } | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
   // Bumped by "Thử lại" to send the same term again.
   const [attempt, setAttempt] = useState(0);
   const [recent, setRecent] = useState<string[]>([]);
@@ -47,10 +48,10 @@ export default function SearchScreen() {
     if (!term) return;
     let active = true;
     const timer = setTimeout(() => {
-      void movieService.listMovies({ search: term, limit: 30 }).then((res) => {
+      void movieService.searchMovies(term).then((res) => {
         if (!active) return;
-        if (res.success && Array.isArray(res.data)) setFound({ term, movies: res.data });
-        else setFound({ term, movies: [], error: res.message || 'Chưa tìm được. Kiểm tra mạng rồi thử lại.' });
+        if (res.success && res.data) setFound({ term, movies: res.data.movies, page: 1, totalPages: res.data.totalPages });
+        else setFound({ term, movies: [], page: 1, totalPages: 1, error: res.message || 'Chưa tìm được. Kiểm tra mạng rồi thử lại.' });
       });
     }, DEBOUNCE_MS);
     return () => {
@@ -58,6 +59,26 @@ export default function SearchScreen() {
       clearTimeout(timer);
     };
   }, [term, attempt]);
+
+  // The next page of the same term, added under the results when the member scrolls near the end.
+  const loadMore = () => {
+    if (!found || found.term !== term || found.error || loadingMore || found.page >= found.totalPages) return;
+    const { term: asked, page: current } = found;
+    setLoadingMore(true);
+    void movieService.searchMovies(asked, current + 1).then((res) => {
+      setLoadingMore(false);
+      if (!res.success || !res.data) return;
+      const more = res.data;
+      setFound((prev) =>
+        prev && prev.term === asked
+          ? { ...prev, movies: [...prev.movies, ...more.movies], page: current + 1, totalPages: more.totalPages }
+          : prev,
+      );
+    });
+  };
+
+  const nearEnd = ({ layoutMeasurement, contentOffset, contentSize }: NativeScrollEvent) =>
+    layoutMeasurement.height + contentOffset.y >= contentSize.height - 300;
 
   const changeQuery = (value: string) => {
     setQuery(value);
@@ -112,14 +133,23 @@ export default function SearchScreen() {
         </View>
       </View>
 
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+      <ScrollView
+        testID="search-results"
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        scrollEventThrottle={200}
+        onScroll={(e) => nearEnd(e.nativeEvent) && loadMore()}
+      >
         {term ? (
           searching && results === null ? (
             <Text style={[styles.note, { color: colors.textMuted }]}>Đang tìm…</Text>
           ) : found?.term === term && found.error ? (
             <LoadError message={found.error} onRetry={() => setAttempt((n) => n + 1)} />
           ) : results && results.length > 0 ? (
-            <PosterGrid movies={results} onMoviePress={openMovie} />
+            <>
+              <PosterGrid movies={results} onMoviePress={openMovie} />
+              {loadingMore ? <ActivityIndicator color={colors.ruby} accessibilityLabel="Đang tải thêm phim" /> : null}
+            </>
           ) : (
             <Text style={[styles.note, { color: colors.textMuted }]}>
               Không có phim nào tên giống "{term}". Thử gõ ngắn hơn, chỉ một vài chữ trong tên.

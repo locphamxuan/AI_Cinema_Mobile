@@ -1,4 +1,4 @@
-import { api, mockRouter, ok, renderApp, settle } from './support/harness';
+import { api, mockRouter, ok, page, renderApp, settle } from './support/harness';
 import { fireEvent, screen, within } from '@testing-library/react-native';
 import { movieDto } from './support/fixtures';
 import HomeScreen from '../../../app/(tabs)/index';
@@ -53,6 +53,24 @@ describe('ST-MOB-07 Browse, search and filter', () => {
     await fireEvent.changeText(box, 'không có phim này');
     await act400();
     expect(screen.getByText('Không có phim nào tên giống "không có phim này". Thử gõ ngắn hơn, chỉ một vài chữ trong tên.')).toBeOnTheScreen();
+  });
+
+  it('ST-MOB-07 loads the next page of results when the member scrolls to the end', async () => {
+    api.on('GET /movies', (call) =>
+      call.query.get('page') === '2' ? page([catalog[2]], 2) : page([catalog[0], catalog[1]], 2),
+    );
+    await renderApp(<SearchScreen />);
+    await fireEvent.changeText(screen.getByPlaceholderText('Tên phim'), 'phim');
+    await act400();
+    expect(posters()).toEqual(['Mùa Hạ Trong Gương', 'Thành Phố Không Ngủ']);
+
+    const scrolledToEnd = { nativeEvent: { layoutMeasurement: { height: 800 }, contentOffset: { y: 400 }, contentSize: { height: 1000 } } };
+    await fireEvent.scroll(screen.getByTestId('search-results'), scrolledToEnd);
+    await settle();
+    expect(posters()).toEqual(['Mùa Hạ Trong Gương', 'Thành Phố Không Ngủ', 'Bếp Nhà Bà Tư']);
+    await fireEvent.scroll(screen.getByTestId('search-results'), scrolledToEnd);
+    await settle();
+    expect(api.calls.filter((c) => c.query.get('page') === '2')).toHaveLength(1);
   });
 });
 

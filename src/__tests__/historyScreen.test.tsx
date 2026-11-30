@@ -1,4 +1,4 @@
-import { api, fail, mockRouter, ok, settle, signIn } from './system/support/harness';
+import { api, fail, mockRouter, ok, page, settle, signIn } from './system/support/harness';
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
@@ -82,6 +82,24 @@ describe('Lịch sử xem: screen', () => {
     await fireEvent.press(screen.getByLabelText('Mùa Hạ Trong Gương, tập 2'));
     expect(mockRouter.push).not.toHaveBeenCalled();
     expect(screen.getByText('Tập đang được chỉnh sửa')).toBeOnTheScreen();
+  });
+
+  it('loads older episodes a page at a time when the list reaches its end', async () => {
+    api.on(
+      'GET /playback/history',
+      page([entry()], 2),
+      page([entry({ episodeId: 'ep-9', movieId: 'm-9', movieTitle: 'Phim cũ hơn' })], 2),
+    );
+    await showHistory();
+    expect(api.called('GET /playback/history')[0].query.get('page')).toBe('1');
+    await fireEvent(screen.getByTestId('history-list'), 'onEndReached');
+    await settle();
+    expect(api.called('GET /playback/history')[1].query.get('page')).toBe('2');
+    expect(screen.getByText('Mùa Hạ Trong Gương')).toBeOnTheScreen();
+    expect(screen.getByText('Phim cũ hơn')).toBeOnTheScreen();
+    await fireEvent(screen.getByTestId('history-list'), 'onEndReached');
+    await settle();
+    expect(api.called('GET /playback/history')).toHaveLength(2);
   });
 
   it('says so when nothing has been watched yet', async () => {
