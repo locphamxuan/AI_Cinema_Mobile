@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+﻿import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, BackHandler, ScrollView, Share, Text, TouchableOpacity, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -24,7 +24,7 @@ import type { StreamingSession } from '../../src/types/playback';
 import type { RoomPlaybackState, WatchRoom } from '../../src/types/watchRoom';
 import { styles } from '../../src/styles/screens/watchParty.styles';
 
-/** BR-69 — a watch room: the shared player, the room code, who leads, friends to invite and the room actions. */
+/** BR-69 â€” a watch room: the shared player, the room code, who leads, friends to invite and the room actions. */
 export default function WatchPartyScreen() {
   const { roomId } = useLocalSearchParams<{ roomId: string }>();
   const router = useRouter();
@@ -52,14 +52,14 @@ export default function WatchPartyScreen() {
       const joined = await watchRoomService.join(roomId);
       if (!active) return;
       if (!joined.success || !joined.data) {
-        setError(joined.message || 'Bạn chưa thể vào phòng này.');
+        setError(joined.message || 'Báº¡n chÆ°a thá»ƒ vÃ o phÃ²ng nÃ y.');
         return;
       }
       setRoom(joined.data);
       const opened = await playbackService.openSession(joined.data.episodeId);
       if (!active) return;
       if (opened.success && opened.data) setSession(opened.data);
-      else setError(opened.message || 'Không mở được tập phim của phòng.');
+      else setError(opened.message || 'KhÃ´ng má»Ÿ Ä‘Æ°á»£c táº­p phim cá»§a phÃ²ng.');
     })();
     return () => {
       active = false;
@@ -94,7 +94,7 @@ export default function WatchPartyScreen() {
   }, [isHost, sendPlayback, isLastEpisode, loadAfter]);
 
   const shareCode = () => {
-    if (current) void Share.share({ message: `Vào xem phim cùng mình trên AI Cinema, mã phòng: ${current.roomCode}` });
+    if (current) void Share.share({ message: `VÃ o xem phim cÃ¹ng mÃ¬nh trÃªn AI Cinema, mÃ£ phÃ²ng: ${current.roomCode}` });
   };
 
   // Leaving once: a double tap would send two leaves and go back twice, closing the screen under the room too.
@@ -106,7 +106,7 @@ export default function WatchPartyScreen() {
     const result = await watchRoomService.leave(roomId, action, newHostUserId);
     if (!result.success) {
       leaving.current = false;
-      showDialog('Chưa rời được phòng', result.message || 'Vui lòng thử lại.');
+      showDialog('ChÆ°a rá»i Ä‘Æ°á»£c phÃ²ng', result.message || 'Vui lÃ²ng thá»­ láº¡i.');
       return;
     }
     router.back();
@@ -117,22 +117,22 @@ export default function WatchPartyScreen() {
     const result = await watchRoomService.get(roomId);
     selectingSuccessor.current = false;
     if (!result.success || !result.data) {
-      return showDialog('Chưa tải được thành viên', result.message || 'Vui lòng thử lại trước khi chuyển quyền chủ phòng.');
+      return showDialog('ChÆ°a táº£i Ä‘Æ°á»£c thÃ nh viÃªn', result.message || 'Vui lÃ²ng thá»­ láº¡i trÆ°á»›c khi chuyá»ƒn quyá»n chá»§ phÃ²ng.');
     }
     const candidates = (result.data.participants ?? []).filter((participant) => participant.userId !== me);
     if (!candidates.length) {
-      return showDialog('Chưa có thành viên khác', 'Bạn có thể ở lại phòng hoặc rời để đóng phòng.', [
-        { text: 'Ở lại', style: 'cancel' },
-        { text: 'Rời phòng', style: 'destructive', onPress: () => void leaveRoom() },
+      return showDialog('ChÆ°a cÃ³ thÃ nh viÃªn khÃ¡c', 'Báº¡n cÃ³ thá»ƒ á»Ÿ láº¡i phÃ²ng hoáº·c rá»i Ä‘á»ƒ Ä‘Ã³ng phÃ²ng.', [
+        { text: 'á»ž láº¡i', style: 'cancel' },
+        { text: 'Rá»i phÃ²ng', style: 'destructive', onPress: () => void leaveRoom() },
       ]);
     }
     showDialog(
-      'Chọn chủ phòng mới',
-      'Chỉ thành viên đang ở trong phòng mới được chọn.',
+      'Chá»n chá»§ phÃ²ng má»›i',
+      'Chá»‰ thÃ nh viÃªn Ä‘ang á»Ÿ trong phÃ²ng má»›i Ä‘Æ°á»£c chá»n.',
       [
-        { text: 'Huỷ', style: 'cancel' },
+        { text: 'Huá»·', style: 'cancel' },
         ...candidates.map((participant) => ({
-          text: participant.fullName || 'Thành viên',
+          text: participant.fullName || 'ThÃ nh viÃªn',
           onPress: () => void leaveRoom('TRANSFER', participant.userId),
         })),
       ],
@@ -141,10 +141,10 @@ export default function WatchPartyScreen() {
   const exit = () => {
     if (!roomId || leaving.current) return;
     if (!isHost || live.closed) return void leaveRoom();
-    showDialog('Rời phòng', 'Bạn là chủ phòng. Chuyển quyền cho người khác hay giải tán phòng?', [
-      { text: 'Huỷ', style: 'cancel' },
-      { text: 'Chuyển quyền', onPress: () => void chooseSuccessor() },
-      { text: 'Giải tán', style: 'destructive', onPress: () => void leaveRoom('DISBAND') },
+    showDialog('Rá»i phÃ²ng', 'Báº¡n lÃ  chá»§ phÃ²ng. Chuyá»ƒn quyá»n cho ngÆ°á»i khÃ¡c hay giáº£i tÃ¡n phÃ²ng?', [
+      { text: 'Huá»·', style: 'cancel' },
+      { text: 'Chuyá»ƒn quyá»n', onPress: () => void chooseSuccessor() },
+      { text: 'Giáº£i tÃ¡n', style: 'destructive', onPress: () => void leaveRoom('DISBAND') },
     ]);
   };
 
@@ -154,7 +154,7 @@ export default function WatchPartyScreen() {
     setSession(null);
     const opened = await playbackService.openSession(next.episodeId);
     if (opened.success && opened.data) setSession(opened.data);
-    else setError(opened.message || 'Bạn chưa có quyền xem tập tiếp theo của phòng.');
+    else setError(opened.message || 'Báº¡n chÆ°a cÃ³ quyá»n xem táº­p tiáº¿p theo cá»§a phÃ²ng.');
   }, []);
 
   // One move per tap burst: a double tap would skip the room two episodes ahead.
@@ -165,13 +165,13 @@ export default function WatchPartyScreen() {
     const res = await watchRoomService.nextEpisode(roomId);
     if (!res.success || !res.data) {
       moving.current = false;
-      return showDialog('Chưa chuyển được tập', res.message);
+      return showDialog('ChÆ°a chuyá»ƒn Ä‘Æ°á»£c táº­p', res.message);
     }
     await followEpisode(res.data);
     moving.current = false;
   };
 
-  // Android back leaves the room the same way as "Rời phòng" (a Host chooses to hand over or disband);
+  // Android back leaves the room the same way as "Rá»i phÃ²ng" (a Host chooses to hand over or disband);
   // the fullscreen player registers its own handler later, so back leaves fullscreen first.
   const exitRef = useRef(exit);
   useEffect(() => {
@@ -213,7 +213,7 @@ export default function WatchPartyScreen() {
           style={[styles.button, { flex: 0, paddingHorizontal: 28, backgroundColor: colors.ruby }]}
           onPress={() => router.back()}
         >
-          <Text style={styles.buttonText}>Quay lại</Text>
+          <Text style={styles.buttonText}>Quay láº¡i</Text>
         </TouchableOpacity>
       </View>
     );
@@ -223,10 +223,10 @@ export default function WatchPartyScreen() {
     return (
       <View style={[styles.container, { backgroundColor: colors.background, paddingTop: insets.top }]}>
         <View style={styles.topBar}>
-          <TouchableOpacity onPress={() => router.back()} accessibilityLabel="Quay lại" hitSlop={10}>
+          <TouchableOpacity onPress={() => router.back()} accessibilityLabel="Quay láº¡i" hitSlop={10}>
             <Ionicons name="chevron-back" size={24} color={colors.text} />
           </TouchableOpacity>
-          <Text style={[styles.topTitle, { color: colors.text }]}>Phòng xem nhóm</Text>
+          <Text style={[styles.topTitle, { color: colors.text }]}>PhÃ²ng xem nhÃ³m</Text>
         </View>
         <WatchPartyAccessGate status={access.status} message={access.message} onRetry={access.reload} />
       </View>
@@ -238,16 +238,16 @@ export default function WatchPartyScreen() {
       {/* A spacer, not padding: the fullscreen player covers the whole screen from its very top edge. */}
       <View style={{ height: insets.top }} />
       <View style={styles.topBar}>
-        <TouchableOpacity onPress={exit} accessibilityLabel="Rời phòng" hitSlop={10}>
+        <TouchableOpacity onPress={exit} accessibilityLabel="Rá»i phÃ²ng" hitSlop={10}>
           <Ionicons name="chevron-back" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text style={[styles.topTitle, { color: colors.text }]}>Phòng xem nhóm</Text>
+        <Text style={[styles.topTitle, { color: colors.text }]}>PhÃ²ng xem nhÃ³m</Text>
         <View style={[styles.chip, { backgroundColor: colors.card }]}>
           <View
             style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: live.connected ? '#2ecc71' : colors.textMuted }}
           />
           <Text style={[styles.chipText, { color: colors.textSecondary }]}>
-            {live.connected ? 'Trực tiếp' : 'Đang kết nối lại…'}
+            {live.connected ? 'Trá»±c tiáº¿p' : 'Äang káº¿t ná»‘i láº¡iâ€¦'}
           </Text>
         </View>
       </View>
@@ -259,7 +259,7 @@ export default function WatchPartyScreen() {
             isHost={isHost}
             sync={live.lastSync}
             subtitles={subtitles}
-            audioLabel="Âm thanh gốc của phim"
+            audioLabel="Ã‚m thanh gá»‘c cá»§a phim"
             onHostAction={onHostAction}
             onEnded={onEnded}
             quality={live.quality}
@@ -272,17 +272,16 @@ export default function WatchPartyScreen() {
       )}
 
       <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 24 }]}>
-        {isHost ? (
-          <ParticipantsPanel participants={current?.participants ?? []} sync={live.lastSync} />
+        <ParticipantsPanel participants={current?.participants ?? []} sync={live.lastSync} />
         ) : (
           <View style={styles.chips}>
             <View style={[styles.chip, { backgroundColor: colors.rubySoft }]}>
               <Ionicons name="people" size={13} color={colors.ruby} />
-              <Text style={[styles.chipText, { color: colors.ruby }]}>{viewers} người đang xem</Text>
+              <Text style={[styles.chipText, { color: colors.ruby }]}>{viewers} ngÆ°á»i Ä‘ang xem</Text>
             </View>
             <View style={[styles.chip, { backgroundColor: colors.card }]}>
               <Ionicons name="radio-outline" size={13} color={colors.textSecondary} />
-              <Text style={[styles.chipText, { color: colors.textSecondary }]}>Chủ phòng điều khiển</Text>
+              <Text style={[styles.chipText, { color: colors.textSecondary }]}>Chá»§ phÃ²ng Ä‘iá»u khiá»ƒn</Text>
             </View>
           </View>
         )}
@@ -292,8 +291,8 @@ export default function WatchPartyScreen() {
         ) : null}
 
         <RecommendationRail
-          title="AI đề xuất cho bạn"
-          caption="Theo những phim bạn hay xem, sau khi cả phòng xem hết phim này"
+          title="AI Ä‘á» xuáº¥t cho báº¡n"
+          caption="Theo nhá»¯ng phim báº¡n hay xem, sau khi cáº£ phÃ²ng xem háº¿t phim nÃ y"
           movies={after.movies}
           onMoviePress={(m) => router.push({ pathname: '/movie/[id]', params: { id: m.id } })}
         />
@@ -303,15 +302,15 @@ export default function WatchPartyScreen() {
 
         {current ? (
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <Text style={[styles.cardLabel, { color: colors.textMuted }]}>Mã phòng</Text>
+            <Text style={[styles.cardLabel, { color: colors.textMuted }]}>MÃ£ phÃ²ng</Text>
             <View style={styles.codeRow}>
               <Text style={[styles.codeText, { color: colors.text }]}>{current.roomCode}</Text>
               <TouchableOpacity
                 style={[styles.smallBtn, { backgroundColor: colors.ruby }]}
                 onPress={shareCode}
-                accessibilityLabel="Chia sẻ mã phòng"
+                accessibilityLabel="Chia sáº» mÃ£ phÃ²ng"
               >
-                <Text style={styles.smallBtnText}>Chia sẻ</Text>
+                <Text style={styles.smallBtnText}>Chia sáº»</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -320,10 +319,9 @@ export default function WatchPartyScreen() {
         {/* Invite friends, add new ones by email and answer requests without leaving the room. */}
         {!live.closed ? <FriendsPanel onInvite={invite} /> : null}
 
-        {live.voteOpen && !isHost ? (
-          <TouchableOpacity style={[styles.button, { flex: 0, backgroundColor: colors.ruby }]} onPress={voteHost}>
+        <ParticipantsPanel participants={current?.participants ?? []} sync={live.lastSync} />
             <Ionicons name="hand-left-outline" size={18} color="#fff" />
-            <Text style={styles.buttonText}>Bỏ phiếu đổi chủ phòng</Text>
+            <Text style={styles.buttonText}>Bá» phiáº¿u Ä‘á»•i chá»§ phÃ²ng</Text>
           </TouchableOpacity>
         ) : null}
 
@@ -331,12 +329,12 @@ export default function WatchPartyScreen() {
           {isHost && !live.closed ? (
             <TouchableOpacity style={[styles.button, { backgroundColor: colors.ruby }]} onPress={() => void nextEpisode()}>
               <Ionicons name="play-skip-forward" size={18} color="#fff" />
-              <Text style={styles.buttonText}>Tập tiếp</Text>
+              <Text style={styles.buttonText}>Táº­p tiáº¿p</Text>
             </TouchableOpacity>
           ) : null}
           <TouchableOpacity style={[styles.button, styles.ghost, { borderColor: colors.border }]} onPress={exit}>
             <Ionicons name="exit-outline" size={18} color={colors.text} />
-            <Text style={[styles.buttonText, { color: colors.text }]}>{live.closed ? 'Đóng' : 'Rời phòng'}</Text>
+            <Text style={[styles.buttonText, { color: colors.text }]}>{live.closed ? 'ÄÃ³ng' : 'Rá»i phÃ²ng'}</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

@@ -1,4 +1,4 @@
-{
+﻿{
   "expo": {
     "name": "AI Cinema",
     "slug": "ai-cinema-mobile",
@@ -10,7 +10,7 @@
       "url": "https://u.expo.dev/3522947a-ce50-44e7-b768-8d160b12f126"
     },
     "orientation": "default",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/New_logo.png",
     "scheme": "aicinema",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -59,3 +59,4 @@
     }
   }
 }
+

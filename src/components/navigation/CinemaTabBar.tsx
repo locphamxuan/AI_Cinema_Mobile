@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import type { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,10 +11,10 @@ type IconName = keyof typeof Ionicons.glyphMap;
 
 /** The tabs of the bar, outline icon at rest and filled when active; a route not listed here gets no button. */
 export const TAB_ITEMS: Record<string, { label: string; icon: IconName; activeIcon: IconName }> = {
-  index: { label: 'Trang chủ', icon: 'home-outline', activeIcon: 'home' },
-  explore: { label: 'Khám phá', icon: 'compass-outline', activeIcon: 'compass' },
-  history: { label: 'Lịch sử xem', icon: 'book-outline', activeIcon: 'book' },
-  profile: { label: 'Hồ sơ', icon: 'person-circle-outline', activeIcon: 'person-circle' },
+  index: { label: 'Trang chá»§', icon: 'home-outline', activeIcon: 'home' },
+  explore: { label: 'KhÃ¡m phÃ¡', icon: 'compass-outline', activeIcon: 'compass' },
+  history: { label: 'Lá»‹ch sá»­ xem', icon: 'book-outline', activeIcon: 'book' },
+  profile: { label: 'Há»“ sÆ¡', icon: 'person-circle-outline', activeIcon: 'person-circle' },
 };
 
 /**
@@ -64,14 +64,6 @@ export function CinemaTabBar({ state, emitter, navigateToTab }: TabBarProps) {
               size={22}
               color={focused ? '#FFFFFF' : colors.tabBarInactive}
             />
-            {focused && (
-              <Text style={styles.label} numberOfLines={1}>
-                {item.label}
-              </Text>
-            )}
-          </Pressable>
-        );
-      })}
     </View>
   );
 }
