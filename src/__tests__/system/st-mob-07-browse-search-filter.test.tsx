@@ -21,7 +21,8 @@ describe('ST-MOB-07 Browse, search and filter', () => {
     await settle();
 
     expect(screen.getByText('Đang trending')).toBeOnTheScreen();
-    expect(screen.getByText('Đang được xem nhiều')).toBeOnTheScreen();
+    // The card shows the film only, not the reason the AI picked it.
+    expect(screen.queryByText('Đang được xem nhiều')).toBeNull();
     expect(posters()).toEqual(['Thành Phố Không Ngủ']);
 
     await fireEvent.press(screen.getByRole('tab', { name: 'Thể loại' }));

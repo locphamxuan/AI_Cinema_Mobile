@@ -11,7 +11,10 @@ interface RecommendationRailProps {
   onMoviePress: (movie: Movie) => void;
 }
 
-/** A row of AI-recommended movies (BR-68), each with the reason the AI picked it. Renders nothing when empty. */
+/**
+ * A row of movies (BR-68). A card shows a line under its title only when one is set ("Đang xem dở": where the member
+ * stopped); AI picks carry none. Renders nothing when empty.
+ */
 export const RecommendationRail: React.FC<RecommendationRailProps> = ({ title, caption, movies, onMoviePress }) => {
   const { colors } = useTheme();
   if (movies.length === 0) return null;

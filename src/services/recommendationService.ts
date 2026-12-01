@@ -14,7 +14,10 @@ export interface RecommendationDto {
   reason?: string | null;
 }
 
-/** A recommendation shown with the same cards as the catalog; the reason rides along. */
+/**
+ * A recommendation shown with the same cards as the catalog. The AI's reason ("Hợp gu…", "Đang thịnh hành…") is not
+ * shown under the title (owner, 2026-12-01): the card carries the film only.
+ */
 export function adaptRecommendation(dto: RecommendationDto): Movie {
   return {
     id: dto.movieId,
@@ -22,14 +25,13 @@ export function adaptRecommendation(dto: RecommendationDto): Movie {
     genre: [],
     posterUrl: dto.posterUrl ?? '',
     bannerUrl: dto.posterUrl ?? '',
-    description: dto.reason ?? '',
+    description: '',
     year: 0,
     language: 'vi',
     episodes: [],
     totalEpisodes: 0,
     ageRating: dto.ageRating ?? undefined,
     matchScore: Math.round(Math.max(0, Math.min(1, dto.score)) * 100),
-    recommendReason: dto.reason ?? undefined,
     aiCompliance: {
       aiModel: '',
       generatedDate: '',
