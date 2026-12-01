@@ -54,6 +54,6 @@ async function list(path: string): Promise<ApiResponse<Movie[]>> {
 export const recommendationService = {
   /** "AI đề xuất cho bạn" under the player once a movie ends (Member only). */
   afterWatching: (movieId: string) => list(API_ROUTES.RECOMMENDATIONS.AFTER(movieId)),
-  /** "Phim tương tự" on a movie page (Guest too). */
+  /** "Phim tương tự" on a movie page. */
   similar: (movieId: string) => list(API_ROUTES.RECOMMENDATIONS.SIMILAR(movieId)),
 };

@@ -55,7 +55,7 @@ export default function HomeScreen() {
   const newest = useMemo(() => newestFirst(movies), [movies]);
   const byGenre = useMemo(() => filterByGenre(movies, genre), [movies, genre]);
 
-  // Owner's Home rules (2026-11-30): the BE decides which sections a Member or a Guest gets; empty ones are not drawn.
+  // Owner's Home rules (2026-11-30): the BE decides the sections; empty ones are not drawn.
   const sections = useMemo(() => homeSections(home.feed), [home.feed]);
 
   const onRefresh = async () => {

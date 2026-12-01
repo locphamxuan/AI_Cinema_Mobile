@@ -38,7 +38,7 @@ class PlaybackService {
     return apiClient.post<SessionState>(PLAYBACK.COMPLETE(sessionId), { positionSeconds }, await owner());
   }
 
-  /** GET /playback/history - the member's saved progress, newest first (guests keep none). */
+  /** GET /playback/history - the member's saved progress, newest first. */
   history(limit = HISTORY_LIMIT): Promise<ApiResponse<WatchHistoryEntry[]>> {
     return apiClient.get<WatchHistoryEntry[]>(PLAYBACK.HISTORY, { params: { limit } });
   }
