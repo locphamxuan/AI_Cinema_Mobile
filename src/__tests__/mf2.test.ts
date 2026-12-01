@@ -89,6 +89,22 @@ describe('MF-2 rules on the client', () => {
     expect(ladderDays(status, 3)[2].state).toBe('claimed');
   });
 
+  it('lays the ladder out over as many days as the Admin set', () => {
+    const status = {
+      checkedInToday: false,
+      streakDay: 10,
+      ladder: [
+        { streakDay: 1, bonusCoins: 5, grantsSpin: false },
+        { streakDay: 10, bonusCoins: 50, grantsSpin: true },
+      ],
+    } as DailyRewardStatus;
+    const days = ladderDays(status);
+    expect(days).toHaveLength(10);
+    // After the last day the streak starts again at day 1.
+    expect(days[0].state).toBe('next');
+    expect(ladderDays({ ...status, ladder: [] })).toEqual([]);
+  });
+
   it('makes a distinct idempotency key per action', () => {
     expect(idempotencyKey('ep-')).toMatch(/^ep-/);
     expect(idempotencyKey('ep-')).not.toBe(idempotencyKey('ep-'));

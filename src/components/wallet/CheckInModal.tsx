@@ -9,8 +9,6 @@ import { NextCheckIn } from './NextCheckIn';
 import type { CheckInResult, DailyRewardStatus } from '../../types/episodeAccess';
 import { styles } from '../../styles/components/wallet/CheckInModal.styles';
 
-/** The BE ladder runs seven streak days, then starts again at day 1. */
-const LADDER_LENGTH = 7;
 const LOAD_ERROR = 'Không tải được lịch điểm danh.';
 
 type DayState = 'claimed' | 'next' | 'locked';
@@ -19,8 +17,10 @@ type DayState = 'claimed' | 'next' | 'locked';
 export function ladderDays(status: DailyRewardStatus | null, claimedDay?: number) {
   const streakDay = claimedDay ?? status?.streakDay ?? 0;
   const doneToday = claimedDay !== undefined || Boolean(status?.checkedInToday);
-  const nextDay = doneToday ? null : (streakDay % LADDER_LENGTH) + 1;
-  return Array.from({ length: LADDER_LENGTH }, (_, i) => {
+  // The ladder runs as many days as the Admin set (its last day), then starts again at day 1.
+  const length = Math.max(0, ...(status?.ladder ?? []).map((r) => r.streakDay));
+  const nextDay = doneToday || !length ? null : (streakDay % length) + 1;
+  return Array.from({ length }, (_, i) => {
     const day = i + 1;
     const rule = status?.ladder.find((r) => r.streakDay === day);
     let state: DayState = 'locked';
