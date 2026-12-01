@@ -37,6 +37,10 @@ interface PartyPlayerProps {
   quality: string;
   /** Host only: pick the room quality. */
   onQualityChange: (quality: string) => void;
+  /** The speed the Host picked for the room. */
+  rate: number;
+  /** Host only: pick the room speed (a member handed the Host seat gets it too). */
+  onRateChange: (rate: number) => void;
 }
 
 /**
@@ -51,12 +55,12 @@ export function syncTarget(sync: RoomSync, now = Date.now()): number | null {
 
 /**
  * The shared screen of a watch room (BR-69, 13/11/2026): the room watches the Host's screen. The Host has the full
- * controls (play, ±10 s, seek bar, quality) and every action reaches the room; members follow the Host's clock and
- * quality and only pick their own subtitles. The AI label stays on top the whole time (BR-10, mandatory).
+ * controls (play, ±10 s, seek bar, quality, speed) and every action reaches the room; members follow the Host's clock,
+ * quality and speed and only pick their own subtitles. The AI label stays on top the whole time (BR-10, mandatory).
  */
 export function PartyPlayer(props: PartyPlayerProps) {
   const { session, isHost, sync, subtitles, audioLabel, onHostAction, onEnded } = props;
-  const { quality, onQualityChange } = props;
+  const { quality, onQualityChange, rate, onRateChange } = props;
   const player = useVideoPlayer({ uri: session.stream.masterUrl }, (p) => {
     p.timeUpdateEventInterval = 0.25;
   });
@@ -86,6 +90,11 @@ export function PartyPlayer(props: PartyPlayerProps) {
   useEffect(() => {
     if (playback.resumeAt !== null) playback.answerResume(false);
   }, [playback]);
+
+  // Everyone plays at the room speed, so nobody drifts away from the Host.
+  useEffect(() => {
+    player.playbackRate = rate;
+  }, [player, rate]);
 
   // Members follow the Host: jump when drifting, mirror play / pause.
   useEffect(() => {
@@ -146,7 +155,7 @@ export function PartyPlayer(props: PartyPlayerProps) {
             duration={duration}
             playing={playing}
             fullscreen={fullscreen}
-            rate={1}
+            rate={rate}
             onTogglePlay={touched(togglePlay)}
             onSeekBy={touched((s: number) => seekTo(currentTime + s))}
             onSeekTo={touched(seekTo)}
@@ -180,10 +189,10 @@ export function PartyPlayer(props: PartyPlayerProps) {
         subtitleTrackId={trackId}
         onSubtitleChange={setTrackId}
         audioLabel={audioLabel}
-        rate={1}
-        // Everyone in the room plays at 1×: a different speed would drift from the Host.
-        onRateChange={() => undefined}
-        hideRate
+        rate={rate}
+        onRateChange={onRateChange}
+        // Only the Host seat sets the speed: a member's own speed would drift from the room.
+        hideRate={!isHost}
         quality={{ options: stream.options, value: quality, onChange: isHost ? onQualityChange : undefined }}
       />
     </FullscreenStage>

@@ -46,5 +46,7 @@ export interface RoomChatMessage {
 /** ROOM_SCREEN: what a member who just joined needs to catch up. */
 export interface RoomScreen {
   quality: string;
+  /** Playback speed the Host set for the whole room; older servers leave it out. */
+  rate?: number;
   chat: RoomChatMessage[];
 }

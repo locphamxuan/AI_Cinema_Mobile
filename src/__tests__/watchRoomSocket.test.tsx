@@ -63,4 +63,24 @@ describe('useWatchRoomSocket shared screen (BR-69)', () => {
     });
     expect(mockEmit).toHaveBeenCalledWith(ROOM_EVENT.QUALITY, { roomId: 'r1', quality: '1080p' });
   });
+
+  it('follows the room speed from the snapshot and the Host, and sends a new Host pick', () => {
+    fire(ROOM_EVENT.SCREEN, { quality: 'auto', rate: 1.25, chat: [] });
+    expect(probe.hook!.live.rate).toBe(1.25);
+    fire(ROOM_EVENT.RATE_CHANGED, { rate: 2 });
+    expect(probe.hook!.live.rate).toBe(2);
+    act(() => {
+      probe.hook!.sendRate(0.75);
+    });
+    expect(mockEmit).toHaveBeenCalledWith(ROOM_EVENT.RATE, { roomId: 'r1', rate: 0.75 });
+  });
+
+  it('keeps the count the BE sends and drops "everyone left" once someone comes back', () => {
+    fire(ROOM_EVENT.LAST_ONE_LEFT);
+    expect(probe.hook!.live.notice).toContain('đã rời phòng');
+    fire(ROOM_EVENT.PARTICIPANT_JOINED, { userId: 'm', count: 2 });
+    expect(probe.hook!.live).toMatchObject({ participantCount: 2, notice: null });
+    fire(ROOM_EVENT.PARTICIPANT_LEFT, { userId: 'm', count: 1 });
+    expect(probe.hook!.live.participantCount).toBe(1);
+  });
 });
