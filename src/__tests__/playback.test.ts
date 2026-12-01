@@ -1,5 +1,5 @@
 import { resumePointOf, uuidV4 } from '../lib/playback';
-import { guestKey, playbackService } from '../services/playbackService';
+import { playbackService } from '../services/playbackService';
 import { extractErrorMessage } from '../services/apiClient';
 import { storage, STORAGE_KEYS } from '../lib/storage';
 
@@ -12,30 +12,19 @@ describe('MF-3 playback session', () => {
   beforeEach(() => storage.clear());
   afterEach(() => jest.restoreAllMocks());
 
-  it('makes a UUID v4 guest key and keeps it on the device', async () => {
-    expect(uuidV4()).toMatch(UUID_V4);
-    const key = await guestKey();
-    expect(key).toMatch(UUID_V4);
-    expect(await guestKey()).toBe(key);
-  });
-
-  it('opens a guest session with X-Guest-Key and a member one with the bearer token only', async () => {
+  it('opens a member session with the bearer token and the device id of this install (MF-4)', async () => {
     const fetchMock = jest.spyOn(global, 'fetch').mockResolvedValue(ok({ sessionId: 's1' }));
+    expect(uuidV4()).toMatch(UUID_V4);
 
-    await playbackService.openSession('ep-1', 'k1');
     await storage.set(STORAGE_KEYS.AUTH_TOKEN, 'token');
-    await playbackService.openSession('ep-1', 'k2');
+    await playbackService.openSession('ep-1', 'k1');
 
     expect(String(fetchMock.mock.calls[0][0])).toContain('/playback/sessions');
-    expect(JSON.parse(String((fetchMock.mock.calls[0][1] as RequestInit).body))).toEqual({ episodeId: 'ep-1' });
-    expect(headersOf(fetchMock.mock.calls[0])['X-Guest-Key']).toMatch(UUID_V4);
+    expect(headersOf(fetchMock.mock.calls[0])['X-Guest-Key']).toBeUndefined();
     expect(headersOf(fetchMock.mock.calls[0])['Idempotency-Key']).toBe('k1');
-    expect(headersOf(fetchMock.mock.calls[1])['X-Guest-Key']).toBeUndefined();
-    expect(headersOf(fetchMock.mock.calls[1]).Authorization).toBe('Bearer token');
-    // MF-4: a member plays from this install's registered device, named on the device list.
-    expect(headersOf(fetchMock.mock.calls[0])['X-Device-Id']).toBeUndefined();
-    expect(headersOf(fetchMock.mock.calls[1])['X-Device-Id']).toMatch(UUID_V4);
-    expect(JSON.parse(String((fetchMock.mock.calls[1][1] as RequestInit).body))).toEqual({
+    expect(headersOf(fetchMock.mock.calls[0]).Authorization).toBe('Bearer token');
+    expect(headersOf(fetchMock.mock.calls[0])['X-Device-Id']).toMatch(UUID_V4);
+    expect(JSON.parse(String((fetchMock.mock.calls[0][1] as RequestInit).body))).toEqual({
       episodeId: 'ep-1',
       deviceName: expect.any(String),
       devicePlatform: expect.any(String),

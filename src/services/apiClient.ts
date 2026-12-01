@@ -73,8 +73,6 @@ const REASON_MESSAGES: Record<string, string> = {
   NEW_HOST_NOT_IN_ROOM: 'Thành viên được chọn không còn ở trong phòng. Hãy tải lại danh sách rồi thử lại.',
   ROOM_CHANGED: 'Phòng vừa thay đổi. Hãy tải lại rồi thử lại.',
   WATCH_PARTY_PLAN_REQUIRED: 'Gói Tháng còn hiệu lực mới được dùng tính năng Xem cùng nhóm.',
-  GUEST_KEY_REQUIRED: 'Lượt xem đã hết hạn. Mở lại tập phim để xem tiếp.',
-  GUEST_KEY_INVALID: 'Lượt xem đã hết hạn. Mở lại tập phim để xem tiếp.',
 };
 
 /** The BE error envelope; `details` is a list of validation messages or a `{ reason }` object. */
@@ -188,7 +186,7 @@ class ApiClient {
 
     try {
       let token = await storage.getString(STORAGE_KEYS.AUTH_TOKEN, '');
-      // Public routes (access, playback, engagement) read an expired token as a Guest rather than answering 401.
+      // Refreshing before the call keeps a token that is about to expire from failing the request.
       if (token && !skipAuthRefresh && tokenExpiresSoon(token) && (await this.refreshSession())) {
         token = await storage.getString(STORAGE_KEYS.AUTH_TOKEN, '');
       }

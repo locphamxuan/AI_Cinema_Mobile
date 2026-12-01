@@ -2,8 +2,6 @@ import { apiClient } from './apiClient';
 import { API_ROUTES } from '../constants/apiRoutes';
 import { deviceIdentity, deviceKey } from '../lib/device';
 import { idempotencyKey } from '../lib/ids';
-import { uuidV4 } from '../lib/playback';
-import { storage, STORAGE_KEYS } from '../lib/storage';
 import type { ApiResponse } from '../types/api';
 import type { SessionState, StreamingSession, WatchHistoryEntry } from '../types/playback';
 import type { Page } from '../types/episodeAccess';
@@ -13,34 +11,16 @@ const { PLAYBACK } = API_ROUTES;
 const HISTORY_LIMIT = 50;
 export const HISTORY_PAGE_SIZE = 20;
 
-/** The device's guest identity for playback, kept so reopening the app reuses the live session. */
-export async function guestKey(): Promise<string> {
-  const saved = await storage.getString(STORAGE_KEYS.GUEST_KEY);
-  if (saved) return saved;
-  const key = uuidV4();
-  await storage.set(STORAGE_KEYS.GUEST_KEY, key);
-  return key;
-}
-
-const isMember = async () => !!(await storage.getString(STORAGE_KEYS.AUTH_TOKEN));
-
-/**
- * A session belongs to a member (bearer token) or a guest (X-Guest-Key), never both. A member
- * plays from a registered device, named by X-Device-Id (MF-4).
- */
+/** A session belongs to the signed-in member, who plays from a registered device named by X-Device-Id (MF-4). */
 async function owner(headers: Record<string, string> = {}) {
-  return {
-    headers: (await isMember())
-      ? { ...headers, 'X-Device-Id': await deviceKey() }
-      : { ...headers, 'X-Guest-Key': await guestKey() },
-  };
+  return { headers: { ...headers, 'X-Device-Id': await deviceKey() } };
 }
 
 class PlaybackService {
   /** POST /playback/sessions - re-verifies access and hands back the stream and resume point. */
   async openSession(episodeId: string, key = idempotencyKey('play-')): Promise<ApiResponse<StreamingSession>> {
     // The name and platform label this device on the member's device list.
-    const body = (await isMember()) ? { episodeId, ...deviceIdentity() } : { episodeId };
+    const body = { episodeId, ...deviceIdentity() };
     return apiClient.post<StreamingSession>(PLAYBACK.SESSIONS, body, await owner({ 'Idempotency-Key': key }));
   }
 

@@ -12,7 +12,6 @@ import type { BEUserDto, UpdateProfileRequestDto } from '../types/api';
 import type { UserProfile } from '../types/auth';
 import { useAccountStore } from './accountStore';
 import { useUiStore } from './uiStore';
-import { useGuestWatchStore } from './guestWatchStore';
 
 const NETWORK_ERROR = 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.';
 const errorMessage = (e: unknown) => (e instanceof Error && e.message) || NETWORK_ERROR;
@@ -48,13 +47,11 @@ export function signOutEverywhere() {
 
 /**
  * Opens the member's session; whether they have a plan is the BE's answer (loadAccountData), not the profile's.
- * The films watched as a Guest on this device are forgotten: the member's own history is on the BE. A member who
- * has not picked genres yet (a new account) is sent to the picker by GenreOnboardingGate.
+ * A member who has not picked genres yet (a new account) is sent to the picker by GenreOnboardingGate.
  */
 async function startSession(user: BEUserDto) {
   const profile = adaptUserProfile(user);
   useAccountStore.getState().reset();
-  useGuestWatchStore.getState().clear();
   useSessionStore.setState({ isAuthenticated: true, user: { ...profile, role: 'user', isVIP: false } });
   useUiStore.getState().closeAuthModal();
   await useAccountStore.getState().loadAccountData();

@@ -1,4 +1,4 @@
-import { api, mockRouter, ok, page, renderApp, settle } from './support/harness';
+import { accountRoutes, api, mockRouter, ok, page, renderApp, settle, signIn } from './support/harness';
 import { fireEvent, screen, within } from '@testing-library/react-native';
 import { movieDto } from './support/fixtures';
 import HomeScreen from '../../../app/(tabs)/index';
@@ -15,8 +15,10 @@ const posters = () => screen.queryAllByLabelText(/^(Mùa Hạ Trong Gương|Thà
 
 describe('ST-MOB-07 Browse, search and filter', () => {
   it('ST-MOB-07 loads Home rows, filters by genre and lists the newest releases', async () => {
+    await signIn();
+    accountRoutes();
     api.on('GET /movies', ok(catalog));
-    api.on('GET /home-feed/guest', ok({ trendingMovies: trending, similarMovies: [] }));
+    api.on('GET /home-feed', ok({ recommendedForYou: [], trendingMovies: trending, continueWatching: [] }));
     await renderApp(<HomeScreen />);
     await settle();
 
