@@ -28,3 +28,11 @@ export function groupEpisodesBySeason<T extends Pick<Episode, 'seasonNumber'>>(e
 export function movieFormatLabel(projectType: MovieProjectType | null): MovieFormatLabel | null {
   return projectType ? MOVIE_FORMAT_LABEL[projectType] : null;
 }
+
+/** The formats a viewer may narrow the catalogue to, in the order the chips show them. */
+export const MOVIE_FORMATS: readonly MovieProjectType[] = ['FEATURE_FILM', 'EPISODIC_SERIES', 'MULTI_SEASON'];
+
+/** Films of one format; `null` keeps every film (a film with no format yet only shows then). */
+export function filterByFormat<T extends { projectType: MovieProjectType | null }>(movies: readonly T[], format: MovieProjectType | null): T[] {
+  return format ? movies.filter((movie) => movie.projectType === format) : [...movies];
+}

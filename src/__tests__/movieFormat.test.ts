@@ -1,4 +1,4 @@
-import { groupEpisodesBySeason, movieFormatLabel } from '../lib/movieFormat';
+import { MOVIE_FORMATS, filterByFormat, groupEpisodesBySeason, movieFormatLabel } from '../lib/movieFormat';
 
 describe('movie format', () => {
   it('distinguishes a feature film, a series and a multi-season film', () => {
@@ -25,5 +25,16 @@ describe('movie format', () => {
         ],
       },
     ]);
+  });
+
+  it('narrows films to one format and keeps all of them without one', () => {
+    const films = [
+      { id: 'a', projectType: 'FEATURE_FILM' as const },
+      { id: 'b', projectType: 'MULTI_SEASON' as const },
+      { id: 'c', projectType: null },
+    ];
+    expect(filterByFormat(films, 'MULTI_SEASON').map((f) => f.id)).toEqual(['b']);
+    expect(filterByFormat(films, null).map((f) => f.id)).toEqual(['a', 'b', 'c']);
+    expect(MOVIE_FORMATS.map(movieFormatLabel)).toEqual(['Phim trọn bộ', 'Phim nhiều tập', 'Phim nhiều mùa']);
   });
 });

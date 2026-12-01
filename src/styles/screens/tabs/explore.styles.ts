@@ -6,6 +6,9 @@ export const styles = StyleSheet.create({
   container: { flex: 1 },
   // Room for the floating tab bar.
   scroll: { paddingBottom: 120, maxWidth: 600, width: '100%', alignSelf: 'center' },
+  formats: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: SIDE, marginBottom: 16 },
+  format: { borderRadius: 16, paddingHorizontal: 12, paddingVertical: 7 },
+  formatText: { ...textStyle.label },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP, paddingHorizontal: SIDE },
   crumb: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: 12, paddingVertical: 4, alignSelf: 'flex-start' },
   crumbText: { ...textStyle.label },
