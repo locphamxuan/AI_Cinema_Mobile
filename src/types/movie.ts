@@ -51,7 +51,6 @@ export interface Movie {
   title: string;
   genre: string[];
   posterUrl: string;
-  bannerUrl: string;
   description: string;
   year: number;
   episodes: Episode[];

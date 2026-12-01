@@ -92,8 +92,8 @@ export default function MovieDetailScreen() {
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 110 + insets.bottom }}>
         <View style={{ height: heroHeight, backgroundColor: colors.cardAlt }}>
-          {movie.posterUrl || movie.bannerUrl ? (
-            <Image source={{ uri: movie.posterUrl || movie.bannerUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+          {movie.posterUrl ? (
+            <Image source={{ uri: movie.posterUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" />
           ) : null}
           <LinearGradient colors={['transparent', colors.background]} locations={[0.45, 1]} style={StyleSheet.absoluteFill} />
         </View>

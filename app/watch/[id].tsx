@@ -175,7 +175,7 @@ export default function WatchScreen() {
       <EpisodePlayer
         streamUrl={playing?.stream.masterUrl ?? ''}
         session={playing}
-        posterUrl={ep?.thumbnailUrl || movie.bannerUrl || movie.posterUrl}
+        posterUrl={ep?.thumbnailUrl || movie.posterUrl}
         aiLabel={playing?.aiLabel?.text ?? ep?.aiLabel ?? null}
         checking={gate.checkingId !== null || opening}
         onRequestPlay={() => ep && handleSelectEpisode(ep)}

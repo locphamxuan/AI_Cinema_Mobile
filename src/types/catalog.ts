@@ -85,8 +85,6 @@ export interface CatalogMovieDto extends LegacyMovieFields {
   ageRating?: string | null;
   releaseYear?: number | null;
   posterUrl?: string | null;
-  bannerUrl?: string | null;
-  trailerUrl?: string | null;
   aiGenerated?: boolean;
   genres?: (CatalogGenreDto | string)[];
   /** GET /movies/:id: released episodes across seasons. */
