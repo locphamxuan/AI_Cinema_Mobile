@@ -36,7 +36,7 @@ export function WatchPartyAccessGate({ status, message, onRetry }: WatchPartyAcc
         ? 'Đăng nhập bằng tài khoản thành viên để tiếp tục.'
         : status === 'error'
           ? message || 'Kiểm tra kết nối rồi thử lại.'
-          : 'Chỉ thành viên có gói Tháng còn hiệu lực mới được tạo hoặc tham gia phòng. Gói Tháng được tặng cũng được tính.';
+          : 'Chỉ thành viên có gói Tháng còn hiệu lực mới được tạo hoặc tham gia phòng.';
 
   return (
     <View
