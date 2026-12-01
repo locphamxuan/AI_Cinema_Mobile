@@ -97,6 +97,21 @@ describe('Create watch party screen (lobby)', () => {
     jest.spyOn(watchRoomService, 'friends').mockResolvedValue(ok(friendships));
   });
 
+  it("shows the film poster for an episode that has no picture of its own", async () => {
+    jest.spyOn(playbackService, 'history').mockResolvedValue(
+      ok([
+        { episodeId: 'e1', episodeNumber: 1, movieTitle: 'Nexus', episodeTitle: '', thumbnailUrl: null, posterUrl: 'https://cdn/nexus.jpg', available: true },
+      ]),
+    );
+    let tree!: ReactTestRenderer;
+    await act(async () => {
+      tree = create(<CreateWatchPartyScreen />);
+    });
+    await flush();
+    const sources = tree.root.findAll((n) => String(n.type) === 'Image').map((n) => (n.props.source as { uri?: string }).uri);
+    expect(sources).toContain('https://cdn/nexus.jpg');
+  });
+
   it('picks an episode from the history, opens the room, invites without taking the Host seat, then goes in', async () => {
     jest.spyOn(playbackService, 'history').mockResolvedValue(
       ok([

@@ -28,6 +28,8 @@ export interface WatchHistoryEntry {
   episodeTitle: string;
   episodeNumber: number;
   thumbnailUrl: string | null;
+  /** Movie poster; clients fall back to it when the episode has no thumbnail. */
+  posterUrl?: string | null;
   movieId: string;
   movieTitle: string;
   positionSeconds: number;

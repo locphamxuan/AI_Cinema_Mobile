@@ -93,7 +93,7 @@ export default function CreateWatchPartyScreen() {
         rows.map((row) => ({
           id: row.episodeId,
           label: `${row.movieTitle} · Tập ${row.episodeNumber}`,
-          thumbnailUrl: row.thumbnailUrl,
+          thumbnailUrl: row.thumbnailUrl || row.posterUrl,
         })),
       );
     });
