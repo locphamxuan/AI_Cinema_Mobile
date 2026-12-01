@@ -54,8 +54,6 @@ export interface Movie {
   bannerUrl: string;
   description: string;
   year: number;
-  /** Spoken language of the film (BE defaultLanguage), e.g. vi or en. */
-  language: string;
   episodes: Episode[];
   aiCompliance: AIComplianceInfo;
   totalEpisodes: number;

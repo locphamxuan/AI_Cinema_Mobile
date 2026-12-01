@@ -16,7 +16,7 @@ import type { StreamingSession } from '../../src/types/playback';
 import { episodeLabel } from '../../src/lib/episodeLabel';
 import { UnlockEpisodeModal } from '../../src/components/player/UnlockEpisodeModal';
 import { EpisodePlayer } from '../../src/components/player/EpisodePlayer';
-import { SubtitleChips, languageName, trackFor } from '../../src/components/movie/SubtitleChips';
+import { SubtitleChips, trackFor } from '../../src/components/movie/SubtitleChips';
 import { EpisodeList } from '../../src/components/movie/EpisodeList';
 import { RecommendationRail } from '../../src/components/movie/RecommendationRail';
 import { useAfterWatching } from '../../src/hooks/useAfterWatching';
@@ -182,7 +182,7 @@ export default function WatchScreen() {
         subtitles={tracks}
         subtitleTrackId={subtitleTrackId}
         onSubtitleChange={changeTrack}
-        audioLabel={tracks.length > 0 ? languageName(movie.language) : undefined}
+        audioLabel={tracks.length > 0 ? 'Âm thanh gốc của phim' : undefined}
         onStarted={countView}
         onFinished={onFinished}
         onWatched={onWatched}

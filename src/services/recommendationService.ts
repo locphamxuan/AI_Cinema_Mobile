@@ -27,7 +27,6 @@ export function adaptRecommendation(dto: RecommendationDto): Movie {
     bannerUrl: dto.posterUrl ?? '',
     description: '',
     year: 0,
-    language: 'vi',
     episodes: [],
     totalEpisodes: 0,
     ageRating: dto.ageRating ?? undefined,

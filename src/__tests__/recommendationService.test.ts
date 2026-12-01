@@ -8,7 +8,7 @@ describe('recommendationService (BR-68, real BE data)', () => {
     const get = jest.spyOn(apiClient, 'get').mockResolvedValue({
       success: true,
       statusCode: 200,
-      data: [{ movieId: 'm1', title: 'Phim A', posterUrl: 'p.jpg', ageRating: 'T16', score: 0.83, source: 'after', reason: 'Vì bạn vừa xem "X"' }],
+      data: [{ movieId: 'm1', title: 'Phim A', posterUrl: 'p.jpg', ageRating: 'T18', score: 0.83, source: 'after', reason: 'Vì bạn vừa xem "X"' }],
     });
     const res = await recommendationService.afterWatching('x');
     expect(get).toHaveBeenCalledWith('/recommendations/after/x');

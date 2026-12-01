@@ -64,7 +64,6 @@ export function adaptApiMovieToMovie(dto: CatalogMovieDto | null | undefined): M
     bannerUrl: api.bannerUrl || api.posterUrl || '',
     description: api.description || api.synopsis || '',
     year: Number(api.releaseYear || api.year) || 0,
-    language: api.defaultLanguage || api.language || 'vi',
     episodes,
     aiCompliance,
     totalEpisodes: Number(api.totalEpisodes ?? api.episodeCount) || episodes.length,

@@ -1,5 +1,5 @@
 import { clock, cueAt, parseVtt } from '../lib/vtt';
-import { adaptApiEpisodeToEpisode, adaptApiMovieToMovie } from '../lib/apiAdapter';
+import { adaptApiEpisodeToEpisode } from '../lib/apiAdapter';
 import { trackFor, languageName } from '../components/movie/SubtitleChips';
 import { compactCount } from '../components/movie/LikeButton';
 import { MEMBER_NOTIFICATION_TABS } from '../lib/notificationTabs';
@@ -53,11 +53,10 @@ describe('Phụ đề', () => {
     expect(languageName('vi')).toBe('Tiếng Việt');
   });
 
-  it('keeps the subtitle tracks and the spoken language from the API', () => {
+  it('keeps the subtitle tracks from the API', () => {
     const ep = adaptApiEpisodeToEpisode({ id: 'e1', subtitles: [{ id: 's1', language: 'vi', label: 'Tiếng Việt', isDefault: true }] });
     expect(ep.subtitles).toEqual([{ id: 's1', language: 'vi', label: 'Tiếng Việt', isDefault: true }]);
     expect(adaptApiEpisodeToEpisode({ id: 'e2' }).subtitles).toEqual([]);
-    expect(adaptApiMovieToMovie({ id: 'm1', defaultLanguage: 'en' }).language).toBe('en');
   });
 });
 

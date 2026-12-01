@@ -84,7 +84,6 @@ export interface CatalogMovieDto extends LegacyMovieFields {
   synopsis?: string | null;
   ageRating?: string | null;
   releaseYear?: number | null;
-  defaultLanguage?: string | null;
   posterUrl?: string | null;
   bannerUrl?: string | null;
   trailerUrl?: string | null;
