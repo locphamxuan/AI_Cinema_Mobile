@@ -22,7 +22,7 @@ function episodeMeta(ep: Episode, locked: boolean, free: boolean): string {
   const parts = [ep.duration];
   if (ep.availability === 'UNDER_REVISION') parts.push('đang sửa');
   else if (free) parts.push('miễn phí');
-  else if (locked) parts.push(`${ep.price} Coin`);
+  else if (locked) parts.push(`${ep.price} Xu`);
   return parts.filter(Boolean).join(', ');
 }
 
@@ -51,7 +51,7 @@ export function EpisodeList({ episodes, currentId, isVIPMode, posterUrl, onSelec
               const free = ep.isFreeForMember;
               const locked = !isVIPMode && !free && !ep.isUnlocked && !owned.includes(ep.id);
               const name = episodeLabel(ep, episodes);
-              const label = `${name}${locked ? `, ${ep.price} Coin` : ''}${underRevision ? ', đang sửa' : ''}`;
+              const label = `${name}${locked ? `, ${ep.price} Xu` : ''}${underRevision ? ', đang sửa' : ''}`;
               const picture = ep.thumbnailUrl || posterUrl;
               const named = ep.title && ep.title !== `Tập ${ep.episodeNumber}`;
               const whole = name !== `Tập ${ep.episodeNumber}`;
