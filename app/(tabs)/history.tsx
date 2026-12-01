@@ -16,23 +16,36 @@ export default function HistoryScreen() {
   const { isAuthenticated } = useSessionStore();
   const { movies } = useCatalogStore();
   const [rows, setRows] = useState<WatchHistoryEntry[]>([]);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    if (!isAuthenticated) return;
-    setLoading(true);
-    const res = await playbackService.history();
-    setLoading(false);
-    setRefreshing(false);
-    if (res.success && Array.isArray(res.data)) {
-      setRows(res.data);
-      setError(null);
-    } else {
-      setError(res.message || 'Chưa tải được lịch sử xem.');
-    }
-  }, [isAuthenticated]);
+  // Page 1 replaces the list (focus, pull to refresh); later pages add older episodes at the bottom.
+  const fetchPage = useCallback(
+    async (next: number) => {
+      if (!isAuthenticated) return;
+      setLoading(true);
+      const res = await playbackService.historyPage(next);
+      setLoading(false);
+      setRefreshing(false);
+      if (res.success && res.data && Array.isArray(res.data.data)) {
+        const fresh = res.data.data;
+        setRows((prev) => (next === 1 ? fresh : [...prev, ...fresh]));
+        setTotalPages(res.data.meta?.totalPages ?? 1);
+        setPage(next);
+        setError(null);
+      } else {
+        setError(res.message || 'Chưa tải được lịch sử xem.');
+      }
+    },
+    [isAuthenticated],
+  );
+  const load = useCallback(() => fetchPage(1), [fetchPage]);
+  const loadMore = () => {
+    if (!loading && !error && page < totalPages) void fetchPage(page + 1);
+  };
 
   useFocusEffect(
     useCallback(() => {
@@ -79,14 +92,17 @@ export default function HistoryScreen() {
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <ScreenHeader title="Lịch sử xem" />
       <FlatList
+        testID="history-list"
         data={rows}
         keyExtractor={(item) => `${item.movieId}-${item.episodeId}`}
         renderItem={({ item }) => <HistoryCard item={item} poster={posterOf(item.movieId)} onOpen={open} />}
         contentContainerStyle={styles.list}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.ruby} />}
         ListEmptyComponent={empty}
+        onEndReached={loadMore}
+        onEndReachedThreshold={0.4}
         showsVerticalScrollIndicator={false}
-        style={loading && rows.length > 0 ? { opacity: 0.6 } : undefined}
+        style={loading && page === 1 && rows.length > 0 ? { opacity: 0.6 } : undefined}
       />
       {loading && !refreshing && (
         <ActivityIndicator color={colors.ruby} style={styles.loading} accessibilityLabel="Đang tải lịch sử xem" />

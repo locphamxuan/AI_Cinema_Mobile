@@ -31,6 +31,13 @@ interface UiState {
   isChatModalOpen: boolean;
   setChatModalOpen: (open: boolean) => void;
 
+  isTransferOwnershipModalOpen: boolean;
+  transferOwnershipParticipants: { userId: string; fullName: string }[];
+  transferOwnershipHostId: string;
+  transferOwnershipOnTransfer: ((userId: string) => void) | null;
+  openTransferOwnershipModal: (participants: { userId: string; fullName: string }[], hostId: string, onTransfer: (userId: string) => void) => void;
+  closeTransferOwnershipModal: () => void;
+
   /**
    * The episode a Guest tried to watch when the BE asked them to sign in: once signed in (or registered) the same
    * screen asks the BE again for that episode, instead of the app jumping to Home. Dropped when they dismiss the form.
@@ -68,6 +75,25 @@ export const useUiStore = create<UiState>()((set, get) => ({
   setTopUpModalOpen: (open) => set({ isTopUpModalOpen: open }),
   isChatModalOpen: false,
   setChatModalOpen: (open) => set({ isChatModalOpen: open }),
+
+  isTransferOwnershipModalOpen: false,
+  transferOwnershipParticipants: [],
+  transferOwnershipHostId: '',
+  transferOwnershipOnTransfer: null,
+  openTransferOwnershipModal: (participants, hostId, onTransfer) =>
+    set({
+      isTransferOwnershipModalOpen: true,
+      transferOwnershipParticipants: participants,
+      transferOwnershipHostId: hostId,
+      transferOwnershipOnTransfer: onTransfer,
+    }),
+  closeTransferOwnershipModal: () =>
+    set({
+      isTransferOwnershipModalOpen: false,
+      transferOwnershipParticipants: [],
+      transferOwnershipHostId: '',
+      transferOwnershipOnTransfer: null,
+    }),
 
   signInIntent: null,
   setSignInIntent: (intent) => set({ signInIntent: intent }),

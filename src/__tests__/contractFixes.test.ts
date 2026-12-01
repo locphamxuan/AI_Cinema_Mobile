@@ -1,5 +1,5 @@
 import { tokenExpiresSoon, tokenExpiry } from '../lib/jwt';
-import { roomErrorNotice } from '../lib/roomEvents';
+import { roomErrorNotice, ROOM_FULL_NOTICE } from '../lib/roomEvents';
 import { adaptApiEpisodeToEpisode } from '../lib/apiAdapter';
 import { apiClient } from '../services/apiClient';
 import { episodeAccessService } from '../services/episodeAccessService';
@@ -71,7 +71,8 @@ describe('BE field names', () => {
 
 describe('watch-room errors', () => {
   it('shows the code in details.reason in Vietnamese, never the raw English message', () => {
-    expect(roomErrorNotice({ reason: 'Room is full', details: { reason: 'ROOM_FULL' } })).toBe('Phòng đã đủ 8 người.');
+    expect(roomErrorNotice({ reason: 'Room is full', details: { reason: 'ROOM_FULL' } })).toBe(ROOM_FULL_NOTICE);
+    expect(ROOM_FULL_NOTICE).toContain('4 người');
     expect(roomErrorNotice({ reason: 'NOT_HOST' })).toContain('chủ phòng');
     expect(roomErrorNotice({ reason: 'Something odd' })).toContain('Không thể đồng bộ');
   });

@@ -3,7 +3,7 @@ import type { Friendship } from '../types/watchRoom';
 export const friendName = (row: Friendship) => row.friend?.fullName || 'Thành viên AI Cinema';
 
 /** A loose shape check before asking the BE; it has the final say on whether the member exists. */
-export const looksLikeEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+const looksLikeEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 
 export function emailError(value: string): string | undefined {
   if (!value.trim()) return 'Nhập email của bạn bè.';

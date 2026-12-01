@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSessionStore } from '../../store';
 import { useTheme } from '../../theme';
+import { ROOM_CAPACITY } from '../../lib/roomEvents';
 import type { RoomSync } from '../../types/watchRoom';
 import { styles } from '../../styles/screens/watchParty.styles';
 
@@ -21,15 +22,15 @@ export function ParticipantsPanel({ participants, sync }: ParticipantsPanelProps
 
   return (
     <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
-      <Text style={[styles.cardLabel, { color: colors.textMuted }]}>Đang xem cùng ({participants.length})</Text>
+      <Text style={[styles.cardLabel, { color: colors.textMuted }]}>Đang xem cùng ({participants.length}/{ROOM_CAPACITY} người)</Text>
       <View style={styles.participantList}>
         {participants.length === 0 ? (
           <Text style={[styles.meta, { color: colors.textSecondary }]}>Chỉ còn bạn trong phòng.</Text>
         ) : (
           participants.map((p) => (
-            <View key={p.userId} style={styles.participantRow}>
+            <View key={p.userId} style={[styles.participantRow, { borderBottomColor: colors.border }]}>
               <View style={[styles.avatar, { backgroundColor: colors.ruby }]}>
-                <Text style={styles.avatarText}>{p.fullName.charAt(0).toUpperCase()}</Text>
+                <Text style={[styles.avatarText, { color: colors.white }]}>{p.fullName.charAt(0).toUpperCase()}</Text>
               </View>
               <View style={styles.participantInfo}>
                 <Text style={[styles.participantName, { color: colors.text }]} numberOfLines={1}>
@@ -43,7 +44,7 @@ export function ParticipantsPanel({ participants, sync }: ParticipantsPanelProps
                     <Text style={[styles.participantRole, { color: colors.coin }]}>Chủ phòng</Text>
                   )}
                   {p.userId !== me && p.userId !== hostId && (
-                    <Text style={[styles.participantRole, { color: colors.textMuted }]}>Tham gia</Text>
+                    <Text style={[styles.participantRole, { color: colors.textMuted }]}>Thành viên</Text>
                   )}
                 </View>
               </View>

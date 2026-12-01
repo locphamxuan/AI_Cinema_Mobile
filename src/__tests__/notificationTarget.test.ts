@@ -1,0 +1,25 @@
+import { MEMBER_NOTIFICATION_TABS, notificationIcon, notificationTarget } from '../lib/notificationTabs';
+
+describe('member notification routing', () => {
+  it('maps the BE web links to the Mobile screens', () => {
+    expect(notificationTarget({ type: 'COIN_SPENT', link: '/wallet' })).toEqual({ kind: 'screen', path: '/wallet' });
+    expect(notificationTarget({ type: 'SUB_RENEWED', link: '/membership' })).toEqual({ kind: 'screen', path: '/vip' });
+    expect(notificationTarget({ type: 'ROOM_INVITE', link: '/watch-rooms/r-1' })).toEqual({
+      kind: 'screen',
+      path: '/watch-party/r-1',
+    });
+    expect(notificationTarget({ type: 'SUPPORT_AGENT_REPLIED', link: '/support/conversations/c-1' })).toEqual({ kind: 'chat' });
+    expect(notificationTarget({ type: 'EPISODE_PUBLISHED', link: null })).toBeNull();
+  });
+
+  it('files every type the BE sends a member under a tab, and none that no longer exists', () => {
+    const types = MEMBER_NOTIFICATION_TABS.flatMap((tab) => tab.types);
+    for (const type of ['COIN_RECEIVED', 'SUBSCRIPTION_CANCELLED', 'REWARD_SPIN_WON', 'ROOM_INVITE', 'SUPPORT_CASE_CLOSED']) {
+      expect(types).toContain(type);
+    }
+    expect(types).not.toContain('COIN_ADJUSTED');
+    expect(types).not.toContain('SUB_EXPIRING');
+    expect(notificationIcon('ROOM_INVITE')).toBe('people-outline');
+    expect(notificationIcon('SUPPORT_CASE_CLOSED')).toBe('chatbubbles-outline');
+  });
+});

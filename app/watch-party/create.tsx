@@ -11,6 +11,7 @@ import { playbackService } from '../../src/services/playbackService';
 import { watchRoomService } from '../../src/services/watchRoomService';
 import { useTheme } from '../../src/theme';
 import type { WatchRoom } from '../../src/types/watchRoom';
+import { ROOM_CAPACITY } from '../../src/lib/roomEvents';
 import { styles } from '../../src/styles/screens/watchParty.styles';
 
 interface PickedEpisode {
@@ -136,7 +137,7 @@ export default function CreateWatchPartyScreen() {
                 <Ionicons name="people" size={34} color={colors.ruby} />
               </View>
               <Text style={[styles.meta, { color: colors.textSecondary, textAlign: 'center' }]}>
-                Bạn là chủ phòng: phim phát, tạm dừng, tua theo bạn. Mỗi người vào phòng cần quyền xem tập đó.
+                Bạn là chủ phòng: phim phát, tạm dừng, tua theo bạn. Phòng có tối đa {ROOM_CAPACITY} người, mỗi người cần quyền xem tập đó.
               </Text>
             </View>
 

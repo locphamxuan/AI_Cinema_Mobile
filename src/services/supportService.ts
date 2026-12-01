@@ -12,10 +12,10 @@ import type {
 
 const S = API_ROUTES.CHAT;
 /** An AI answer may take tens of seconds (retrieval, tools, the model): the send waits longer than other calls. */
-export const SEND_TIMEOUT_MS = 60_000;
+const SEND_TIMEOUT_MS = 60_000;
 
 /** Suggested first questions, all inside the assistant's scope (BE docs/support-ai-member-scope.md). */
-export const DEFAULT_QUICK_REPLIES: SupportQuickReply[] = [
+const DEFAULT_QUICK_REPLIES: SupportQuickReply[] = [
   { label: 'Số dư Coin', message: 'Tôi còn bao nhiêu Coin chính và Coin thưởng?' },
   { label: 'Phim nhiều lượt xem', message: 'Phim nào đang có nhiều lượt xem nhất?' },
   { label: 'Gói Tháng', message: 'Gói Tháng của tôi khi nào gia hạn và hủy trước bao lâu?' },

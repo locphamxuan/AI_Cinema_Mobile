@@ -6,7 +6,7 @@ export const SPIN_TURNS = 5;
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 
 /** Degrees one segment takes; segment `i` is centred at `i * segmentAngle` clockwise from the top. */
-export const segmentAngle = (count: number) => 360 / Math.max(count, 1);
+const segmentAngle = (count: number) => 360 / Math.max(count, 1);
 
 /**
  * The rotation (degrees, clockwise) the wheel must end on so segment `index` sits under the
