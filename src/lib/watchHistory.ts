@@ -2,10 +2,14 @@ import type { Episode } from '../types/movie';
 import type { WatchHistoryEntry } from '../types/playback';
 import { clock } from './vtt';
 
-/** The member's last opened episode of each film, newest first; the BE sends one row per episode. */
+/**
+ * "Đang xem dở": the member's last opened episode of each film, newest first (the BE sends one row per episode). An
+ * episode taken down for good stays in the history tab only (owner, 2026-12-01).
+ */
 export function latestPerMovie(history: WatchHistoryEntry[]): WatchHistoryEntry[] {
   const seen = new Set<string>();
   return history.filter((row) => {
+    if (row.removed) return false;
     if (seen.has(row.movieId)) return false;
     seen.add(row.movieId);
     return true;

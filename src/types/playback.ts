@@ -28,6 +28,8 @@ export interface WatchHistoryEntry {
   episodeTitle: string;
   episodeNumber: number;
   thumbnailUrl: string | null;
+  /** Taken down for good: kept in the history (labelled by `notice`), left out of "Đang xem dở". */
+  removed?: boolean;
   /** Movie poster; clients fall back to it when the episode has no thumbnail. */
   posterUrl?: string | null;
   movieId: string;

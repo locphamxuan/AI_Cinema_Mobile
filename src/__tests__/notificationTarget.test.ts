@@ -10,11 +10,27 @@ describe('member notification routing', () => {
     });
     expect(notificationTarget({ type: 'SUPPORT_AGENT_REPLIED', link: '/support/conversations/c-1' })).toEqual({ kind: 'chat' });
     expect(notificationTarget({ type: 'EPISODE_PUBLISHED', link: null })).toBeNull();
+    expect(notificationTarget({ type: 'EPISODE_UNDER_MAINTENANCE', link: '/movie/m-1' })).toEqual({
+      kind: 'screen',
+      path: '/movie/m-1',
+    });
+    // A film taken off the platform has no screen left to open.
+    expect(notificationTarget({ type: 'MOVIE_REMOVED', link: '/movie/m-1' })).toBeNull();
   });
 
   it('files every type the BE sends a member under a tab, and none that no longer exists', () => {
     const types = MEMBER_NOTIFICATION_TABS.flatMap((tab) => tab.types);
-    for (const type of ['COIN_RECEIVED', 'SUBSCRIPTION_CANCELLED', 'REWARD_SPIN_WON', 'ROOM_INVITE', 'SUPPORT_CASE_CLOSED']) {
+    for (const type of [
+      'COIN_RECEIVED',
+      'SUBSCRIPTION_CANCELLED',
+      'REWARD_SPIN_WON',
+      'ROOM_INVITE',
+      'SUPPORT_CASE_CLOSED',
+      'EPISODE_UNDER_MAINTENANCE',
+      'EPISODE_BACK',
+      'EPISODE_REMOVED',
+      'MOVIE_REMOVED',
+    ]) {
       expect(types).toContain(type);
     }
     expect(types).not.toContain('COIN_ADJUSTED');
