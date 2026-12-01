@@ -53,7 +53,7 @@ type StreamPlayerProps = Required<Omit<EpisodePlayerProps, 'posterUrl' | 'checki
   Pick<EpisodePlayerProps, 'onStarted' | 'onFinished' | 'onWatched' | 'session'>;
 
 /** Share of an episode at which it counts as seen through, as on the BE (`recommendation-taste.ts`). */
-export const FINISHED_RATIO = 0.85;
+const FINISHED_RATIO = 0.85;
 
 function StreamPlayer(props: StreamPlayerProps) {
   const { streamUrl, session, aiLabel, subtitles, subtitleTrackId, onSubtitleChange, audioLabel, onStarted, onFinished, onWatched } = props;

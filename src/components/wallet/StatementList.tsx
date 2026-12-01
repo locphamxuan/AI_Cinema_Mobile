@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator
 import { useTheme } from '../../theme';
 import { walletService, STATEMENT_PAGE_SIZE } from '../../services/walletService';
 import { Button } from '../common/Button';
+import { statementDetail } from '../../lib/statementText';
 import type { CoinEntryType, StatementLine } from '../../types/episodeAccess';
 import { styles } from '../../styles/components/wallet/StatementList.styles';
 
@@ -99,9 +100,9 @@ export const StatementList: React.FC = () => {
         <View key={line.id} style={[styles.row, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }]}>
           <View style={styles.info}>
             <Text style={[styles.title, { color: colors.text }]}>{ENTRY_LABEL[line.entryType]}</Text>
-            {line.description ? (
+            {statementDetail(line.description) ? (
               <Text style={[styles.desc, { color: colors.textMuted }]} numberOfLines={1}>
-                {line.description}
+                {statementDetail(line.description)}
               </Text>
             ) : null}
             <Text style={[styles.desc, { color: colors.textMuted }]}>

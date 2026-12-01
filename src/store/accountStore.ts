@@ -12,7 +12,7 @@ export const planIsRunning = (plan: MySubscription | null, now = Date.now()) =>
   plan !== null && plan.status === 'ACTIVE' && new Date(plan.currentPeriodEnd).getTime() > now;
 
 /** What a signed-out device holds: nothing of anyone's account. */
-export const signedOutAccount = () => ({
+const signedOutAccount = () => ({
   isVIPMode: false,
   wallet: emptyWallet,
   subscription: null as MySubscription | null,

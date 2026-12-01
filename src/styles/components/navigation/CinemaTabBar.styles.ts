@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { fonts } from '../../../theme';
 
-export const TAB_BAR_HEIGHT = 64;
+const TAB_BAR_HEIGHT = 64;
 
 export const styles = StyleSheet.create({
   bar: {

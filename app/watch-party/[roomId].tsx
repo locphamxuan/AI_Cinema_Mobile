@@ -12,11 +12,13 @@ import { LoadError } from '../../src/components/common/LoadError';
 import { showDialog } from '../../src/lib/dialog';
 import { FriendsPanel } from '../../src/components/watchParty/FriendsPanel';
 import { ParticipantsPanel } from '../../src/components/watchParty/ParticipantsPanel';
+import { TransferOwnershipModal } from '../../src/components/watchParty/TransferOwnershipModal';
 import { WatchPartyAccessGate } from '../../src/components/watchParty/WatchPartyAccessGate';
 import { movieService } from '../../src/services';
 import { playbackService } from '../../src/services/playbackService';
 import { watchRoomService } from '../../src/services/watchRoomService';
 import { useSessionStore } from '../../src/store';
+import { useUiStore } from '../../src/store/uiStore';
 import { useWatchPartyAccess } from '../../src/hooks/useWatchPartyAccess';
 import { useTheme } from '../../src/theme';
 import type { SubtitleTrack } from '../../src/types/movie';
@@ -32,6 +34,14 @@ export default function WatchPartyScreen() {
   const { colors } = useTheme();
   const access = useWatchPartyAccess();
   const me = useSessionStore((s) => s.user?.id);
+  const {
+    isTransferOwnershipModalOpen,
+    transferOwnershipParticipants,
+    transferOwnershipHostId,
+    transferOwnershipOnTransfer,
+    openTransferOwnershipModal,
+    closeTransferOwnershipModal,
+  } = useUiStore();
   const [room, setRoom] = useState<WatchRoom | null>(null);
   const [session, setSession] = useState<StreamingSession | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -99,7 +109,6 @@ export default function WatchPartyScreen() {
 
   // Leaving once: a double tap would send two leaves and go back twice, closing the screen under the room too.
   const leaving = useRef(false);
-  const selectingSuccessor = useRef(false);
   const leaveRoom = async (action?: 'TRANSFER' | 'DISBAND', newHostUserId?: string) => {
     if (!roomId || leaving.current) return;
     leaving.current = true;
@@ -111,39 +120,31 @@ export default function WatchPartyScreen() {
     }
     router.back();
   };
-  const chooseSuccessor = async () => {
-    if (!roomId || selectingSuccessor.current) return;
-    selectingSuccessor.current = true;
+  const openTransferModal = async () => {
+    if (!roomId) return;
     const result = await watchRoomService.get(roomId);
-    selectingSuccessor.current = false;
     if (!result.success || !result.data) {
       return showDialog('Chưa tải được thành viên', result.message || 'Vui lòng thử lại trước khi chuyển quyền chủ phòng.');
     }
-    const candidates = (result.data.participants ?? []).filter((participant) => participant.userId !== me);
+    const participants = result.data.participants ?? [];
+    const hostId = result.data.hostUserId ?? me ?? '';
+    const candidates = participants.filter((p) => p.userId !== hostId);
     if (!candidates.length) {
       return showDialog('Chưa có thành viên khác', 'Bạn có thể ở lại phòng hoặc rời để đóng phòng.', [
         { text: 'Ở lại', style: 'cancel' },
         { text: 'Rời phòng', style: 'destructive', onPress: () => void leaveRoom() },
       ]);
     }
-    showDialog(
-      'Chọn chủ phòng mới',
-      'Chỉ thành viên đang ở trong phòng mới được chọn.',
-      [
-        { text: 'Huỷ', style: 'cancel' },
-        ...candidates.map((participant) => ({
-          text: participant.fullName || 'Thành viên',
-          onPress: () => void leaveRoom('TRANSFER', participant.userId),
-        })),
-      ],
-    );
+    openTransferOwnershipModal(participants, hostId, (userId: string) => {
+      void leaveRoom('TRANSFER', userId);
+    });
   };
   const exit = () => {
     if (!roomId || leaving.current) return;
     if (!isHost || live.closed) return void leaveRoom();
     showDialog('Rời phòng', 'Bạn là chủ phòng. Chuyển quyền cho người khác hay giải tán phòng?', [
       { text: 'Huỷ', style: 'cancel' },
-      { text: 'Chuyển quyền', onPress: () => void chooseSuccessor() },
+      { text: 'Chuyển quyền', onPress: () => void openTransferModal() },
       { text: 'Giải tán', style: 'destructive', onPress: () => void leaveRoom('DISBAND') },
     ]);
   };
@@ -244,7 +245,7 @@ export default function WatchPartyScreen() {
         <Text style={[styles.topTitle, { color: colors.text }]}>Phòng xem nhóm</Text>
         <View style={[styles.chip, { backgroundColor: colors.card }]}>
           <View
-            style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: live.connected ? '#2ecc71' : colors.textMuted }}
+            style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: live.connected ? colors.verified : colors.textMuted }}
           />
           <Text style={[styles.chipText, { color: colors.textSecondary }]}>
             {live.connected ? 'Trực tiếp' : 'Đang kết nối lại…'}
@@ -252,7 +253,7 @@ export default function WatchPartyScreen() {
         </View>
       </View>
 
-      {session && current ? (
+{session && current ? (
           <PartyPlayer
             key={session.sessionId}
             session={session}
@@ -265,81 +266,93 @@ export default function WatchPartyScreen() {
             quality={live.quality}
             onQualityChange={sendQuality}
           />
-      ) : (
-        <View style={styles.playerPlaceholder}>
-          <ActivityIndicator color={colors.ruby} />
-        </View>
-      )}
-
-      <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 24 }]}>
-        {isHost ? (
-          <ParticipantsPanel participants={current?.participants ?? []} sync={live.lastSync} />
         ) : (
-          <View style={styles.chips}>
-            <View style={[styles.chip, { backgroundColor: colors.rubySoft }]}>
-              <Ionicons name="people" size={13} color={colors.ruby} />
-              <Text style={[styles.chipText, { color: colors.ruby }]}>{viewers} người đang xem</Text>
-            </View>
-            <View style={[styles.chip, { backgroundColor: colors.card }]}>
-              <Ionicons name="radio-outline" size={13} color={colors.textSecondary} />
-              <Text style={[styles.chipText, { color: colors.textSecondary }]}>Chủ phòng điều khiển</Text>
-            </View>
+          <View style={styles.playerPlaceholder}>
+            <ActivityIndicator color={colors.ruby} />
           </View>
         )}
 
-        {live.notice ? (
-          <Text style={[styles.notice, { color: colors.text, backgroundColor: colors.rubySoft }]}>{live.notice}</Text>
-        ) : null}
-
-        <RecommendationRail
-          title="AI đề xuất cho bạn"
-          caption="Theo những phim bạn hay xem, sau khi cả phòng xem hết phim này"
-          movies={after.movies}
-          onMoviePress={(m) => router.push({ pathname: '/movie/[id]', params: { id: m.id } })}
-        />
-        {after.error ? <LoadError message={after.error} onRetry={after.retry} /> : null}
-
-        <RoomChat messages={live.chat} me={me} hostId={hostId} disabled={live.closed} onSend={sendChat} />
-
-        {current ? (
-          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <Text style={[styles.cardLabel, { color: colors.textMuted }]}>Mã phòng</Text>
-            <View style={styles.codeRow}>
-              <Text style={[styles.codeText, { color: colors.text }]}>{current.roomCode}</Text>
-              <TouchableOpacity
-                style={[styles.smallBtn, { backgroundColor: colors.ruby }]}
-                onPress={shareCode}
-                accessibilityLabel="Chia sẻ mã phòng"
-              >
-                <Text style={styles.smallBtnText}>Chia sẻ</Text>
-              </TouchableOpacity>
+        <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 24 }]}>
+          {current ? (
+            <ParticipantsPanel participants={current?.participants ?? []} sync={live.lastSync} />
+          ) : (
+            <View style={styles.chips}>
+              <View style={[styles.chip, { backgroundColor: colors.rubySoft }]}>
+                <Ionicons name="people" size={13} color={colors.ruby} />
+                <Text style={[styles.chipText, { color: colors.ruby }]}>{viewers} người đang xem</Text>
+              </View>
+              <View style={[styles.chip, { backgroundColor: colors.card }]}>
+                <Ionicons name="radio-outline" size={13} color={colors.textSecondary} />
+                <Text style={[styles.chipText, { color: colors.textSecondary }]}>Chủ phòng điều khiển</Text>
+              </View>
             </View>
-          </View>
-        ) : null}
+          )}
 
-        {/* Invite friends, add new ones by email and answer requests without leaving the room. */}
-        {!live.closed ? <FriendsPanel onInvite={invite} /> : null}
+          {live.notice ? (
+            <Text style={[styles.notice, { color: colors.text, backgroundColor: colors.rubySoft }]}>{live.notice}</Text>
+          ) : null}
 
-        {live.voteOpen && !isHost ? (
-          <TouchableOpacity style={[styles.button, { flex: 0, backgroundColor: colors.ruby }]} onPress={voteHost}>
-            <Ionicons name="hand-left-outline" size={18} color="#fff" />
-            <Text style={styles.buttonText}>Bỏ phiếu đổi chủ phòng</Text>
-          </TouchableOpacity>
-        ) : null}
+          <RecommendationRail
+            title="AI đề xuất cho bạn"
+            caption="Theo những phim bạn hay xem, sau khi cả phòng xem hết phim này"
+            movies={after.movies}
+            onMoviePress={(m) => router.push({ pathname: '/movie/[id]', params: { id: m.id } })}
+          />
+          {after.error ? <LoadError message={after.error} onRetry={after.retry} /> : null}
 
-        <View style={styles.actionsRow}>
-          {isHost && !live.closed ? (
-            <TouchableOpacity style={[styles.button, { backgroundColor: colors.ruby }]} onPress={() => void nextEpisode()}>
-              <Ionicons name="play-skip-forward" size={18} color="#fff" />
-              <Text style={styles.buttonText}>Tập tiếp</Text>
+          <RoomChat messages={live.chat} me={me} hostId={hostId} disabled={live.closed} onSend={sendChat} />
+
+          {current ? (
+            <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <Text style={[styles.cardLabel, { color: colors.textMuted }]}>Mã phòng</Text>
+              <View style={styles.codeRow}>
+                <Text style={[styles.codeText, { color: colors.text }]}>{current.roomCode}</Text>
+                <TouchableOpacity
+                  style={[styles.smallBtn, { backgroundColor: colors.ruby }]}
+                  onPress={shareCode}
+                  accessibilityLabel="Chia sẻ mã phòng"
+                >
+                  <Text style={styles.smallBtnText}>Chia sẻ</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          ) : null}
+
+          {/* Invite friends, add new ones by email and answer requests without leaving the room. */}
+          {!live.closed ? <FriendsPanel onInvite={invite} /> : null}
+
+          {live.voteOpen && !isHost && !live.closed ? (
+            <TouchableOpacity
+              style={[styles.button, { flex: 0, backgroundColor: colors.ruby }]}
+              onPress={voteHost}
+              accessibilityRole="button"
+            >
+              <Ionicons name="hand-left-outline" size={18} color={colors.white} />
+              <Text style={styles.buttonText}>Bỏ phiếu đổi chủ phòng</Text>
             </TouchableOpacity>
           ) : null}
-          <TouchableOpacity style={[styles.button, styles.ghost, { borderColor: colors.border }]} onPress={exit}>
-            <Ionicons name="exit-outline" size={18} color={colors.text} />
-            <Text style={[styles.buttonText, { color: colors.text }]}>{live.closed ? 'Đóng' : 'Rời phòng'}</Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
+
+          <View style={styles.actionsRow}>
+            {isHost && !live.closed ? (
+              <TouchableOpacity style={[styles.button, { backgroundColor: colors.ruby }]} onPress={() => void nextEpisode()}>
+                <Ionicons name="play-skip-forward" size={18} color="#fff" />
+                <Text style={styles.buttonText}>Tập tiếp</Text>
+              </TouchableOpacity>
+            ) : null}
+            <TouchableOpacity style={[styles.button, styles.ghost, { borderColor: colors.border }]} onPress={exit}>
+              <Ionicons name="exit-outline" size={18} color={colors.text} />
+              <Text style={[styles.buttonText, { color: colors.text }]}>{live.closed ? 'Đóng' : 'Rời phòng'}</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+
+        <TransferOwnershipModal
+          visible={isTransferOwnershipModalOpen}
+          participants={transferOwnershipParticipants}
+          hostId={transferOwnershipHostId}
+          onTransfer={transferOwnershipOnTransfer ?? (() => {})}
+          onCancel={closeTransferOwnershipModal}
+        />
     </View>
   );
 }

@@ -33,6 +33,10 @@ export const ROOM_EVENT = {
   LAST_ONE_LEFT: 'ROOM_LAST_ONE_LEFT',
 } as const;
 
+/** Most members a room holds at once (BE ROOM_CAPACITY); the BE refuses the next one with ROOM_FULL. */
+export const ROOM_CAPACITY = 4;
+export const ROOM_FULL_NOTICE = `Phòng đã đủ ${ROOM_CAPACITY} người. Hãy chờ có người rời phòng hoặc tạo phòng mới.`;
+
 export const CHAT_KEEP = 50;
 export const CHAT_REJECTED_NOTICE: Record<string, string> = {
   RATE_LIMITED: 'Bạn gửi nhanh quá, đợi vài giây nhé.',
@@ -51,7 +55,7 @@ export const NOTICES: Record<string, string> = {
 
 /** ROOM_ERROR codes (`details.reason`, else `reason`) the viewer can act on. */
 const ROOM_ERROR_NOTICE: Record<string, string> = {
-  ROOM_FULL: 'Phòng đã đủ 8 người.',
+  ROOM_FULL: ROOM_FULL_NOTICE,
   AGE_RESTRICTED: 'Tập này dành cho người từ 18 tuổi trở lên.',
   ENTITLEMENT_REQUIRED: 'Bạn chưa có quyền xem tập này. Mở khóa tập hoặc đăng ký gói Tháng.',
   DEVICE_LIMIT_EXCEEDED: 'Tài khoản đang phát trên đủ số thiết bị của gói. Dừng xem ở một thiết bị rồi thử lại.',

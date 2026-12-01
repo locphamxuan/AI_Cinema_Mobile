@@ -13,7 +13,7 @@ export interface HomeSection {
 /** What Home shows: the Member feed or the Guest one, as the BE answered it. */
 export type HomeFeed = ({ kind: 'member' } & MemberHomeFeedDto) | ({ kind: 'guest' } & GuestHomeFeedDto);
 
-export const SECTION_TITLES: Record<HomeSectionKey, string> = {
+const SECTION_TITLES: Record<HomeSectionKey, string> = {
   continue: 'Đang xem dở',
   forYou: 'Đề xuất dành riêng cho bạn',
   trending: 'Đang trending',
@@ -29,7 +29,7 @@ export function continueCaption(item: ContinueWatchingDto): string {
 }
 
 /** A "Đang xem dở" row drawn with the same cards as a recommendation; the caption says where the member stopped. */
-export function adaptContinueWatching(item: ContinueWatchingDto): Movie {
+function adaptContinueWatching(item: ContinueWatchingDto): Movie {
   const movie = adaptRecommendation({
     movieId: item.movieId,
     title: item.title,

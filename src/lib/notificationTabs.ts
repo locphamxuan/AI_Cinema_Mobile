@@ -15,16 +15,16 @@ export const MEMBER_NOTIFICATION_TABS: MemberNotificationTab[] = [
       'COIN_TOPUP_FAILED',
       'COIN_SPENT',
       'COIN_RECEIVED',
-      'COIN_ADJUSTED',
       'COIN_LOW_BALANCE',
     ],
   },
   {
     key: 'plan',
     label: 'Gói Tháng',
-    types: ['SUB_RENEWED', 'SUB_RENEWAL_FAILED', 'SUB_EXPIRING', 'SUBSCRIPTION_CANCELLED'],
+    types: ['SUB_RENEWED', 'SUB_RENEWAL_FAILED', 'SUBSCRIPTION_CANCELLED'],
   },
   { key: 'movies', label: 'Phim và quà', types: ['EPISODE_ACCESS_REFUNDED', 'REWARD_SPIN_WON'] },
+  { key: 'social', label: 'Xem nhóm và hỗ trợ', types: ['ROOM_INVITE', 'SUPPORT_AGENT_REPLIED', 'SUPPORT_CASE_CLOSED'] },
 ];
 
 /** Icon of a notification kind (Ionicons). */
@@ -34,5 +34,25 @@ export function notificationIcon(type: string): string {
   if (type.startsWith('COIN')) return 'wallet-outline';
   if (type.startsWith('SUB')) return 'card-outline';
   if (type === 'REWARD_SPIN_WON') return 'gift-outline';
+  if (type === 'EPISODE_ACCESS_REFUNDED') return 'wallet-outline';
+  if (type === 'ROOM_INVITE') return 'people-outline';
+  if (type.startsWith('SUPPORT')) return 'chatbubbles-outline';
   return 'film-outline';
+}
+
+/** Where tapping a notification takes the member: a screen of the app, the support chat, or nowhere. */
+export type NotificationTarget = { kind: 'screen'; path: string } | { kind: 'chat' } | null;
+
+/**
+ * Reads the BE `link` (written for the web: /wallet, /membership, /watch-rooms/:id, /support/conversations/:id)
+ * and maps it to the Mobile screen that shows the same thing.
+ */
+export function notificationTarget(item: { type: string; link: string | null }): NotificationTarget {
+  const link = item.link ?? '';
+  const roomId = link.match(/^\/watch-rooms\/([^/?#]+)/)?.[1];
+  if (roomId) return { kind: 'screen', path: `/watch-party/${roomId}` };
+  if (link.startsWith('/support/conversations') || item.type.startsWith('SUPPORT')) return { kind: 'chat' };
+  if (link.startsWith('/membership')) return { kind: 'screen', path: '/vip' };
+  if (link.startsWith('/wallet')) return { kind: 'screen', path: '/wallet' };
+  return null;
 }

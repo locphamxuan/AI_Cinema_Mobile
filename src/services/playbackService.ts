@@ -6,10 +6,12 @@ import { uuidV4 } from '../lib/playback';
 import { storage, STORAGE_KEYS } from '../lib/storage';
 import type { ApiResponse } from '../types/api';
 import type { SessionState, StreamingSession, WatchHistoryEntry } from '../types/playback';
+import type { Page } from '../types/episodeAccess';
 
 const { PLAYBACK } = API_ROUTES;
 /** The BE caps a page at 100 rows; 50 covers every film a member is in the middle of. */
 const HISTORY_LIMIT = 50;
+export const HISTORY_PAGE_SIZE = 20;
 
 /** The device's guest identity for playback, kept so reopening the app reuses the live session. */
 export async function guestKey(): Promise<string> {
@@ -59,6 +61,11 @@ class PlaybackService {
   /** GET /playback/history - the member's saved progress, newest first (guests keep none). */
   history(limit = HISTORY_LIMIT): Promise<ApiResponse<WatchHistoryEntry[]>> {
     return apiClient.get<WatchHistoryEntry[]>(PLAYBACK.HISTORY, { params: { limit } });
+  }
+
+  /** One page of the history with its meta, for the "Lịch sử xem" list that loads more as it scrolls. */
+  historyPage(page: number, limit = HISTORY_PAGE_SIZE): Promise<ApiResponse<Page<WatchHistoryEntry>>> {
+    return apiClient.get<Page<WatchHistoryEntry>>(PLAYBACK.HISTORY, { params: { page, limit }, keepEnvelope: true });
   }
 }
 

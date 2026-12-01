@@ -4,7 +4,7 @@ import { useSessionStore } from '../../store';
 import { genreService } from '../../services/homeFeedService';
 import { genreOnboarding } from '../../lib/genrePicker';
 
-export const GENRE_PICKER_ROUTE = '/genres' as Href;
+const GENRE_PICKER_ROUTE = '/genres' as Href;
 
 /**
  * Sends a member who has declared no genre to the picker: right after signing up (a new account has none) and after
