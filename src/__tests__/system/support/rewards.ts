@@ -18,8 +18,8 @@ export const dailyStatus = (overrides: Record<string, unknown> = {}) => ({
 });
 
 export const prizes = [
-  { id: 'pr-20', code: 'bonus_20', name: '20 Coin thưởng', type: 'BONUS_COIN', bonusCoins: 20, planDays: null, chancePercent: 70 },
-  { id: 'pr-50', code: 'bonus_50', name: '50 Coin thưởng', type: 'BONUS_COIN', bonusCoins: 50, planDays: null, chancePercent: 28 },
+  { id: 'pr-20', code: 'bonus_20', name: '20 Xu thưởng', type: 'BONUS_COIN', bonusCoins: 20, planDays: null, chancePercent: 70 },
+  { id: 'pr-50', code: 'bonus_50', name: '50 Xu thưởng', type: 'BONUS_COIN', bonusCoins: 50, planDays: null, chancePercent: 28 },
   { id: 'pr-30d', code: 'plan_30', name: 'Gói Tháng 30 ngày', type: 'PLAN_DAYS', bonusCoins: null, planDays: 30, chancePercent: 2 },
 ];
 

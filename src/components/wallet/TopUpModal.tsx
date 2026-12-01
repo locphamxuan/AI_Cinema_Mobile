@@ -45,7 +45,7 @@ export const TopUpModal: React.FC = () => {
         return setOptions(res.data);
       }
       setOptionsFailed(true);
-      setErrorMsg(res.message || 'Không tải được bảng giá nạp Coin.');
+      setErrorMsg(res.message || 'Không tải được bảng giá nạp Xu.');
     });
   }, []);
   useEffect(() => {
@@ -97,7 +97,7 @@ export const TopUpModal: React.FC = () => {
         poll(topUpId, sheet, round + 1);
       } else {
         setPhase('form');
-        setErrorMsg('Chưa nhận được kết quả từ VNPay. Nếu bạn đã thanh toán, Coin tự vào ví khi VNPay xác nhận; xem trạng thái đơn ở Lịch sử nạp Coin.');
+        setErrorMsg('Chưa nhận được kết quả từ VNPay. Nếu bạn đã thanh toán, Xu tự vào ví khi VNPay xác nhận; xem trạng thái đơn ở Lịch sử nạp Xu.');
       }
     }, POLL_MS);
   };
@@ -132,7 +132,7 @@ export const TopUpModal: React.FC = () => {
         <View style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
           <View style={[styles.handle, { backgroundColor: colors.borderLight }]} />
           <View style={styles.header}>
-            <Text style={[styles.title, { color: colors.text }]}>Nạp Coin</Text>
+            <Text style={[styles.title, { color: colors.text }]}>Nạp Xu</Text>
             <TouchableOpacity onPress={close} hitSlop={10} accessibilityLabel="Đóng">
               <Ionicons name="close" size={24} color={colors.textSecondary} />
             </TouchableOpacity>
@@ -143,7 +143,7 @@ export const TopUpModal: React.FC = () => {
               <Ionicons name="checkmark-circle" size={52} color={colors.verified} />
               <Text style={[styles.paidTitle, { color: colors.text }]}>Đã nạp xong</Text>
               <Text style={[styles.hint, { color: colors.textSecondary }]}>
-                Ví hiện có {wallet.mainCoin} Coin chính và {wallet.bonusCoin} Coin thưởng.
+                Ví hiện có {wallet.mainCoin} Xu chính và {wallet.bonusCoin} Xu thưởng.
               </Text>
               {resumeLabel ? <Button label={resumeLabel} onPress={resume} style={styles.fullWidth} /> : null}
               <Button label="Xong" variant={resumeLabel ? 'quiet' : 'primary'} onPress={close} style={styles.fullWidth} />
@@ -177,7 +177,7 @@ export const TopUpModal: React.FC = () => {
               {options && amountVnd > 0 && (
                 <Text style={[styles.hint, { color: inRange ? colors.textSecondary : colors.danger }]}>
                   {inRange
-                    ? `Bạn nhận ${coinsFor(amountVnd, options.rateVnd).toLocaleString('vi-VN')} Coin chính (1 Coin = ${vnd(options.rateVnd)}).`
+                    ? `Bạn nhận ${coinsFor(amountVnd, options.rateVnd).toLocaleString('vi-VN')} Xu chính (1 Xu = ${vnd(options.rateVnd)}).`
                     : `Mỗi lần nạp từ ${vnd(options.minVnd)} đến ${vnd(options.maxVnd)}.`}
                 </Text>
               )}

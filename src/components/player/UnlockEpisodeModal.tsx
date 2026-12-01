@@ -78,11 +78,11 @@ export const UnlockEpisodeModal: React.FC<UnlockEpisodeModalProps> = ({ locked, 
     // Already opened (bought on another device, a plan just started): nothing was charged, play it.
     if (res.reason === 'ACCESS_ALREADY_OWNED') return opened();
     if (res.reason === 'INSUFFICIENT_COINS') {
-      setShortNow('Ví không còn đủ Coin cho tập này (số dư vừa thay đổi). Nạp thêm Coin để mở khóa, chưa có Coin nào bị trừ.');
+      setShortNow('Ví không còn đủ Xu cho tập này (số dư vừa thay đổi). Nạp thêm Xu để mở khóa, chưa có Xu nào bị trừ.');
       return;
     }
     if (!res.success || !res.data) {
-      setErrorMsg(res.message || 'Chưa mở được tập này. Bấm lại để thử, Coin sẽ không bị trừ hai lần.');
+      setErrorMsg(res.message || 'Chưa mở được tập này. Bấm lại để thử, Xu sẽ không bị trừ hai lần.');
       return;
     }
     setWalletBalance(res.data.mainBalance, res.data.bonusBalance);
@@ -106,14 +106,14 @@ export const UnlockEpisodeModal: React.FC<UnlockEpisodeModalProps> = ({ locked, 
 
         <View style={styles.priceRow}>
           <Text style={[styles.price, { color: colors.text }]}>{coinPrice}</Text>
-          <Text style={[styles.priceUnit, { color: colors.textSecondary }]}>Coin</Text>
+          <Text style={[styles.priceUnit, { color: colors.textSecondary }]}>Xu</Text>
         </View>
 
         <View style={[styles.breakdown, { backgroundColor: colors.card }]}>
           {enoughCoins ? (
             <>
-              {line('Trừ Coin chính', `${split.main}`)}
-              {line('Trừ Coin thưởng', `${split.bonus}`)}
+              {line('Trừ Xu chính', `${split.main}`)}
+              {line('Trừ Xu thưởng', `${split.bonus}`)}
               <View style={[styles.rule, { backgroundColor: colors.border }]} />
               {line('Còn lại', `${mainBalance - split.main} chính, ${bonusBalance - split.bonus} thưởng`, colors.textSecondary)}
             </>
@@ -124,15 +124,15 @@ export const UnlockEpisodeModal: React.FC<UnlockEpisodeModalProps> = ({ locked, 
             </>
           )}
         </View>
-        <Text style={[styles.rulesNote, { color: colors.textMuted }]}>Coin chính được trừ trước, Coin thưởng bù phần còn thiếu.</Text>
+        <Text style={[styles.rulesNote, { color: colors.textMuted }]}>Xu chính được trừ trước, Xu thưởng bù phần còn thiếu.</Text>
 
         {(shortNow ?? errorMsg) && <Text style={[styles.error, { color: colors.danger }]}>{shortNow ?? errorMsg}</Text>}
 
         {canBuy && enoughCoins && !shortNow ? (
-          <Button label={`Mở khóa với ${coinPrice} Coin`} onPress={handleUnlock} loading={paying} />
+          <Button label={`Mở khóa với ${coinPrice} Xu`} onPress={handleUnlock} loading={paying} />
         ) : (
           <Button
-            label="Nạp Coin"
+            label="Nạp Xu"
             onPress={() => {
               if (locked.gateId) setPendingPurchase({ kind: 'episode', gateId: locked.gateId, episode, label: name });
               close();

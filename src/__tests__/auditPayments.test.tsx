@@ -66,17 +66,17 @@ describe('unlock episode refusals (BR-01)', () => {
     jest.spyOn(episodeAccessService, 'purchaseEpisode').mockResolvedValue(refused(409, 'ACCESS_ALREADY_OWNED', 'Tập đã mở'));
     jest.spyOn(episodeAccessService, 'listOwnedEpisodeIds').mockResolvedValue(ok(['ep-3']));
     const onUnlocked = await renderUnlock();
-    await act(async () => button(/^Mở khóa với 10 Coin$/).props.onPress());
+    await act(async () => button(/^Mở khóa với 10 Xu$/).props.onPress());
     expect(onUnlocked).toHaveBeenCalledWith(episode);
   });
 
   it('turns to topping up when the wallet ran short since the quote', async () => {
     jest.spyOn(episodeAccessService, 'purchaseEpisode').mockResolvedValue(refused(422, 'INSUFFICIENT_COINS', 'Ví không đủ'));
     const onUnlocked = await renderUnlock();
-    await act(async () => button(/^Mở khóa với 10 Coin$/).props.onPress());
+    await act(async () => button(/^Mở khóa với 10 Xu$/).props.onPress());
     expect(onUnlocked).not.toHaveBeenCalled();
-    expect(button(/^Nạp Coin$/)).toBeDefined();
-    expect(texts().some((t) => t.includes('chưa có Coin nào bị trừ'))).toBe(true);
+    expect(button(/^Nạp Xu$/)).toBeDefined();
+    expect(texts().some((t) => t.includes('chưa có Xu nào bị trừ'))).toBe(true);
   });
 });
 
@@ -139,7 +139,7 @@ describe('paying actions send once on a double tap', () => {
     await act(async () => {
       tree = create(<CheckInModal />);
     });
-    const claim = button(/^Nhận 5 Coin thưởng$/).props.onPress;
+    const claim = button(/^Nhận 5 Xu thưởng$/).props.onPress;
     await act(async () => {
       void claim();
       void claim();

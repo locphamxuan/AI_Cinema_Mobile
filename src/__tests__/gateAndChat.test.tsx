@@ -146,8 +146,8 @@ describe('useSupportChat with Staff', () => {
     const send = jest.spyOn(supportService, 'sendMessage').mockResolvedValue({ success: false, data: null as never, message: 'Máy chủ phản hồi quá lâu' });
     const chat = renderHook(() => useSupportChat(true, true));
     await flush();
-    await act(async () => void (await chat.current.send('Còn bao nhiêu Coin?')));
-    await act(async () => void (await chat.current.send('Còn bao nhiêu Coin?')));
+    await act(async () => void (await chat.current.send('Còn bao nhiêu Xu?')));
+    await act(async () => void (await chat.current.send('Còn bao nhiêu Xu?')));
     expect(send.mock.calls[0][2]).toBe(send.mock.calls[1][2]);
     expect(detail).toHaveBeenCalledTimes(3);
   });
@@ -156,8 +156,8 @@ describe('useSupportChat with Staff', () => {
     const ai = { id: 'c1', status: 'AI_HANDLING' } as SupportConversation;
     jest.spyOn(supportService, 'startOrGetOpen').mockResolvedValue(ok(ai));
     jest.spyOn(supportService, 'getDetail').mockResolvedValue(ok({ conversation: ai, messages: [], quickReplies: [] }));
-    const mine = { id: 'm1', senderType: 'MEMBER', content: 'Còn bao nhiêu Coin?' };
-    const answer = { id: 'm2', senderType: 'AI', content: 'Bạn còn 12 Coin.' };
+    const mine = { id: 'm1', senderType: 'MEMBER', content: 'Còn bao nhiêu Xu?' };
+    const answer = { id: 'm2', senderType: 'AI', content: 'Bạn còn 12 Xu.' };
     const send = jest.spyOn(supportService, 'sendMessage').mockResolvedValue(
       ok({ conversation: ai, memberMessage: mine, aiMessage: answer, systemMessage: null, quickReplies: ['CONFIRM_RESOLVED'] }) as never,
     );
@@ -165,11 +165,11 @@ describe('useSupportChat with Staff', () => {
     await flush();
     let sent = false;
     await act(async () => {
-      sent = await chat.current.send('Còn bao nhiêu Coin?');
+      sent = await chat.current.send('Còn bao nhiêu Xu?');
     });
     expect(sent).toBe(true);
     expect(chat.current.messages.map((m) => m.id)).toEqual(['m1', 'm2']);
-    await act(async () => void (await chat.current.send('Còn bao nhiêu Coin?')));
+    await act(async () => void (await chat.current.send('Còn bao nhiêu Xu?')));
     expect(send.mock.calls[0][2]).not.toBe(send.mock.calls[1][2]);
   });
 

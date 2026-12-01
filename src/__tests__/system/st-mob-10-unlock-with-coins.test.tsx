@@ -19,15 +19,15 @@ describe('ST-MOB-10 Unlock with Coins', () => {
     await renderApp(<MovieDetailScreen />);
     await settle();
 
-    await fireEvent.press(screen.getByLabelText('Tập 3, 30 Coin'));
+    await fireEvent.press(screen.getByLabelText('Tập 3, 30 Xu'));
     await settle();
     // BR-01: 30 Coin = all 20 Main Coins, then 10 Bonus Coins.
-    expect(within(row('Trừ Coin chính')).getByText('20')).toBeOnTheScreen();
-    expect(within(row('Trừ Coin thưởng')).getByText('10')).toBeOnTheScreen();
+    expect(within(row('Trừ Xu chính')).getByText('20')).toBeOnTheScreen();
+    expect(within(row('Trừ Xu thưởng')).getByText('10')).toBeOnTheScreen();
     expect(within(row('Còn lại')).getByText('0 chính, 5 thưởng')).toBeOnTheScreen();
-    expect(screen.getByText('Coin chính được trừ trước, Coin thưởng bù phần còn thiếu.')).toBeOnTheScreen();
+    expect(screen.getByText('Xu chính được trừ trước, Xu thưởng bù phần còn thiếu.')).toBeOnTheScreen();
 
-    await doubleTap(screen.getByRole('button', { name: 'Mở khóa với 30 Coin' }));
+    await doubleTap(screen.getByRole('button', { name: 'Mở khóa với 30 Xu' }));
     await settle();
     const buys = api.called('POST /episodes/ep-3/purchase');
     expect(buys).toHaveLength(1);

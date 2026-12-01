@@ -32,7 +32,7 @@ export function cancelWindowText(plan: MySubscription, now = Date.now()): string
   const lead = hours > 0 ? ` (phải tắt trước kỳ gia hạn ít nhất ${hours} giờ)` : '';
   return cancelWindowOpen(plan, now)
     ? `Bạn còn tắt được tự gia hạn đến ${formatDateTime(plan.cancelDeadline)}${lead}.`
-    : `Đã quá hạn tắt tự gia hạn của kỳ này${lead}: lần gia hạn ngày ${formatDate(plan.currentPeriodEnd)} vẫn trừ Coin. Sau lần gia hạn đó bạn tắt được, gói sẽ dừng khi hết kỳ tiếp theo.`;
+    : `Đã quá hạn tắt tự gia hạn của kỳ này${lead}: lần gia hạn ngày ${formatDate(plan.currentPeriodEnd)} vẫn trừ Xu. Sau lần gia hạn đó bạn tắt được, gói sẽ dừng khi hết kỳ tiếp theo.`;
 }
 
 /** Auto-renew can still be stopped for this period (the BE refuses after the deadline: CANCELLATION_WINDOW_CLOSED). */
@@ -97,16 +97,16 @@ export default function VipScreen() {
     if (short > 0) {
       // Nothing to confirm yet: the plan cannot be paid until the wallet holds the price (BR-10 re-check on return).
       showDialog(
-        `Chưa đủ Coin cho ${plan.name}`,
-        `Gói giá ${price} Coin, ví còn thiếu ${short} Coin (đang có ${wallet.mainCoin} chính, ${wallet.bonusCoin} thưởng). Nạp thêm rồi quay lại đăng ký.`,
-        [{ text: 'Để sau', style: 'cancel' }, { text: 'Nạp Coin', onPress: () => topUpFor(plan) }],
+        `Chưa đủ Xu cho ${plan.name}`,
+        `Gói giá ${price} Xu, ví còn thiếu ${short} Xu (đang có ${wallet.mainCoin} chính, ${wallet.bonusCoin} thưởng). Nạp thêm rồi quay lại đăng ký.`,
+        [{ text: 'Để sau', style: 'cancel' }, { text: 'Nạp Xu', onPress: () => topUpFor(plan) }],
       );
       return;
     }
-    const charge = `Trừ ${split.main} Coin chính và ${split.bonus} Coin thưởng (Coin chính trước, Coin thưởng bù phần thiếu).`;
+    const charge = `Trừ ${split.main} Xu chính và ${split.bonus} Xu thưởng (Xu chính trước, Xu thưởng bù phần thiếu).`;
     showDialog(
       `Đăng ký ${plan.name}`,
-      `${price} Coin cho ${plan.durationDays} ngày. ${charge} Gói tự gia hạn mỗi kỳ, bạn có thể tắt trước hạn chót của từng kỳ.`,
+      `${price} Xu cho ${plan.durationDays} ngày. ${charge} Gói tự gia hạn mỗi kỳ, bạn có thể tắt trước hạn chót của từng kỳ.`,
       [
         { text: 'Để sau', style: 'cancel' },
         {
@@ -123,7 +123,7 @@ export default function VipScreen() {
               const notEnough = res.reason === 'INSUFFICIENT_COINS';
               showDialog('Chưa đăng ký được', res.message || 'Kiểm tra kết nối rồi thử lại.', [
                 { text: 'Đóng', style: 'cancel' },
-                ...(notEnough ? [{ text: 'Nạp Coin', onPress: () => topUpFor(plan) }] : []),
+                ...(notEnough ? [{ text: 'Nạp Xu', onPress: () => topUpFor(plan) }] : []),
               ]);
               return;
             }
@@ -184,9 +184,9 @@ export default function VipScreen() {
             {open.status === 'PAST_DUE' && (
               <View style={[styles.notice, { backgroundColor: colors.coinSoft }]}>
                 <Text style={[styles.noticeText, { color: colors.text }]}>
-                  Lần gia hạn vừa rồi thiếu Coin. Nạp thêm Coin, hệ thống sẽ tự thử lại. Trong lúc chờ, các tập khóa cần mở bằng Coin.
+                  Lần gia hạn vừa rồi thiếu Xu. Nạp thêm Xu, hệ thống sẽ tự thử lại. Trong lúc chờ, các tập khóa cần mở bằng Xu.
                 </Text>
-                <Button label="Nạp Coin" onPress={() => setTopUpModalOpen(true)} style={styles.noticeBtn} />
+                <Button label="Nạp Xu" onPress={() => setTopUpModalOpen(true)} style={styles.noticeBtn} />
               </View>
             )}
 
@@ -194,7 +194,7 @@ export default function VipScreen() {
               <View style={styles.renewRow}>
                 <View style={styles.renewText}>
                   <Text style={[styles.renewTitle, { color: colors.text }]}>Tự gia hạn</Text>
-                  <Text style={[styles.renewPrice, { color: colors.textMuted }]}>{open.priceCoins} Coin mỗi kỳ</Text>
+                  <Text style={[styles.renewPrice, { color: colors.textMuted }]}>{open.priceCoins} Xu mỗi kỳ</Text>
                 </View>
                 {busy === 'renew' ? (
                   <ActivityIndicator color={colors.ruby} />
@@ -214,11 +214,11 @@ export default function VipScreen() {
         ) : (
           <>
             <Text style={[styles.lead, { color: colors.text }]}>
-              Một lần trả bằng Coin, xem mọi tập đã phát hành trong suốt kỳ của gói.
+              Một lần trả bằng Xu, xem mọi tập đã phát hành trong suốt kỳ của gói.
             </Text>
             {isAuthenticated && (
               <Text style={[styles.balance, { color: colors.textMuted }]}>
-                Trong ví: {wallet.mainCoin} Coin chính, {wallet.bonusCoin} Coin thưởng
+                Trong ví: {wallet.mainCoin} Xu chính, {wallet.bonusCoin} Xu thưởng
               </Text>
             )}
 
@@ -243,7 +243,7 @@ export default function VipScreen() {
                 </View>
                 <View style={styles.priceRow}>
                   <Text style={[styles.price, { color: colors.text }]}>{plan.priceCoins}</Text>
-                  <Text style={[styles.per, { color: colors.textMuted }]}>Coin cho {plan.durationDays} ngày</Text>
+                  <Text style={[styles.per, { color: colors.textMuted }]}>Xu cho {plan.durationDays} ngày</Text>
                 </View>
                 {plan.description ? <Text style={[styles.desc, { color: colors.textSecondary }]}>{plan.description}</Text> : null}
                 <Button

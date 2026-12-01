@@ -9,7 +9,7 @@ export const MEMBER_NOTIFICATION_TABS: MemberNotificationTab[] = [
   { key: 'all', label: 'Tất cả', types: [] },
   {
     key: 'wallet',
-    label: 'Coin',
+    label: 'Xu',
     types: [
       'COIN_TOPUP_SUCCESS',
       'COIN_TOPUP_FAILED',

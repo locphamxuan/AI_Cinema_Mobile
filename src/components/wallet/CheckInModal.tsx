@@ -115,7 +115,7 @@ export const CheckInModal: React.FC = () => {
   const spins = dailyReward?.availableSpins ?? 0;
   const streak = claimed?.streakDay ?? dailyReward?.streakDay ?? 0;
 
-  let claimLabel = `Nhận ${todayReward} Coin thưởng`;
+  let claimLabel = `Nhận ${todayReward} Xu thưởng`;
   if (statusLoading || (!dailyReward && !errorMsg)) claimLabel = 'Đang tải…';
   else if (doneToday) claimLabel = 'Hôm nay đã điểm danh';
   else if (dailyReward && todayReward <= 0) claimLabel = 'Hôm nay không có quà điểm danh';
@@ -144,7 +144,7 @@ export const CheckInModal: React.FC = () => {
                     styles.day,
                     { backgroundColor: next ? colors.rubySoft : colors.card, borderColor: next ? colors.ruby : 'transparent' },
                   ]}
-                  accessibilityLabel={`Ngày ${d.day}, ${d.bonusCoins} Coin thưởng${d.grantsSpin ? ' và một lượt quay' : ''}${done ? ', đã nhận' : ''}`}
+                  accessibilityLabel={`Ngày ${d.day}, ${d.bonusCoins} Xu thưởng${d.grantsSpin ? ' và một lượt quay' : ''}${done ? ', đã nhận' : ''}`}
                 >
                   <Text style={[styles.dayLabel, { color: next ? colors.ruby : colors.textMuted }]}>Ngày {d.day}</Text>
                   {done ? (
@@ -161,7 +161,7 @@ export const CheckInModal: React.FC = () => {
 
         {claimed && (
           <View style={[styles.done, { backgroundColor: colors.verifiedSoft }]}>
-            <Text style={[styles.doneTitle, { color: colors.text }]}>+{claimed.bonusGranted} Coin thưởng đã vào ví</Text>
+            <Text style={[styles.doneTitle, { color: colors.text }]}>+{claimed.bonusGranted} Xu thưởng đã vào ví</Text>
             {claimed.spinGranted && (
               <Text style={[styles.doneText, { color: colors.textSecondary }]}>Hôm nay là ngày cuối chuỗi nên bạn có thêm 1 lượt quay.</Text>
             )}
@@ -194,7 +194,7 @@ export const CheckInModal: React.FC = () => {
           onPress={openWheel}
         />
 
-        <Text style={[styles.footnote, { color: colors.textMuted }]}>Coin thưởng không hết hạn và được trừ sau Coin chính.</Text>
+        <Text style={[styles.footnote, { color: colors.textMuted }]}>Xu thưởng không hết hạn và được trừ sau Xu chính.</Text>
       </View>
     </Modal>
   );

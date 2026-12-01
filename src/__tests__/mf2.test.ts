@@ -67,7 +67,7 @@ describe('MF-2 rules on the client', () => {
     expect(cancelWindowText(before, now)).toContain('ít nhất 24 giờ');
     expect(cancelWindowText(after, now)).toContain('Đã quá hạn tắt tự gia hạn');
     // Past the deadline the BE refuses (CANCELLATION_WINDOW_CLOSED): the next renewal still charges.
-    expect(cancelWindowText(after, now)).toContain('vẫn trừ Coin. Sau lần gia hạn đó bạn tắt được');
+    expect(cancelWindowText(after, now)).toContain('vẫn trừ Xu. Sau lần gia hạn đó bạn tắt được');
     expect(cancelWindowText(after, now)).toContain('31/10');
     expect(cancelWindowOpen(before, now)).toBe(true);
     expect(cancelWindowOpen(after, now)).toBe(false);

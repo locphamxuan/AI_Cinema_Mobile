@@ -29,7 +29,7 @@ describe('ST-MOB-03 Refuse wrong credentials and STUDIO accounts', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Đăng nhập' }));
     await settle();
 
-    expect(screen.getByText(/Tài khoản Studio đối tác dùng trang web dành cho Studio/)).toBeOnTheScreen();
+    expect(screen.getByText(/Tài khoản Hãng phim đối tác dùng trang web dành cho Hãng phim/)).toBeOnTheScreen();
     expect(useSessionStore.getState().isAuthenticated).toBe(false);
     expect(useUiStore.getState().isAuthModalOpen).toBe(true);
     expect(await AsyncStorage.getItem('ai_cinema_auth_token')).toBeNull();

@@ -53,7 +53,7 @@ describe('purchase intent across a top-up (BR-01)', () => {
       root = create(<Screen onGranted={granted} />);
     });
     await act(async () => gate.current!.open(episode));
-    await act(async () => buttonLabelled(root, /^Nạp Coin$/).props.onPress());
+    await act(async () => buttonLabelled(root, /^Nạp Xu$/).props.onPress());
     expect(useUiStore.getState().isTopUpModalOpen).toBe(true);
     expect(useUiStore.getState().pendingPurchase).toMatchObject({ kind: 'episode', episode: { id: 'ep-7' }, label: 'Tập 7' });
 
@@ -81,7 +81,7 @@ describe('purchase intent across a top-up (BR-01)', () => {
       root = create(<Screen onGranted={() => undefined} />);
     });
     await act(async () => gate.current!.open(episode));
-    const pay = buttonLabelled(root, /Mở khóa với 10 Coin/);
+    const pay = buttonLabelled(root, /Mở khóa với 10 Xu/);
     act(() => {
       void pay.props.onPress();
       void pay.props.onPress();
@@ -89,7 +89,7 @@ describe('purchase intent across a top-up (BR-01)', () => {
     expect(buy).toHaveBeenCalledTimes(1);
     await act(async () => release());
     act(() => {
-      void buttonLabelled(root, /Mở khóa với 10 Coin/).props.onPress();
+      void buttonLabelled(root, /Mở khóa với 10 Xu/).props.onPress();
     });
     expect(buy).toHaveBeenCalledTimes(2);
     expect(buy.mock.calls[1][1]).toBe(buy.mock.calls[0][1]);
