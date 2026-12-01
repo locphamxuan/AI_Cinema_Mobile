@@ -11,6 +11,7 @@ import { LoadError } from '../../src/components/common/LoadError';
 import { useWatchHistory } from '../../src/hooks/useWatchHistory';
 import { resumeEpisode } from '../../src/lib/watchHistory';
 import { Movie, Episode } from '../../src/types/movie';
+import { movieFormatLabel } from '../../src/lib/movieFormat';
 import { AIComplianceModal } from '../../src/components/player/AIComplianceModal';
 import { UnlockEpisodeModal } from '../../src/components/player/UnlockEpisodeModal';
 import { SubtitleChips, trackFor } from '../../src/components/movie/SubtitleChips';
@@ -102,6 +103,7 @@ export default function MovieDetailScreen() {
           <Text style={[styles.title, { color: colors.text }]}>{movie.title}</Text>
           <View style={styles.facts}>
             {movie.year ? <Text style={[styles.fact, { color: colors.textSecondary }]}>{movie.year}</Text> : null}
+            {movieFormatLabel(movie.projectType) && <Text style={[styles.fact, { color: colors.textSecondary }]}>{movieFormatLabel(movie.projectType)}</Text>}
             {episodes.length > 0 ? <Text style={[styles.fact, { color: colors.textSecondary }]}>{episodes.length} tập</Text> : null}
             {movie.ageRating ? (
               <View style={[styles.age, { borderColor: colors.textMuted }]}>

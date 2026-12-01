@@ -58,6 +58,7 @@ export function adaptApiMovieToMovie(dto: CatalogMovieDto | null | undefined): M
 
   return {
     id: api.id || '',
+    projectType: api.projectType ?? null,
     title: api.title || '',
     genre: genres,
     posterUrl: api.posterUrl || api.thumbnailUrl || '',
@@ -96,8 +97,7 @@ export function adaptApiEpisodeToEpisode(api: CatalogEpisodeDto, defaultIndex = 
     hlsUrl: api.videoUrl || api.hlsUrl || '',
     thumbnailUrl: api.thumbnailUrl || '',
     price: Number(api.coinPrice ?? api.price) || 0,
-    isFree: Boolean(api.isFreeForGuest ?? api.isFreeStarter ?? api.isFree),
-    isFreeForMember: Boolean(api.isFreeForMember ?? api.isFreeForGuest ?? api.isFreeStarter ?? api.isFree),
+    isFreeForMember: Boolean(api.isFreeForMember),
     availability: api.availability === 'UNDER_REVISION' ? 'UNDER_REVISION' : 'AVAILABLE',
     notice: api.notice || null,
     aiLabel: api.aiLabel?.labelText || null,

@@ -2,6 +2,7 @@
  * Catalog payloads as the BE sends them (src/modules/catalog: `movieCard`, `episodeView`).
  * The `Legacy*` fields are older names the adapter still accepts; the current BE sends none.
  */
+import type { MovieProjectType } from './movie';
 
 export interface CatalogGenreDto {
   id: string;
@@ -27,7 +28,6 @@ interface LegacyEpisodeFields {
   videoUrl?: string;
   hlsUrl?: string;
   price?: number;
-  isFree?: boolean;
   isUnlocked?: boolean;
   description?: string;
 }
@@ -44,8 +44,6 @@ export interface CatalogEpisodeDto extends LegacyEpisodeFields {
   thumbnailUrl?: string | null;
   availability?: 'AVAILABLE' | 'UNDER_REVISION';
   notice?: string | null;
-  isFreeStarter?: boolean;
-  isFreeForGuest?: boolean;
   isFreeForMember?: boolean;
   coinPrice?: number;
   durationSeconds?: number | null;
@@ -80,6 +78,7 @@ interface LegacyMovieFields {
 /** GET /movies, /movies/:id, /movies/ranking and /saved-movies items. */
 export interface CatalogMovieDto extends LegacyMovieFields {
   id: string;
+  projectType?: MovieProjectType | null;
   title?: string;
   synopsis?: string | null;
   ageRating?: string | null;

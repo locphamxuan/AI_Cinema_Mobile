@@ -21,6 +21,7 @@ export interface RecommendationDto {
 export function adaptRecommendation(dto: RecommendationDto): Movie {
   return {
     id: dto.movieId,
+    projectType: null,
     title: dto.title,
     genre: [],
     posterUrl: dto.posterUrl ?? '',

@@ -7,7 +7,7 @@ import { episodeAccessService } from '../services/episodeAccessService';
 import { supportService } from '../services/supportService';
 import { watchRoomService } from '../services/watchRoomService';
 import { useDialogStore } from '../store/dialogStore';
-import { useSessionStore, useUiStore } from '../store';
+import { useUiStore } from '../store';
 import type { ApiResponse } from '../types/api';
 import type { AccessDecision } from '../types/episodeAccess';
 import type { Episode } from '../types/movie';
@@ -60,44 +60,20 @@ describe('useEpisodeGate', () => {
   });
 });
 
-describe('useEpisodeGate after signing in', () => {
+describe('useEpisodeGate for Members', () => {
   beforeEach(() => {
-    useSessionStore.setState({ isAuthenticated: false });
-    useUiStore.setState({ signInIntent: null, isAuthModalOpen: false });
+    useUiStore.setState({ isAuthModalOpen: false });
   });
 
-  it('asks a Guest to sign in, then opens the same episode again once signed in', async () => {
-    const check = jest
-      .spyOn(episodeAccessService, 'checkAccess')
-      .mockResolvedValueOnce(ok({ accessGranted: false, nextAction: 'REGISTER_OR_LOGIN' } as AccessDecision))
-      .mockResolvedValueOnce(ok({ accessGranted: true } as AccessDecision));
-    const granted = jest.fn();
-    const gate = renderHook(() => useEpisodeGate(granted));
-    await act(async () => gate.current.open(episode));
-    expect(useUiStore.getState().isAuthModalOpen).toBe(true);
-    expect(granted).not.toHaveBeenCalled();
-
-    await act(async () => {
-      useSessionStore.setState({ isAuthenticated: true });
-    });
-    await flush();
-    expect(check).toHaveBeenCalledTimes(2);
-    expect(granted).toHaveBeenCalledWith(episode);
-    expect(useUiStore.getState().signInIntent).toBeNull();
-  });
-
-  it('forgets the episode when the Guest dismisses the sign-in form', async () => {
+  it('shows the Member unlock decision without opening sign-in', async () => {
     jest.spyOn(episodeAccessService, 'checkAccess').mockResolvedValue(
-      ok({ accessGranted: false, nextAction: 'REGISTER_OR_LOGIN' } as AccessDecision),
+      ok({ accessGranted: false, nextAction: 'UNLOCK_EPISODE' } as AccessDecision),
     );
     const granted = jest.fn();
     const gate = renderHook(() => useEpisodeGate(granted));
     await act(async () => gate.current.open(episode));
-    await act(async () => {
-      useUiStore.getState().setSignInIntent(null);
-      useSessionStore.setState({ isAuthenticated: true });
-    });
-    await flush();
+    expect(gate.current.locked?.episode).toBe(episode);
+    expect(useUiStore.getState().isAuthModalOpen).toBe(false);
     expect(granted).not.toHaveBeenCalled();
   });
 });

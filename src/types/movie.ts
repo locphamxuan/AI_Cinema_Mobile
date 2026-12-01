@@ -9,6 +9,7 @@ export interface AIComplianceInfo {
 }
 
 export type EpisodeAvailability = 'AVAILABLE' | 'UNDER_REVISION';
+export type MovieProjectType = 'FEATURE_FILM' | 'EPISODIC_SERIES' | 'MULTI_SEASON';
 
 /** A subtitle track of the released version; its WebVTT is read from GET /subtitles/:id. */
 export interface SubtitleTrack {
@@ -29,8 +30,6 @@ export interface Episode {
   thumbnailUrl: string;
   /** Coin price of the episode (BE `coinPrice`). */
   price: number;
-  /** Free without an account (BE `isFreeForGuest`, BR-03); free for a Guest is free for a Member too. */
-  isFree: boolean;
   /** Free once signed in (BE `isFreeForMember`). */
   isFreeForMember: boolean;
   /** UNDER_REVISION = taken down for fixing; shows `notice` and cannot be played (BR-56). */
@@ -48,6 +47,7 @@ export interface Episode {
 
 export interface Movie {
   id: string;
+  projectType: MovieProjectType | null;
   title: string;
   genre: string[];
   posterUrl: string;

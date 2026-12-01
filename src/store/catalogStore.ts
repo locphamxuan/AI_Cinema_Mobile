@@ -12,7 +12,7 @@ interface CatalogState {
   /** The movie opened last, with its episodes once the detail or watch screen loaded them. */
   currentMovie: Movie | null;
   setCurrentMovie: (movie: Movie | null) => void;
-  /** Flags an episode the BE granted (bought, plan, free starter); the wallet is left alone. */
+  /** Flags an episode the BE granted (bought, plan, Member-free); the wallet is left alone. */
   markEpisodeUnlocked: (episodeId: string) => void;
 }
 

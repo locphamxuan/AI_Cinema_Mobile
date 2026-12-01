@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { showDialog } from '../lib/dialog';
 import { episodeAccessService } from '../services/episodeAccessService';
-import { useCatalogStore, useSessionStore, useUiStore } from '../store';
+import { useCatalogStore, useUiStore } from '../store';
 import type { Episode } from '../types/movie';
 import type { AccessDecision } from '../types/episodeAccess';
 
@@ -19,7 +19,6 @@ export interface LockedEpisode {
  */
 export function useEpisodeGate(onGranted: (episode: Episode) => void) {
   const { markEpisodeUnlocked } = useCatalogStore();
-  const { openAuthModal, setSignInIntent } = useUiStore();
   const [locked, setLocked] = useState<LockedEpisode | null>(null);
   const [checkingId, setCheckingId] = useState<string | null>(null);
   const gateId = useId();
@@ -51,14 +50,9 @@ export function useEpisodeGate(onGranted: (episode: Episode) => void) {
         showDialog('Tập chưa xem được', res.data.notice || 'Tập phim chưa sẵn sàng để phát. Vui lòng quay lại sau.');
         return;
       }
-      if (res.data.nextAction === 'REGISTER_OR_LOGIN') {
-        setSignInIntent({ gateId, episode });
-        openAuthModal('login');
-        return;
-      }
       setLocked({ episode, decision: res.data, gateId });
     },
-    [markEpisodeUnlocked, onGranted, openAuthModal, setSignInIntent, gateId],
+    [markEpisodeUnlocked, onGranted, gateId],
   );
 
   // After a PAID top-up the member chose "go back to the episode": ask the BE again (it may now be enough Coin).
@@ -68,14 +62,6 @@ export function useEpisodeGate(onGranted: (episode: Episode) => void) {
     const intent = useUiStore.getState().takeResumePurchase((i) => i.kind === 'episode' && i.gateId === gateId);
     if (intent?.kind === 'episode') void Promise.resolve(intent.episode).then(open);
   }, [resumePurchase, gateId, open]);
-
-  // A Guest who signed in from this screen comes back to the episode they asked for; the BE decides again.
-  const isAuthenticated = useSessionStore((s) => s.isAuthenticated);
-  useEffect(() => {
-    if (!isAuthenticated) return;
-    const episode = useUiStore.getState().takeSignInIntent(gateId);
-    if (episode) void Promise.resolve(episode).then(open);
-  }, [isAuthenticated, gateId, open]);
 
   return { open, checkingId, locked, close: () => setLocked(null) };
 }
