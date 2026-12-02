@@ -180,6 +180,10 @@ export default function WatchScreen() {
         audioLabel={tracks.length > 0 ? 'Âm thanh gốc của phim' : undefined}
         onStarted={countView}
         onFinished={onFinished}
+        onStopped={(message) => {
+          setSession(null);
+          showDialog('Đã dừng xem', message);
+        }}
       />
 
       <ScrollView ref={scrollViewRef} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 + insets.bottom }}>
