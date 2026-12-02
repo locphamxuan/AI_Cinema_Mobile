@@ -29,6 +29,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run test:cov -- --runInBand
       - run: npx expo export --platform android
+      # EAS Update also exports the web build, which renders each route statically: catch its errors here.
+      - run: npx expo export --platform web
 
   audit:
     name: Production dependency audit

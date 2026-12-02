@@ -44,6 +44,8 @@ function useSessionHydrated() {
   return React.useSyncExternalStore(
     (onChange) => useSessionStore.persist.onFinishHydration(onChange),
     () => useSessionStore.persist.hasHydrated(),
+    // The web export (EAS Update) renders each route on the server, where nothing is hydrated yet.
+    () => false,
   );
 }
 
