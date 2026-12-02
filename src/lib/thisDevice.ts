@@ -6,7 +6,7 @@ import { deviceKey } from './device';
 import { showDialog } from './dialog';
 
 /** This phone was removed from the account on another device: its sessions are gone, so it signs out at once. */
-export async function signOutRemovedDevice(): Promise<void> {
+async function signOutRemovedDevice(): Promise<void> {
   await apiClient.clearSession();
   signOutEverywhere();
   showDialog('Thiết bị đã bị gỡ', 'Máy này đã bị gỡ khỏi tài khoản trên một thiết bị khác. Hãy đăng nhập lại nếu cần.');

@@ -6,7 +6,7 @@ import type { Movie, Episode } from '../types/movie';
 import type { CatalogEpisodeDto, CatalogMovieDto } from '../types/catalog';
 
 /** Older list shapes that wrapped the rows; the current BE sends the rows (unwrapped by apiClient). */
-export const SEARCH_PAGE_SIZE = 24;
+const SEARCH_PAGE_SIZE = 24;
 
 type MovieListBody = CatalogMovieDto[] | { items?: CatalogMovieDto[]; data?: CatalogMovieDto[] };
 

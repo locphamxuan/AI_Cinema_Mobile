@@ -20,7 +20,7 @@ const SECTION_TITLES: Record<HomeSectionKey, string> = {
 };
 
 /** "Tập 3 · còn 12 phút", or only the episode when the length is unknown. */
-export function continueCaption(item: ContinueWatchingDto): string {
+function continueCaption(item: ContinueWatchingDto): string {
   const episode = `Tập ${item.episodeNumber}`;
   const left = item.durationSeconds ? Math.max(0, item.durationSeconds - item.positionSeconds) : 0;
   if (!left) return episode;

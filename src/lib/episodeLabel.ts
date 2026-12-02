@@ -8,7 +8,7 @@ interface LabelledEpisode {
 }
 
 /** "Tập N", counted within the season: episode numbers run across the whole film in the BE. */
-export function episodeNumberLabel(episode: LabelledEpisode): string {
+function episodeNumberLabel(episode: LabelledEpisode): string {
   return `Tập ${episode.numberInSeason ?? episode.episodeNumber}`;
 }
 
