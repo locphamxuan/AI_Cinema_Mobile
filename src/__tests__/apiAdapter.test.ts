@@ -17,9 +17,9 @@ describe('API Adapters', () => {
     expect(profile.isVIP).toBe(true);
   });
 
-  it('adaptUserProfile returns guest fallback if given null', () => {
+  it('adaptUserProfile returns an empty profile when the BE sends none', () => {
     const profile = adaptUserProfile(null);
-    expect(profile.id).toBe('user-guest');
+    expect(profile.id).toBe('');
     expect(profile.role).toBe('user');
   });
 

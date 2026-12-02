@@ -13,7 +13,7 @@ import {
   profileFormFrom,
   type ProfileForm,
 } from '../src/lib/accountForm';
-import { useSessionStore, useUiStore } from '../src/store';
+import { useSessionStore } from '../src/store';
 import { useTheme } from '../src/theme';
 import { styles } from '../src/styles/screens/account.styles';
 
@@ -22,8 +22,7 @@ const EMPTY_PASSWORDS = { current: '', next: '', confirm: '' };
 /** FE-12: the member's own profile (name, phone, birthday) and password; email and role stay with the Admin. */
 export default function AccountScreen() {
   const { colors } = useTheme();
-  const { user, isAuthenticated, updateProfile, changePassword } = useSessionStore();
-  const { openAuthModal } = useUiStore();
+  const { user, updateProfile, changePassword } = useSessionStore();
   const saved = { name: user?.name ?? '', phoneNumber: user?.phoneNumber ?? null, dateOfBirth: user?.dateOfBirth ?? null };
 
   const [form, setFormState] = useState(() => profileFormFrom(user));
@@ -81,17 +80,6 @@ export default function AccountScreen() {
     ]);
   };
 
-  if (!isAuthenticated) {
-    return (
-      <View style={[styles.container, { backgroundColor: colors.background }]}>
-        <ScreenHeader title="Tài khoản" />
-        <View style={styles.body}>
-          <Text style={[styles.cardNote, styles.guest, { color: colors.textMuted }]}>Đăng nhập để sửa hồ sơ và đổi mật khẩu.</Text>
-          <Button label="Đăng nhập" onPress={() => openAuthModal('login')} />
-        </View>
-      </View>
-    );
-  }
 
   return (
     <KeyboardAvoidingView
