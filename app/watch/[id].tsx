@@ -19,6 +19,7 @@ import { SubtitleChips, trackFor } from '../../src/components/movie/SubtitleChip
 import { EpisodeList } from '../../src/components/movie/EpisodeList';
 import { RecommendationRail } from '../../src/components/movie/RecommendationRail';
 import { useAfterWatching } from '../../src/hooks/useAfterWatching';
+import { useReleaseWhenAway } from '../../src/hooks/useReleaseWhenAway';
 import { LikeButton, compactCount, useMovieEngagement } from '../../src/components/movie/LikeButton';
 import { SaveButton } from '../../src/components/movie/SaveButton';
 import { Button } from '../../src/components/common/Button';
@@ -44,6 +45,8 @@ export default function WatchScreen() {
   const [subtitlesOn, setSubtitlesOn] = useState(subtitles !== 'off');
   const [chosenTrack, setChosenTrack] = useState<string | null>(null);
   const [session, setSession] = useState<StreamingSession | null>(null);
+  // Leaving the player (another screen, background) frees the stream slot at once.
+  useReleaseWhenAway(() => setSession(null));
   const [opening, setOpening] = useState(false);
   const openingRef = useRef(false);
   const [engagement, setEngagement] = useMovieEngagement(id);

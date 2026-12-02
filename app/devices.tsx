@@ -106,7 +106,7 @@ export default function DevicesScreen() {
                     {stream.episode.movieTitle} · Tập {stream.episode.episodeNumber}
                   </Text>
                   <Text style={[styles.meta, { color: colors.textMuted }]} numberOfLines={1}>
-                    {nameOf(stream.deviceId)} · đang ở {clock(stream.positionSeconds)}
+                    {nameOf(stream.deviceId)} · đang ở {clock(stream.positionSeconds)}{stream.durationSeconds ? ` / ${clock(stream.durationSeconds)}` : ''}
                   </Text>
                 </View>
                 <TouchableOpacity

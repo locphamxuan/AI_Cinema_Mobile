@@ -7,6 +7,8 @@ import type { StreamingSession } from '../types/playback';
 
 /** The BE expects a beat every 10-15s and closes a silent session, paused or not. */
 const HEARTBEAT_SECONDS = 15;
+/** The first beat comes early, so the device list shows where the episode is soon after it starts. */
+const FIRST_BEAT_SECONDS = 3;
 
 /**
  * Main Flow 3 inside the player: beats while the episode plays, completes the session at the end
@@ -29,18 +31,26 @@ export function usePlaybackSession(player: VideoPlayer, session: StreamingSessio
     // Counts the seconds that really played; a pause beats with 0 so it neither expires nor earns.
     let seconds = 0;
     let watched = 0;
+    let beaten = false;
+    const beat = () => {
+      const credit = watched;
+      seconds = 0;
+      watched = 0;
+      beaten = true;
+      void playbackService.heartbeat(sessionId, position.current, credit);
+    };
     const tick = setInterval(() => {
       if (finished.current) return;
       onLivePlayer(() => {
         if (player.playing) watched += 1;
       });
       seconds += 1;
-      if (seconds < HEARTBEAT_SECONDS) return;
-      const credit = watched;
-      seconds = 0;
-      watched = 0;
-      void playbackService.heartbeat(sessionId, position.current, credit);
+      if (seconds >= HEARTBEAT_SECONDS || (!beaten && seconds >= FIRST_BEAT_SECONDS)) beat();
     }, 1000);
+    // Play / pause beats at once: the device list shows the right position, and a pause starts the slot's release.
+    const toggled = player.addListener('playingChange', () => {
+      if (!finished.current && seconds > 0) beat();
+    });
     const ended = player.addListener('playToEnd', () => {
       if (finished.current) return;
       finished.current = true;
@@ -49,6 +59,7 @@ export function usePlaybackSession(player: VideoPlayer, session: StreamingSessio
     return () => {
       clearInterval(tick);
       ended.remove();
+      toggled.remove();
       if (!finished.current) void playbackService.stop(sessionId, position.current);
     };
   }, [player, sessionId]);
