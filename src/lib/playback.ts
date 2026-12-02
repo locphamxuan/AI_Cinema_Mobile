@@ -3,7 +3,7 @@ import type { StreamingSession } from '../types/playback';
 /** A saved position this close to the start is not worth the resume question. */
 const MIN_RESUME_SECONDS = 5;
 
-/** UUID v4 from the platform CSPRNG when there is one: the BE refuses any other guest key shape. */
+/** UUID v4 from the platform CSPRNG when there is one: the BE refuses any other device key shape. */
 export function uuidV4(): string {
   const bytes = new Uint8Array(16);
   const cryptoApi = (globalThis as { crypto?: { getRandomValues?: (a: Uint8Array) => Uint8Array } }).crypto;

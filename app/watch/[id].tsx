@@ -5,7 +5,6 @@ import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAccountStore, useCatalogStore, useSessionStore, useUiStore } from '../../src/store';
-import { useGuestWatchStore } from '../../src/store/guestWatchStore';
 import { useEpisodeGate } from '../../src/hooks/useEpisodeGate';
 import { useMovieWithEpisodes } from '../../src/hooks/useMovieWithEpisodes';
 import { LoadError } from '../../src/components/common/LoadError';
@@ -16,7 +15,7 @@ import type { StreamingSession } from '../../src/types/playback';
 import { episodeLabel } from '../../src/lib/episodeLabel';
 import { UnlockEpisodeModal } from '../../src/components/player/UnlockEpisodeModal';
 import { EpisodePlayer } from '../../src/components/player/EpisodePlayer';
-import { SubtitleChips, languageName, trackFor } from '../../src/components/movie/SubtitleChips';
+import { SubtitleChips, trackFor } from '../../src/components/movie/SubtitleChips';
 import { EpisodeList } from '../../src/components/movie/EpisodeList';
 import { RecommendationRail } from '../../src/components/movie/RecommendationRail';
 import { useAfterWatching } from '../../src/hooks/useAfterWatching';
@@ -58,7 +57,7 @@ export default function WatchScreen() {
   const subtitleTrackId = trackFor(subtitlesOn, tracks, chosenTrack);
 
   // BR-68: once the member has seen the last episode through (85 % or its end), the AI suggests what to watch
-  // next from this account's own behaviour (Member only; a Guest has no history to read).
+  // next from this account's own behaviour.
   const { isAuthenticated } = useSessionStore();
   const lastEpisodeNumber = episodes.reduce((max, e) => Math.max(max, e.episodeNumber), 0);
   // Another episode on screen shows none of the picks of the one just finished.
@@ -69,13 +68,6 @@ export default function WatchScreen() {
     if (currentActiveEpisode.episodeNumber < lastEpisodeNumber) return;
     loadAfter();
   }, [isAuthenticated, currentActiveEpisode, lastEpisodeNumber, loadAfter]);
-
-  // A Guest's film counts as watched once an episode of it is seen to 90 % or its end; Home sends the list to the BE
-  // for "Phim tương tự". A member's history is the BE's own, so nothing is kept on the phone for them.
-  const movieId = movie?.id;
-  const onWatched = useCallback(() => {
-    if (!isAuthenticated && movieId) useGuestWatchStore.getState().remember(movieId);
-  }, [isAuthenticated, movieId]);
 
   // BR-69: the lobby opens the room on this episode (the BE checks the Host's own right to watch it) and invites friends.
   const startWatchParty = useCallback(() => {
@@ -175,17 +167,16 @@ export default function WatchScreen() {
       <EpisodePlayer
         streamUrl={playing?.stream.masterUrl ?? ''}
         session={playing}
-        posterUrl={ep?.thumbnailUrl || movie.bannerUrl || movie.posterUrl}
+        posterUrl={ep?.thumbnailUrl || movie.posterUrl}
         aiLabel={playing?.aiLabel?.text ?? ep?.aiLabel ?? null}
         checking={gate.checkingId !== null || opening}
         onRequestPlay={() => ep && handleSelectEpisode(ep)}
         subtitles={tracks}
         subtitleTrackId={subtitleTrackId}
         onSubtitleChange={changeTrack}
-        audioLabel={tracks.length > 0 ? languageName(movie.language) : undefined}
+        audioLabel={tracks.length > 0 ? 'Âm thanh gốc của phim' : undefined}
         onStarted={countView}
         onFinished={onFinished}
-        onWatched={onWatched}
       />
 
       <ScrollView ref={scrollViewRef} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 + insets.bottom }}>

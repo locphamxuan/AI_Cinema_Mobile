@@ -14,8 +14,8 @@ const TERMS_ITEMS = [
     body: 'Phim, hình ảnh và phụ đề có dùng AI đều được kiểm duyệt và gắn nhãn AI rõ ràng trước khi phát hành, theo Điều 44.',
   },
   {
-    title: '3. Ví Coin, gói Tháng và thanh toán',
-    body: 'Coin nạp qua VNPay và gói Tháng chỉ dùng để mở khóa tập phim trên AI Cinema, không đổi lại thành tiền mặt.',
+    title: '3. Ví Xu, gói Tháng và thanh toán',
+    body: 'Xu nạp qua VNPay và gói Tháng chỉ dùng để mở khóa tập phim trên AI Cinema, không đổi lại thành tiền mặt.',
   },
   {
     title: '4. Bảo mật tài khoản và thiết bị',

@@ -4,21 +4,19 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSessionStore } from '../../store';
 import { useTheme } from '../../theme';
 import { ROOM_CAPACITY } from '../../lib/roomEvents';
-import type { RoomSync } from '../../types/watchRoom';
 import { styles } from '../../styles/screens/watchParty.styles';
 
 interface ParticipantsPanelProps {
   /** The members currently watching together. */
   participants: { userId: string; fullName: string }[];
-  /** The room's sync state so we can mark the current host. */
-  sync: RoomSync | null;
+  /** Who holds the Host seat now (the room snapshot, updated on every hand-over). */
+  hostUserId: string | null;
 }
 
-/** Host-side panel: who is watching this room together right now. */
-export function ParticipantsPanel({ participants, sync }: ParticipantsPanelProps) {
+/** Who is watching this room together right now, the Host marked. */
+export function ParticipantsPanel({ participants, hostUserId: hostId }: ParticipantsPanelProps) {
   const me = useSessionStore((s) => s.user?.id);
   const { colors } = useTheme();
-  const hostId = sync?.hostUserId ?? null;
 
   return (
     <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>

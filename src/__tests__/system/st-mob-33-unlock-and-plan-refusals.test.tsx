@@ -15,7 +15,7 @@ async function openLockedEpisode() {
   mockRoute.params = { id: 'm-1' };
   await renderApp(<MovieDetailScreen />);
   await settle();
-  await fireEvent.press(screen.getByLabelText('Tập 3, 30 Coin'));
+  await fireEvent.press(screen.getByLabelText('Tập 3, 30 Xu'));
   await settle();
 }
 
@@ -23,7 +23,7 @@ describe('ST-MOB-33 Unlock and plan refusals', () => {
   it('ST-MOB-33 plays an episode the BE says is already owned, with nothing charged', async () => {
     await openLockedEpisode();
     api.on('POST /episodes/ep-3/purchase', fail(409, 'The episode is already unlocked', 'ACCESS_ALREADY_OWNED'));
-    await fireEvent.press(screen.getByRole('button', { name: 'Mở khóa với 30 Coin' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Mở khóa với 30 Xu' }));
     await settle();
     expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/watch/[id]', params: { id: 'm-1', episodeId: 'ep-3' } });
     expect(useAccountStore.getState().wallet).toEqual({ mainCoin: 20, bonusCoin: 15 });
@@ -33,10 +33,10 @@ describe('ST-MOB-33 Unlock and plan refusals', () => {
     await openLockedEpisode();
     api.on('POST /episodes/ep-3/purchase', fail(422, 'Not enough Coins', 'INSUFFICIENT_COINS'));
     api.on('GET /wallet/top-ups/options', ok({ rateVnd: 1000, minVnd: 10_000, maxVnd: 2_000_000 }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Mở khóa với 30 Coin' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Mở khóa với 30 Xu' }));
     await settle();
-    expect(screen.getByText(/Ví không còn đủ Coin cho tập này/)).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: 'Nạp Coin' }));
+    expect(screen.getByText(/Ví không còn đủ Xu cho tập này/)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Nạp Xu' }));
     expect(useUiStore.getState().isTopUpModalOpen).toBe(true);
   });
 
@@ -50,9 +50,9 @@ describe('ST-MOB-33 Unlock and plan refusals', () => {
     await settle();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Đăng ký' }));
-    expect(shownDialog()).toMatchObject({ title: 'Chưa đủ Coin cho Gói Tháng' });
-    expect(shownDialog()?.message).toContain('ví còn thiếu 59 Coin');
-    await answerDialog('Nạp Coin');
+    expect(shownDialog()).toMatchObject({ title: 'Chưa đủ Xu cho Gói Tháng' });
+    expect(shownDialog()?.message).toContain('ví còn thiếu 59 Xu');
+    await answerDialog('Nạp Xu');
     expect(useUiStore.getState()).toMatchObject({ isTopUpModalOpen: true, pendingPurchase: { kind: 'plan', planId: 'plan-monthly' } });
     expect(api.called('POST /subscriptions')).toHaveLength(0);
   });

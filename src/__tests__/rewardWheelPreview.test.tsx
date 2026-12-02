@@ -67,7 +67,7 @@ describe('lucky wheel geometry (BR-09)', () => {
   });
 
   it('writes a short label on each segment', () => {
-    expect(segmentLabel(prizes[0])).toBe('20 Coin');
+    expect(segmentLabel(prizes[0])).toBe('20 Xu');
     expect(segmentLabel(prizes[1])).toBe('30 ngày');
   });
 
@@ -79,7 +79,7 @@ describe('lucky wheel geometry (BR-09)', () => {
 
 describe('reward wheel preview (BR-09)', () => {
   it('shows prize names without revealing win probabilities', () => {
-    expect(prizeLabel(prizes[0])).toBe('+20 Coin thưởng');
+    expect(prizeLabel(prizes[0])).toBe('+20 Xu thưởng');
     expect(prizeLabel(prizes[1])).toBe('Gói Tháng 30 ngày');
     expect(prizeLabel(prizes[0])).not.toMatch(/%/);
   });
@@ -88,13 +88,13 @@ describe('reward wheel preview (BR-09)', () => {
     jest.mocked(rewardService.getWheel).mockResolvedValue({ success: true, data: { availableSpins: 0, prizes, history: [] } } as never);
     await open();
 
-    expect(texts()).toEqual(expect.arrayContaining(['+20 Coin thưởng', 'Gói Tháng 30 ngày', '20 Coin', '30 ngày', 'Quay']));
+    expect(texts()).toEqual(expect.arrayContaining(['+20 Xu thưởng', 'Gói Tháng 30 ngày', '20 Xu', '30 ngày', 'Quay']));
     expect(texts().some((text) => text.includes('%'))).toBe(false);
     expect(texts().some((t) => t.includes('Bạn đang xem trước vòng quay'))).toBe(true);
     const button = hub('Chưa có lượt quay');
     expect(button.props.disabled).toBe(true);
     expect(button.props.accessibilityHint).toMatch(/xem trước/);
-    expect(tree.root.findAll((n) => n.props.accessibilityLabel === 'Vòng quay có 2 giải: 20 Coin, 30 ngày').length).toBeGreaterThan(0);
+    expect(tree.root.findAll((n) => n.props.accessibilityLabel === 'Vòng quay có 2 giải: 20 Xu, 30 ngày').length).toBeGreaterThan(0);
     expect(rewardService.spin).not.toHaveBeenCalled();
   });
 

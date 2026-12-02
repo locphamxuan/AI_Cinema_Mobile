@@ -16,7 +16,7 @@ import type {
 const once = (key: string) => ({ headers: { 'Idempotency-Key': key } });
 
 class EpisodeAccessService {
-  /** GET /episodes/:id/access - whether this Guest or Member may watch it, and if not, how. */
+  /** GET /episodes/:id/access - whether this member may watch it, and if not, how. */
   checkAccess(episodeId: string): Promise<ApiResponse<AccessDecision>> {
     return apiClient.get<AccessDecision>(API_ROUTES.ACCESS.DECISION(episodeId));
   }

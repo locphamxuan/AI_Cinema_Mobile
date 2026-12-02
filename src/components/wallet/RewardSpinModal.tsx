@@ -29,7 +29,7 @@ const LOAD_ERROR = 'Không tải được vòng quay.';
 
 /** The Member sees prize names only; probabilities remain server-side and unchanged. */
 export const prizeLabel = (p: Pick<RewardPrize, 'type' | 'bonusCoins' | 'planDays'>) => {
-  return p.type === 'BONUS_COIN' ? `+${p.bonusCoins} Coin thưởng` : `Gói Tháng ${p.planDays} ngày`;
+  return p.type === 'BONUS_COIN' ? `+${p.bonusCoins} Xu thưởng` : `Gói Tháng ${p.planDays} ngày`;
 };
 
 /** Where the result lands: the prize the BE drew, matched by id, else by what it pays. */
@@ -41,7 +41,7 @@ export function prizeIndexOf(prizes: RewardPrize[], won: SpinResult['prize']): n
 
 const wonText = (won: SpinResult) =>
   won.bonusCoins
-    ? `+${won.bonusCoins} Coin thưởng đã vào ví.`
+    ? `+${won.bonusCoins} Xu thưởng đã vào ví.`
     : `Gói Tháng đã bật${won.planActiveUntil ? `, dùng được đến ${new Date(won.planActiveUntil).toLocaleDateString('vi-VN')}` : ''}.`;
 
 /** BR-09: a milestone check-in earns a spin; the BE draws the prize and pays it out. */

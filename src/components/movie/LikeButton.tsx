@@ -13,7 +13,7 @@ export function compactCount(n: number): string {
   return `${k.toFixed(k < 10 ? 1 : 0).replace('.', ',').replace(/,0$/, '')}${n < 1_000_000 ? 'K' : 'M'}`;
 }
 
-/** Hearts and plays of a movie from the BE; a Guest is asked to sign in before giving a heart. */
+/** Hearts and plays of a movie from the BE. */
 export function useMovieEngagement(movieId: string | undefined) {
   const isAuthenticated = useSessionStore((s) => s.isAuthenticated);
   const [data, setData] = React.useState<MovieEngagement | null>(null);

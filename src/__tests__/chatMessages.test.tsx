@@ -25,12 +25,12 @@ describe('ChatMessages', () => {
           colors={darkColors}
           isDark
           typing={false}
-          messages={[msg('1', 'MEMBER', 'Còn bao nhiêu Coin?'), msg('2', 'AI', 'Bạn còn 12 Coin.'), msg('3', 'STAFF', 'Mình đã kiểm tra.'), msg('4', 'SYSTEM', 'Đã chuyển cho nhân viên.', 'x')]}
+          messages={[msg('1', 'MEMBER', 'Còn bao nhiêu Xu?'), msg('2', 'AI', 'Bạn còn 12 Xu.'), msg('3', 'STAFF', 'Mình đã kiểm tra.'), msg('4', 'SYSTEM', 'Đã chuyển cho nhân viên.', 'x')]}
         />,
       );
     });
     const shown = texts(tree);
-    expect(shown).toEqual(expect.arrayContaining(['Còn bao nhiêu Coin?', 'Trợ lý AI', 'Nhân viên hỗ trợ', 'Đã chuyển cho nhân viên.', '20:05']));
+    expect(shown).toEqual(expect.arrayContaining(['Còn bao nhiêu Xu?', 'Trợ lý AI', 'Nhân viên hỗ trợ', 'Đã chuyển cho nhân viên.', '20:05']));
     expect(shown.filter((t) => t === '20:05')).toHaveLength(3);
     act(() => tree.unmount());
   });

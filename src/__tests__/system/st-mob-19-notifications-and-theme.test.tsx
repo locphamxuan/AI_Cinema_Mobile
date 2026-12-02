@@ -19,7 +19,7 @@ const page = (rows: unknown[]) => ({ status: 200, body: { data: rows, meta: { pa
 describe('ST-MOB-19 Notifications and theme', () => {
   it('ST-MOB-19 opens each tab, marks one and then all as read, and the unread marks update', async () => {
     await signIn();
-    const all = [notice('n-1', 'COIN_RECEIVED', 'Đã hoàn 30 Coin'), notice('n-2', 'SUB_RENEWED', 'Gói Tháng đã gia hạn'), notice('n-3', 'REWARD_SPIN_WON', 'Bạn trúng 20 Coin')];
+    const all = [notice('n-1', 'COIN_RECEIVED', 'Đã hoàn 30 Xu'), notice('n-2', 'SUB_RENEWED', 'Gói Tháng đã gia hạn'), notice('n-3', 'REWARD_SPIN_WON', 'Bạn trúng 20 Xu')];
     api.on('GET /notifications', (call) => {
       const filter = call.query.get('filter.type');
       return page(filter ? all.filter((n) => filter.includes(n.type)) : all);
@@ -30,12 +30,12 @@ describe('ST-MOB-19 Notifications and theme', () => {
     await settle();
 
     const unread = () => screen.getAllByRole('button').filter((b) => b.props.accessibilityState?.selected === true);
-    expect(screen.getByText('Đã hoàn 30 Coin')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByText('Đã hoàn 30 Coin'));
+    expect(screen.getByText('Đã hoàn 30 Xu')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByText('Đã hoàn 30 Xu'));
     await settle();
     expect(api.called('PATCH /notifications/n-1/read')).toHaveLength(1);
 
-    for (const [tab, title] of [['Coin', 'Đã hoàn 30 Coin'], ['Gói Tháng', 'Gói Tháng đã gia hạn'], ['Phim và quà', 'Bạn trúng 20 Coin']]) {
+    for (const [tab, title] of [['Xu', 'Đã hoàn 30 Xu'], ['Gói Tháng', 'Gói Tháng đã gia hạn'], ['Phim và quà', 'Bạn trúng 20 Xu']]) {
       await fireEvent.press(screen.getByRole('tab', { name: tab }));
       await settle();
       expect(screen.getByRole('tab', { name: tab })).toBeSelected();

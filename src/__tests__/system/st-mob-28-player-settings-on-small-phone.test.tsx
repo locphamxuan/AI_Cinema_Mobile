@@ -36,25 +36,39 @@ describe('ST-MOB-28 Player settings sheet on a small phone', () => {
     expect(listPadding()).toEqual({ paddingBottom: 21 + 16 });
   });
 
-  it('ST-MOB-28 has no speed row in a watch room', async () => {
+  const partyPlayer = (isHost: boolean, onRateChange: (rate: number) => void = () => undefined) => (
+    <PartyPlayer
+      session={streamingSession('ep-1') as never}
+      isHost={isHost}
+      sync={null}
+      subtitles={[]}
+      audioLabel="Âm thanh gốc của phim"
+      onHostAction={() => undefined}
+      onEnded={() => undefined}
+      quality="auto"
+      onQualityChange={() => undefined}
+      rate={1}
+      onRateChange={onRateChange}
+    />
+  );
+
+  it('ST-MOB-28 gives the Host seat the speed of the whole room', async () => {
     screenSize(360, 640);
-    await renderApp(
-      <PartyPlayer
-        session={streamingSession('ep-1') as never}
-        isHost
-        sync={null}
-        subtitles={[]}
-        audioLabel="Âm thanh gốc của phim"
-        onHostAction={() => undefined}
-        onEnded={() => undefined}
-        quality="auto"
-        onQualityChange={() => undefined}
-      />,
-    );
+    const onRateChange = jest.fn();
+    await renderApp(partyPlayer(true, onRateChange));
     await settle();
     await fireEvent.press(screen.getByLabelText('Cài đặt'));
+    expect(screen.getByText('Tốc độ')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByLabelText('Tốc độ 1.5 lần'));
+    expect(onRateChange).toHaveBeenCalledWith(1.5);
+  });
+
+  it('ST-MOB-28 has no speed row for a member following the Host', async () => {
+    screenSize(360, 640);
+    await renderApp(partyPlayer(false));
+    await settle();
+    await fireEvent.press(screen.getByLabelText('Phụ đề và chất lượng'));
     expect(screen.getByTestId('player-settings-sheet')).toBeOnTheScreen();
     expect(screen.queryByText('Tốc độ')).toBeNull();
-    expect(screen.queryByLabelText('Tốc độ 1 lần')).toBeNull();
   });
 });

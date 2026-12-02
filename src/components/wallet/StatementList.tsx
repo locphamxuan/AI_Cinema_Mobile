@@ -8,15 +8,15 @@ import type { CoinEntryType, StatementLine } from '../../types/episodeAccess';
 import { styles } from '../../styles/components/wallet/StatementList.styles';
 
 const ENTRY_LABEL: Record<CoinEntryType, string> = {
-  TOP_UP: 'Nạp Coin',
+  TOP_UP: 'Nạp Xu',
   EPISODE_PURCHASE: 'Mở khóa tập',
   PLAN_PAYMENT: 'Trả Gói Tháng',
   PLAN_RENEWAL: 'Gia hạn Gói Tháng',
   DAILY_REWARD: 'Điểm danh',
   REWARD_SPIN: 'Vòng quay',
   SIGNUP_BONUS: 'Quà chào mừng',
-  REFUND: 'Hoàn Coin',
-  BONUS_EXPIRY: 'Coin thưởng hết hạn',
+  REFUND: 'Hoàn Xu',
+  BONUS_EXPIRY: 'Xu thưởng hết hạn',
   ADJUSTMENT: 'Điều chỉnh',
 };
 
@@ -27,7 +27,7 @@ const FILTERS: { id: CoinEntryType | 'ALL'; label: string }[] = [
   { id: 'PLAN_PAYMENT', label: 'Gói' },
   { id: 'DAILY_REWARD', label: 'Điểm danh' },
   { id: 'REWARD_SPIN', label: 'Vòng quay' },
-  { id: 'REFUND', label: 'Hoàn Coin' },
+  { id: 'REFUND', label: 'Hoàn Xu' },
 ];
 
 const signed = (n: number) => (n > 0 ? `+${n}` : `−${Math.abs(n)}`);

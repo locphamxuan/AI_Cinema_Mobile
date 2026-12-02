@@ -22,9 +22,9 @@ describe('ST-MOB-17 Check in and spin', () => {
     await act(() => useUiStore.getState().setCheckInModalOpen(true));
     await settle();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Nhận 50 Coin thưởng' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Nhận 50 Xu thưởng' }));
     await settle();
-    expect(screen.getByText('+50 Coin thưởng đã vào ví')).toBeOnTheScreen();
+    expect(screen.getByText('+50 Xu thưởng đã vào ví')).toBeOnTheScreen();
     expect(screen.getByText('Hôm nay là ngày cuối chuỗi nên bạn có thêm 1 lượt quay.')).toBeOnTheScreen();
     expect(useAccountStore.getState().wallet).toEqual({ mainCoin: 20, bonusCoin: 110 });
 
@@ -42,7 +42,7 @@ describe('ST-MOB-17 Check in and spin', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Quay (còn 1 lượt)' }));
     await waitForSpin();
     await settle();
-    expect(screen.getByText('+20 Coin thưởng đã vào ví.')).toBeOnTheScreen();
+    expect(screen.getByText('+20 Xu thưởng đã vào ví.')).toBeOnTheScreen();
     expect(useAccountStore.getState().wallet.bonusCoin).toBe(130);
   });
 });

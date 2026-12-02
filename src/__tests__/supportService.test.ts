@@ -21,7 +21,7 @@ describe('supportService (real AI Customer Support on the BE)', () => {
         conversation,
         messages: [
           { id: 'm1', senderType: 'MEMBER', content: 'Số dư?', createdAt: 'x' },
-          { id: 'm2', senderType: 'AI_CHATBOT', content: 'Bạn còn 120 Coin.', createdAt: 'x' },
+          { id: 'm2', senderType: 'AI_CHATBOT', content: 'Bạn còn 120 Xu.', createdAt: 'x' },
           { id: 'm3', senderType: 'SUPPORT_AGENT', content: 'Ghi chú', createdAt: 'x', isInternal: true },
           { id: 'm4', senderType: 'SUPPORT_AGENT', content: 'Chào bạn', createdAt: 'x' },
         ],

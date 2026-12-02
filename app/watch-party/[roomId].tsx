@@ -50,7 +50,7 @@ export default function WatchPartyScreen() {
   const [isLastEpisode, setIsLastEpisode] = useState(false);
   const after = useAfterWatching(session?.movieId, session?.episodeId);
   const loadAfter = after.load;
-  const { live, sendPlayback, voteHost, invite, sendChat, sendQuality } = useWatchRoomSocket(roomId, {
+  const { live, sendPlayback, voteHost, invite, sendChat, sendQuality, sendRate } = useWatchRoomSocket(roomId, {
     enabled: access.status === 'allowed',
   });
 
@@ -265,6 +265,8 @@ export default function WatchPartyScreen() {
             onEnded={onEnded}
             quality={live.quality}
             onQualityChange={sendQuality}
+            rate={live.rate}
+            onRateChange={sendRate}
           />
         ) : (
           <View style={styles.playerPlaceholder}>
@@ -274,7 +276,7 @@ export default function WatchPartyScreen() {
 
         <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 24 }]}>
           {current ? (
-            <ParticipantsPanel participants={current?.participants ?? []} sync={live.lastSync} />
+            <ParticipantsPanel participants={current?.participants ?? []} hostUserId={hostId} />
           ) : (
             <View style={styles.chips}>
               <View style={[styles.chip, { backgroundColor: colors.rubySoft }]}>

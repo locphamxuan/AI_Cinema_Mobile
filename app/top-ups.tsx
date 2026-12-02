@@ -28,7 +28,7 @@ export default function TopUpHistoryScreen() {
       walletService.getTopUps(next).then((res) => {
         setLoading(false);
         if (!res.success || !res.data) {
-          setError(res.message || 'Không tải được lịch sử nạp Coin.');
+          setError(res.message || 'Không tải được lịch sử nạp Xu.');
           return;
         }
         setError(null);
@@ -62,9 +62,9 @@ export default function TopUpHistoryScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <ScreenHeader title="Lịch sử nạp Coin" />
+      <ScreenHeader title="Lịch sử nạp Xu" />
       {!isAuthenticated ? (
-        <Text style={[styles.empty, { color: colors.textMuted }]}>Đăng nhập để xem các lần nạp Coin.</Text>
+        <Text style={[styles.empty, { color: colors.textMuted }]}>Đăng nhập để xem các lần nạp Xu.</Text>
       ) : (
         <FlatList
           data={orders}
@@ -75,7 +75,7 @@ export default function TopUpHistoryScreen() {
           onEndReachedThreshold={0.3}
           ListHeaderComponent={error ? <Text style={[styles.error, { color: colors.danger }]}>{error}</Text> : undefined}
           ListEmptyComponent={
-            loading ? undefined : <Text style={[styles.empty, { color: colors.textMuted }]}>Bạn chưa nạp Coin lần nào.</Text>
+            loading ? undefined : <Text style={[styles.empty, { color: colors.textMuted }]}>Bạn chưa nạp Xu lần nào.</Text>
           }
           ListFooterComponent={loading ? <ActivityIndicator color={colors.ruby} style={styles.loading} /> : undefined}
           renderItem={({ item }) => {
@@ -88,7 +88,7 @@ export default function TopUpHistoryScreen() {
                     <Ionicons name="wallet-outline" size={18} color={colors.coin} />
                   </View>
                   <View style={styles.info}>
-                    <Text style={[styles.coins, { color: colors.text }]}>+{item.coinsGranted} Coin chính</Text>
+                    <Text style={[styles.coins, { color: colors.text }]}>+{item.coinsGranted} Xu chính</Text>
                     <Text style={[styles.meta, { color: colors.textMuted }]}>
                       {formatVnd(item.amountVnd)}
                       {item.provider ? ` qua ${PROVIDER_NAME[item.provider] ?? item.provider}` : ''}

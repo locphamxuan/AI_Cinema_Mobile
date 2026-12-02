@@ -3,10 +3,9 @@
  * Mirrors the BE responses of AI_Cinema_BE src/modules/episode-access; field names are the BE ones.
  */
 
-export type AccessSourceName = 'NONE' | 'FREE_STARTER' | 'FREE' | 'PLAN' | 'EPISODE_PURCHASE' | 'ADMIN_GRANT';
-export type AccessMethod = 'REGISTER_OR_LOGIN' | 'MONTHLY_PLAN' | 'UNLOCK_EPISODE' | 'OBTAIN_COIN';
+export type AccessSourceName = 'NONE' | 'FREE_MEMBER' | 'FREE' | 'PLAN' | 'EPISODE_PURCHASE' | 'ADMIN_GRANT';
+export type AccessMethod = 'MONTHLY_PLAN' | 'UNLOCK_EPISODE' | 'OBTAIN_COIN';
 export type NextAction =
-  | 'REGISTER_OR_LOGIN'
   | 'OBTAIN_COIN'
   | 'UNLOCK_EPISODE'
   | 'MONTHLY_PLAN'
@@ -20,7 +19,7 @@ export interface AccessDecision {
   movieId: string;
   accessGranted: boolean;
   source: AccessSourceName;
-  actorType: 'GUEST' | 'MEMBER';
+  actorType: 'MEMBER';
   planCode?: string;
   /** @deprecated Bypasses Main Flow 3 (stream limit, progress); the player opens a playback session. */
   streamUrl?: string;
@@ -29,7 +28,6 @@ export interface AccessDecision {
   notice?: string | null;
   required: {
     coinPrice: number;
-    isFreeForGuest?: boolean;
     isFreeForMember?: boolean;
     monthlyPlanCoinPrice?: number | null;
     mainBalance?: number;

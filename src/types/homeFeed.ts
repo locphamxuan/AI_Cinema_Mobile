@@ -12,17 +12,11 @@ export interface ContinueWatchingDto {
   durationSeconds?: number | null;
 }
 
-/** GET /home-feed (Member). */
+/** GET /home-feed. */
 export interface MemberHomeFeedDto {
   recommendedForYou: RecommendationDto[];
   trendingMovies: RecommendationDto[];
   continueWatching: ContinueWatchingDto[];
-}
-
-/** GET /home-feed/guest?watched=… (Guest). */
-export interface GuestHomeFeedDto {
-  trendingMovies: RecommendationDto[];
-  similarMovies: RecommendationDto[];
 }
 
 /** GET /genres row, and GET/PUT /users/me/genres rows. */

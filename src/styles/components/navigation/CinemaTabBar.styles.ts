@@ -1,5 +1,4 @@
 import { StyleSheet } from 'react-native';
-import { fonts } from '../../../theme';
 
 const TAB_BAR_HEIGHT = 64;
 
@@ -30,13 +29,5 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     paddingHorizontal: 12,
-  },
-  label: {
-    color: '#FFFFFF',
-    fontFamily: fonts.bold,
-    fontSize: 14,
-    // Room for stacked Vietnamese marks (Hồ sơ, Khám phá): never clipped.
-    lineHeight: 20,
-    includeFontPadding: false,
   },
 });

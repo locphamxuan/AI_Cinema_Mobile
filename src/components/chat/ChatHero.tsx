@@ -9,7 +9,7 @@ type Topic = { title: string; desc: string; icon: keyof typeof Ionicons.glyphMap
 
 /** First questions a member usually has, each inside the assistant's scope (BE docs/support-ai-member-scope.md). */
 const TOPICS: Topic[] = [
-  { title: 'Nạp Coin', desc: 'Nạp qua VNPay và kiểm tra ví', icon: 'wallet-outline', tint: 'coin', message: 'Làm sao để nạp Coin qua VNPay?' },
+  { title: 'Nạp Xu', desc: 'Nạp qua VNPay và kiểm tra ví', icon: 'wallet-outline', tint: 'coin', message: 'Làm sao để nạp Xu qua VNPay?' },
   { title: 'Gói Tháng', desc: 'Quyền lợi, gia hạn và cách hủy', icon: 'sparkles-outline', tint: 'ruby', message: 'Quyền lợi và cách đăng ký Gói Tháng?' },
   { title: 'Kho phim', desc: 'Phim đang có và nên xem gì', icon: 'film-outline', tint: 'neon', message: 'Hiện nay trên AI Cinema đang có bao nhiêu phim?' },
   {
@@ -34,7 +34,7 @@ export const ChatHero: React.FC<ChatHeroProps> = ({ colors, isDark, disabled, on
     <AiOrb size="lg" />
     <Text style={[styles.heroTitle, { color: colors.text }]}>Bạn cần hỗ trợ gì?</Text>
     <Text style={[styles.heroSubtitle, { color: colors.textMuted }]}>
-      Chọn một chủ đề hoặc gõ câu hỏi về phim, Coin, gói Tháng và tài khoản.
+      Chọn một chủ đề hoặc gõ câu hỏi về phim, Xu, gói Tháng và tài khoản.
     </Text>
     <View style={styles.cardGrid}>
       {TOPICS.map((topic) => (

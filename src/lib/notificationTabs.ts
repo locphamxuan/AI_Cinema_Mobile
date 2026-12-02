@@ -9,7 +9,7 @@ export const MEMBER_NOTIFICATION_TABS: MemberNotificationTab[] = [
   { key: 'all', label: 'Tất cả', types: [] },
   {
     key: 'wallet',
-    label: 'Coin',
+    label: 'Xu',
     types: [
       'COIN_TOPUP_SUCCESS',
       'COIN_TOPUP_FAILED',
@@ -23,7 +23,18 @@ export const MEMBER_NOTIFICATION_TABS: MemberNotificationTab[] = [
     label: 'Gói Tháng',
     types: ['SUB_RENEWED', 'SUB_RENEWAL_FAILED', 'SUBSCRIPTION_CANCELLED'],
   },
-  { key: 'movies', label: 'Phim và quà', types: ['EPISODE_ACCESS_REFUNDED', 'REWARD_SPIN_WON'] },
+  {
+    key: 'movies',
+    label: 'Phim và quà',
+    types: [
+      'EPISODE_ACCESS_REFUNDED',
+      'REWARD_SPIN_WON',
+      'EPISODE_UNDER_MAINTENANCE',
+      'EPISODE_BACK',
+      'EPISODE_REMOVED',
+      'MOVIE_REMOVED',
+    ],
+  },
   { key: 'social', label: 'Xem nhóm và hỗ trợ', types: ['ROOM_INVITE', 'SUPPORT_AGENT_REPLIED', 'SUPPORT_CASE_CLOSED'] },
 ];
 
@@ -36,6 +47,8 @@ export function notificationIcon(type: string): string {
   if (type === 'REWARD_SPIN_WON') return 'gift-outline';
   if (type === 'EPISODE_ACCESS_REFUNDED') return 'wallet-outline';
   if (type === 'ROOM_INVITE') return 'people-outline';
+  if (type === 'EPISODE_UNDER_MAINTENANCE') return 'construct-outline';
+  if (type === 'EPISODE_REMOVED' || type === 'MOVIE_REMOVED') return 'trash-outline';
   if (type.startsWith('SUPPORT')) return 'chatbubbles-outline';
   return 'film-outline';
 }
@@ -44,8 +57,8 @@ export function notificationIcon(type: string): string {
 export type NotificationTarget = { kind: 'screen'; path: string } | { kind: 'chat' } | null;
 
 /**
- * Reads the BE `link` (written for the web: /wallet, /membership, /watch-rooms/:id, /support/conversations/:id)
- * and maps it to the Mobile screen that shows the same thing.
+ * Reads the BE `link` (written for the web: /wallet, /membership, /watch-rooms/:id, /support/conversations/:id,
+ * /movie/:id) and maps it to the Mobile screen that shows the same thing. A film taken off the platform opens nothing.
  */
 export function notificationTarget(item: { type: string; link: string | null }): NotificationTarget {
   const link = item.link ?? '';
@@ -54,5 +67,7 @@ export function notificationTarget(item: { type: string; link: string | null }):
   if (link.startsWith('/support/conversations') || item.type.startsWith('SUPPORT')) return { kind: 'chat' };
   if (link.startsWith('/membership')) return { kind: 'screen', path: '/vip' };
   if (link.startsWith('/wallet')) return { kind: 'screen', path: '/wallet' };
+  const movieId = link.match(/^\/movie\/([^/?#]+)/)?.[1];
+  if (movieId && item.type !== 'MOVIE_REMOVED') return { kind: 'screen', path: `/movie/${movieId}` };
   return null;
 }

@@ -24,7 +24,7 @@ function renderBar(index = 0, prevented = false) {
 }
 
 describe('CinemaTabBar', () => {
-  it('shows the three tabs, the active one with its label, and no Lịch chiếu or Gói Tháng tab', () => {
+  it('shows the tabs as icons only, and no Lịch chiếu or Gói Tháng tab', () => {
     const { tabs, texts } = renderBar(0);
     expect(tabs.map((t) => t.props.accessibilityLabel)).toEqual([
       'Trang chủ',
@@ -32,8 +32,8 @@ describe('CinemaTabBar', () => {
       'Lịch sử xem',
       'Hồ sơ',
     ]);
-    // Inactive tabs show their icon only, still named for screen readers.
-    expect(texts).toEqual(['Trang chủ']);
+    // Icons only (owner's rule), still named for screen readers.
+    expect(texts).toEqual([]);
     expect(tabs[0].props.accessibilityState).toEqual({ selected: true });
   });
 

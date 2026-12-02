@@ -175,6 +175,8 @@ describe('AI label in a watch room (BR-10)', () => {
         onEnded={() => undefined}
         quality="auto"
         onQualityChange={() => undefined}
+        rate={1}
+        onRateChange={() => undefined}
       />,
     );
     const label = root.root.findAll((n) => n.props.testID === 'ai-label-overlay', { deep: true })[0];
