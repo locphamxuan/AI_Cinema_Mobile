@@ -6,7 +6,7 @@ import { useSessionStore, useUiStore } from '../../store';
 import { useTheme } from '../../theme';
 import { styles } from '../../styles/components/movie/SaveButton.styles';
 
-/** Bookmark that keeps the movie in "Danh sách của tôi" on the BE; a Guest is asked to sign in first. */
+/** Bookmark that keeps the movie in "Danh sách của tôi" on the BE. */
 export function SaveButton({ movieId }: { movieId: string }) {
   const { colors } = useTheme();
   const { isAuthenticated } = useSessionStore();

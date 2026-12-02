@@ -21,7 +21,6 @@ export const episodeDto = (n: number, overrides: Record<string, unknown> = {}) =
   title: `Tập ${n}`,
   durationSeconds: 1200,
   coinPrice: 30,
-  isFreeForGuest: n === 1,
   isFreeForMember: n <= 2,
   aiLabel: { labelText: 'Nội dung được tạo bằng AI' },
   subtitles: [
@@ -50,7 +49,7 @@ export const decision = (episodeId: string, overrides: Record<string, unknown> =
   nextAction: 'UNLOCK_EPISODE',
   ...overrides,
 });
-export const granted = (episodeId: string, source = 'FREE_STARTER') =>
+export const granted = (episodeId: string, source = 'FREE_MEMBER') =>
   decision(episodeId, { accessGranted: true, source, accessMethods: [], nextAction: 'HANDOFF_TO_PLAYBACK' });
 
 /** POST /playback/sessions: the stream, the AI label (BR-10) and the resume point. */

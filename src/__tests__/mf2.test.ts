@@ -67,7 +67,7 @@ describe('MF-2 rules on the client', () => {
     expect(cancelWindowText(before, now)).toContain('ít nhất 24 giờ');
     expect(cancelWindowText(after, now)).toContain('Đã quá hạn tắt tự gia hạn');
     // Past the deadline the BE refuses (CANCELLATION_WINDOW_CLOSED): the next renewal still charges.
-    expect(cancelWindowText(after, now)).toContain('vẫn trừ Coin. Sau lần gia hạn đó bạn tắt được');
+    expect(cancelWindowText(after, now)).toContain('vẫn trừ Xu. Sau lần gia hạn đó bạn tắt được');
     expect(cancelWindowText(after, now)).toContain('31/10');
     expect(cancelWindowOpen(before, now)).toBe(true);
     expect(cancelWindowOpen(after, now)).toBe(false);
@@ -87,6 +87,22 @@ describe('MF-2 rules on the client', () => {
     expect(days.map((d) => d.state)).toEqual(['claimed', 'claimed', 'next', 'locked', 'locked', 'locked', 'locked']);
     expect(days[6]).toMatchObject({ bonusCoins: 20, grantsSpin: true });
     expect(ladderDays(status, 3)[2].state).toBe('claimed');
+  });
+
+  it('lays the ladder out over as many days as the Admin set', () => {
+    const status = {
+      checkedInToday: false,
+      streakDay: 10,
+      ladder: [
+        { streakDay: 1, bonusCoins: 5, grantsSpin: false },
+        { streakDay: 10, bonusCoins: 50, grantsSpin: true },
+      ],
+    } as DailyRewardStatus;
+    const days = ladderDays(status);
+    expect(days).toHaveLength(10);
+    // After the last day the streak starts again at day 1.
+    expect(days[0].state).toBe('next');
+    expect(ladderDays({ ...status, ladder: [] })).toEqual([]);
   });
 
   it('makes a distinct idempotency key per action', () => {

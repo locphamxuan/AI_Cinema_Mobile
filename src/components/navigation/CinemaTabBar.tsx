@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import type { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -18,8 +18,8 @@ const TAB_ITEMS: Record<string, { label: string; icon: IconName; activeIcon: Ico
 };
 
 /**
- * The floating tab bar: a rounded capsule above the gesture bar. The active tab grows into a ruby pill with its
- * label, the others show their icon only, so Vietnamese labels with stacked marks are never clipped.
+ * The floating tab bar: a rounded capsule above the gesture bar, icons only (owner's rule); the active tab is a ruby
+ * pill. The label stays for screen readers.
  */
 export function CinemaTabBar({ state, emitter, navigateToTab }: TabBarProps) {
   const { colors, isDark } = useTheme();
@@ -55,7 +55,7 @@ export function CinemaTabBar({ state, emitter, navigateToTab }: TabBarProps) {
             accessibilityLabel={item.label}
             style={({ pressed }) => [
               styles.tab,
-              focused && { backgroundColor: colors.ruby, flexGrow: 1.6 },
+              focused && { backgroundColor: colors.ruby },
               pressed && !focused && { backgroundColor: colors.rubySoft },
             ]}
           >
@@ -64,7 +64,6 @@ export function CinemaTabBar({ state, emitter, navigateToTab }: TabBarProps) {
               size={22}
               color={focused ? '#FFFFFF' : colors.tabBarInactive}
             />
-            {focused && <Text style={styles.label}>{item.label}</Text>}
           </Pressable>
         );
       })}

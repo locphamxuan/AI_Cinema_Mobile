@@ -2,7 +2,6 @@ import { accountRoutes, api, beUser, fail, mockRouter, ok, renderApp, settle, si
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { movieDto } from './system/support/fixtures';
 import HomeScreen from '../../app/(tabs)/index';
-import { useGuestWatchStore } from '../store';
 
 const catalog = [movieDto({ id: 'm-old', title: 'Phim Cũ', releaseYear: 2020 }), movieDto({ id: 'm-new', title: 'Phim Mới Ra', releaseYear: 2026 })];
 const tab = (name: string) => screen.getByRole('tab', { name });
@@ -68,41 +67,6 @@ describe('Home for a Member (GET /home-feed)', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Thử lại' }));
     await settle();
     expect(headings()).toEqual(['Đề xuất dành riêng cho bạn']);
-  });
-});
-
-describe('Home for a Guest (GET /home-feed/guest)', () => {
-  it('sends no watched list and shows only "Đang trending" before anything was watched', async () => {
-    api.on('GET /movies', ok(catalog));
-    api.on('GET /home-feed/guest', ok({ trendingMovies: [pick('m-b', 'Phim B', 'trending')], similarMovies: [] }));
-    await renderApp(<HomeScreen />);
-    await settle();
-    expect(api.called('GET /home-feed/guest')[0].query.get('watched')).toBeNull();
-    expect(headings()).toEqual(['Đang trending']);
-  });
-
-  it('sends the films watched on the device, newest first, and adds "Phim tương tự" when the BE gives it', async () => {
-    await act(() => {
-      useGuestWatchStore.getState().remember('m-1');
-      useGuestWatchStore.getState().remember('m-2');
-    });
-    api.on('GET /movies', ok(catalog));
-    api.on('GET /home-feed/guest', ok({ trendingMovies: [pick('m-b', 'Phim B', 'trending')], similarMovies: [pick('m-c', 'Phim C', 'similar')] }));
-    await renderApp(<HomeScreen />);
-    await settle();
-    expect(api.called('GET /home-feed/guest')[0].query.get('watched')).toBe('m-2,m-1');
-    expect(headings()).toEqual(['Đang trending', 'Phim tương tự']);
-  });
-
-  it('reads the feed again when the Guest finishes another film', async () => {
-    api.on('GET /movies', ok(catalog));
-    api.on('GET /home-feed/guest', ok({ trendingMovies: [pick('m-b', 'Phim B', 'trending')], similarMovies: [] }));
-    await renderApp(<HomeScreen />);
-    await settle();
-    await act(() => useGuestWatchStore.getState().remember('m-9'));
-    await settle();
-    expect(api.called('GET /home-feed/guest').map((c) => c.query.get('watched'))).toEqual([null, 'm-9']);
-    expect(screen.getByText('Đang trending')).toBeOnTheScreen();
   });
 });
 

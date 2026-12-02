@@ -18,7 +18,6 @@ import { RewardSpinModal } from '../../../components/wallet/RewardSpinModal';
 import { useAccountStore, useCatalogStore, useSessionStore, useUiStore } from '../../../store';
 import { useDialogStore } from '../../../store/dialogStore';
 import { usePlayerStore } from '../../../store/playerStore';
-import { useGuestWatchStore } from '../../../store/guestWatchStore';
 import { genreOnboarding } from '../../../lib/genrePicker';
 import type { UserProfile } from '../../../types/auth';
 
@@ -430,7 +429,6 @@ afterEach(async () => {
     useCatalogStore.setState(initial.catalog, true);
     useUiStore.setState(initial.ui, true);
     usePlayerStore.setState(initial.player, true);
-    useGuestWatchStore.setState({ movieIds: [] });
     useDialogStore.setState({ queue: [] });
   });
   genreOnboarding.reset();

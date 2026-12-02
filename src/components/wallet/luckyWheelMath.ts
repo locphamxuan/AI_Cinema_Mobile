@@ -26,9 +26,9 @@ export function segmentAtPointer(rotation: number, count: number): number {
   return mod(Math.round(mod(-rotation, 360) / seg), count);
 }
 
-/** Short text written on a segment: "50 Coin", "30 ngày". The full name is listed under the wheel. */
+/** Short text written on a segment: "50 Xu", "30 ngày". The full name is listed under the wheel. */
 export const segmentLabel = (prize: Pick<RewardPrize, 'type' | 'bonusCoins' | 'planDays'>) =>
-  prize.type === 'BONUS_COIN' ? `${prize.bonusCoins} Coin` : `${prize.planDays} ngày`;
+  prize.type === 'BONUS_COIN' ? `${prize.bonusCoins} Xu` : `${prize.planDays} ngày`;
 
 /**
  * Colour index of each segment out of `paletteSize` colours, so that no two neighbours match,

@@ -5,7 +5,7 @@ import type { ApiResponse } from '../types/api';
 export interface MovieEngagement {
   likeCount: number;
   viewCount: number;
-  /** Null for a Guest. */
+  /** Whether the signed-in member gave a heart. */
   likedByMe: boolean | null;
 }
 

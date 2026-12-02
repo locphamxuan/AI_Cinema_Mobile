@@ -34,6 +34,9 @@ describe('watch history', () => {
   it('keeps the newest episode of each film', () => {
     const history = [row('m1', 'e2'), row('m2', 'e1'), row('m1', 'e1')];
     expect(latestPerMovie(history).map((r) => `${r.movieId}/${r.episodeId}`)).toEqual(['m1/e2', 'm2/e1']);
+    // A film whose episode went down for good leaves "Đang xem dở".
+    const gone = history.map((row) => (row.movieId === 'm2' ? { ...row, removed: true } : row));
+    expect(latestPerMovie(gone).map((r) => r.movieId)).toEqual(['m1']);
   });
 
   it('resumes the newest episode opened in the film', () => {

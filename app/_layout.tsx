@@ -15,6 +15,8 @@ import { ThemeProvider, useTheme } from '../src/theme';
 import { lockPortrait } from '../src/lib/orientation';
 import { purgeLegacyCredentials } from '../src/lib/rememberedLogin';
 import { AuthModal } from '../src/components/auth/AuthModal';
+import { SignInRequiredScreen } from '../src/components/auth/SignInRequiredScreen';
+import { useSessionStore } from '../src/store';
 import { GenreOnboardingGate } from '../src/components/auth/GenreOnboardingGate';
 import { AppDialog } from '../src/components/common/AppDialog';
 import { CheckInModal } from '../src/components/wallet/CheckInModal';
@@ -37,6 +39,14 @@ installGlobalErrorHandler();
 // Text would flash in the system font otherwise.
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
+/** True once the persisted session flag has been read back from storage. */
+function useSessionHydrated() {
+  return React.useSyncExternalStore(
+    (onChange) => useSessionStore.persist.onFinishHydration(onChange),
+    () => useSessionStore.persist.hasHydrated(),
+  );
+}
+
 function RootLayoutContent() {
   const { isDark, colors } = useTheme();
 
@@ -44,6 +54,22 @@ function RootLayoutContent() {
   React.useEffect(() => {
     void lockPortrait();
   }, []);
+
+  // Sign-in is required everywhere (2026-12-01): until the saved session is read back nothing is drawn, then a
+  // signed-out viewer only sees the sign-in screen.
+  const isAuthenticated = useSessionStore((s) => s.isAuthenticated);
+  const hydrated = useSessionHydrated();
+  if (!hydrated) return null;
+  if (!isAuthenticated) {
+    return (
+      <>
+        <StatusBar style={isDark ? 'light' : 'dark'} />
+        <SignInRequiredScreen />
+        <AuthModal />
+        <AppDialog />
+      </>
+    );
+  }
 
   return (
     <NotificationRealtimeProvider>

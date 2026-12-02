@@ -1,7 +1,6 @@
 import { API_ROUTES } from '../constants/apiRoutes';
 import type { ApiResponse } from '../types/api';
-import type { GenreDto, GuestHomeFeedDto, MemberHomeFeedDto } from '../types/homeFeed';
-import { MAX_GUEST_WATCHED } from '../lib/guestWatched';
+import type { GenreDto, MemberHomeFeedDto } from '../types/homeFeed';
 import { apiClient } from './apiClient';
 
 /** The picker allows 1 to 10 genres, as the BE (DeclareGenresRequestDto). */
@@ -11,8 +10,8 @@ export const MAX_GENRES = 10;
 const list = <T>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
 
 /**
- * Home of the app from the BE (owner's rules, 2026-11-30): a Member gets "Đề xuất dành riêng cho bạn", "Đang trending"
- * and "Đang xem dở"; a Guest "Đang trending" and, once they watched the number of films the Admin set, "Phim tương tự".
+ * Home of the app from the BE (owner's rules, 2026-11-30; sign-in required since 2026-12-01): "Đề xuất dành riêng
+ * cho bạn", "Đang trending" and "Đang xem dở".
  */
 export const homeFeedService = {
   async member(): Promise<ApiResponse<MemberHomeFeedDto>> {
@@ -26,16 +25,6 @@ export const homeFeedService = {
         continueWatching: list(body?.continueWatching),
       },
     };
-  },
-
-  /** `watched`: the films watched on this device, newest first. */
-  async guest(watched: string[]): Promise<ApiResponse<GuestHomeFeedDto>> {
-    const ids = watched.slice(0, MAX_GUEST_WATCHED);
-    const res = await apiClient.get<Partial<GuestHomeFeedDto>>(API_ROUTES.HOME_FEED.GUEST, {
-      params: ids.length ? { watched: ids.join(',') } : undefined,
-    });
-    const body = res.success ? res.data : null;
-    return { ...res, data: { trendingMovies: list(body?.trendingMovies), similarMovies: list(body?.similarMovies) } };
   },
 };
 

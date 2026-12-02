@@ -22,23 +22,23 @@ describe('ST-MOB-25 AI support chat', () => {
     api.on('POST /support/conversations/case-1/read', ok({}));
     api.on('POST /support/conversations/case-1/messages', (call) => {
       const asked = message('m-2', 'MEMBER', (call.body as { content: string }).content);
-      const answer = message('m-3', 'AI_CHATBOT', 'Coin thưởng được trừ sau Coin chính.');
+      const answer = message('m-3', 'AI_CHATBOT', 'Xu thưởng được trừ sau Xu chính.');
       thread.push(asked, answer);
       return ok({ conversation: conversation(status), memberMessage: asked, aiMessage: answer, systemMessage: null, quickReplies: [] }, 201);
     });
     api.on('POST /support/conversations/case-1/request-staff', () => {
       status = 'WAITING_FOR_STAFF';
-      return ok({ conversation: conversation(status, 'Thành viên hỏi về thứ tự trừ Coin.') });
+      return ok({ conversation: conversation(status, 'Thành viên hỏi về thứ tự trừ Xu.') });
     });
     api.on('POST /support/conversations/case-1/confirm-resolved', ok({}));
     await openChat();
 
     // 1. Ask the assistant.
-    await fireEvent.changeText(screen.getByLabelText('Câu hỏi cho Trợ lý AI'), 'Coin nào bị trừ trước?');
+    await fireEvent.changeText(screen.getByLabelText('Câu hỏi cho Trợ lý AI'), 'Xu nào bị trừ trước?');
     await fireEvent.press(screen.getByLabelText('Gửi tin nhắn'));
     await settle();
-    expect(api.called('POST /support/conversations/case-1/messages')[0].body).toMatchObject({ content: 'Coin nào bị trừ trước?' });
-    expect(screen.getByText('Coin thưởng được trừ sau Coin chính.')).toBeOnTheScreen();
+    expect(api.called('POST /support/conversations/case-1/messages')[0].body).toMatchObject({ content: 'Xu nào bị trừ trước?' });
+    expect(screen.getByText('Xu thưởng được trừ sau Xu chính.')).toBeOnTheScreen();
 
     // 2. Ask for Staff: the case waits for Staff (the BE writes the AI summary for them).
     await fireEvent.press(screen.getByLabelText('Liên hệ trực tiếp nhân viên hỗ trợ'));

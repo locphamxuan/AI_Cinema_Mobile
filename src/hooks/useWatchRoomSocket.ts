@@ -8,6 +8,7 @@ import type { RoomChatMessage, RoomPlaybackState, RoomScreen, RoomSync, WatchRoo
 export { ROOM_EVENT };
 
 export const SESSION_EXPIRED_NOTICE = 'Hết hạn đăng nhập, vui lòng đăng nhập lại rồi mở phòng lần nữa.';
+export const LAST_ONE_LEFT_NOTICE = 'Các bạn khác đã rời phòng. Bạn có thể xem tiếp ở đây hoặc rời phòng để xem một mình.';
 
 /**
  * The `/watch` namespace on the backend. On the web the REST calls go through the same-origin `/api` proxy
@@ -34,6 +35,8 @@ export interface WatchRoomLive {
   chat: RoomChatMessage[];
   /** The stream quality the Host picked for everyone (`auto` = adaptive). */
   quality: string;
+  /** The playback speed the Host picked for everyone. */
+  rate: number;
 }
 
 
@@ -57,6 +60,7 @@ export function useWatchRoomSocket(
     closed: false,
     chat: [],
     quality: 'auto',
+    rate: 1,
   });
 
   useEffect(() => {
@@ -82,6 +86,22 @@ export function useWatchRoomSocket(
       });
       socketRef.current = socket;
       const patch = (next: Partial<WatchRoomLive>) => setLive((prev) => ({ ...prev, ...next }));
+      // The BE pushes the changed user and the new count; the participant *list* (names, host) lives in the room
+      // snapshot, so a join/leave/host change refetches it, or the Host would never see who came in and a member who
+      // left (or handed the room over) would stay on screen.
+      const refreshRoom = () => {
+        if (!roomId) return;
+        void apiClient.get<WatchRoom>(`/watch-rooms/${roomId}`).then((res) => {
+          if (cancelled || !res.success || !res.data) return;
+          const room = res.data;
+          setLive((prev) => ({
+            ...prev,
+            room,
+            hostUserId: room.hostUserId,
+            participantCount: room.participantCount ?? prev.participantCount,
+          }));
+        });
+      };
       socket.on('connect', () => {
         refused = 0;
         patch({ connected: true, notice: null });
@@ -125,8 +145,9 @@ export function useWatchRoomSocket(
         socket?.emit(ROOM_EVENT.SCREEN_STATE, { roomId });
       });
       socket.on(ROOM_EVENT.SCREEN, (screen: RoomScreen) =>
-        patch({ chat: screen.chat ?? [], quality: screen.quality ?? 'auto' }),
+        patch({ chat: screen.chat ?? [], quality: screen.quality ?? 'auto', rate: screen.rate ?? 1 }),
       );
+      socket.on(ROOM_EVENT.RATE_CHANGED, ({ rate }: { rate: number }) => patch({ rate }));
       socket.on(ROOM_EVENT.CHAT_MESSAGE, (message: RoomChatMessage) =>
         setLive((prev) => ({ ...prev, chat: [...prev.chat, message].slice(-CHAT_KEEP) })),
       );
@@ -137,17 +158,27 @@ export function useWatchRoomSocket(
       const onSync = (sync: RoomSync) => patch({ lastSync: sync, voteOpen: false });
       socket.on(ROOM_EVENT.SYNC_PLAYBACK, onSync);
       socket.on(ROOM_EVENT.HEARTBEAT_SYNC, onSync);
-      socket.on(ROOM_EVENT.PARTICIPANT_JOINED, ({ count }: { count: number }) => patch({ participantCount: count }));
-      socket.on(ROOM_EVENT.PARTICIPANT_LEFT, ({ count }: { count?: number }) =>
-        setLive((prev) => ({ ...prev, participantCount: count ?? Math.max(1, prev.participantCount - 1) })),
-      );
-      socket.on(ROOM_EVENT.HOST_CHANGED, ({ newHostUserId }: { newHostUserId: string }) =>
+      socket.on(ROOM_EVENT.PARTICIPANT_JOINED, ({ count }: { count: number }) => {
+        // Someone came in: "everyone else left" no longer holds.
+        setLive((prev) => ({
+          ...prev,
+          participantCount: count,
+          notice: prev.notice === LAST_ONE_LEFT_NOTICE ? null : prev.notice,
+        }));
+        refreshRoom();
+      });
+      socket.on(ROOM_EVENT.PARTICIPANT_LEFT, ({ count }: { count?: number }) => {
+        setLive((prev) => ({ ...prev, participantCount: count ?? Math.max(1, prev.participantCount - 1) }));
+        refreshRoom();
+      });
+      socket.on(ROOM_EVENT.HOST_CHANGED, ({ newHostUserId }: { newHostUserId: string }) => {
         patch({
           hostUserId: newHostUserId,
           notice: NOTICES[ROOM_EVENT.HOST_CHANGED],
           voteOpen: false,
-        }),
-      );
+        });
+        refreshRoom();
+      });
       for (const event of [ROOM_EVENT.HOST_DISCONNECTED, ROOM_EVENT.HOST_RECONNECTED, ROOM_EVENT.EPISODE_ENDED]) {
         socket.on(event, () => patch({ notice: NOTICES[event] }));
       }
@@ -175,9 +206,7 @@ export function useWatchRoomSocket(
         patch({ notice: roomErrorNotice(error) });
       });
       socket.on(ROOM_EVENT.HOST_INACTIVE, () => patch({ notice: NOTICES[ROOM_EVENT.HOST_INACTIVE] }));
-      socket.on(ROOM_EVENT.LAST_ONE_LEFT, () =>
-        patch({ notice: 'Các bạn khác đã rời phòng. Bạn có thể xem tiếp ở đây hoặc rời phòng để xem một mình.' }),
-      );
+      socket.on(ROOM_EVENT.LAST_ONE_LEFT, () => patch({ notice: LAST_ONE_LEFT_NOTICE }));
     });
     return () => {
       cancelled = true;
@@ -207,5 +236,8 @@ export function useWatchRoomSocket(
     [roomId],
   );
 
-  return { live, sendPlayback, voteHost, leave, invite, sendChat, sendQuality };
+  /** Host only: the speed of the whole room; whoever takes the Host seat over may change it. */
+  const sendRate = useCallback((rate: number) => socketRef.current?.emit(ROOM_EVENT.RATE, { roomId, rate }), [roomId]);
+
+  return { live, sendPlayback, voteHost, leave, invite, sendChat, sendQuality, sendRate };
 }

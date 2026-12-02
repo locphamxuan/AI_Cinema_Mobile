@@ -17,8 +17,8 @@ describe('ST-MOB-30 Spin the lucky wheel', () => {
     api.on('GET /rewards/spins', ok(wheel(0)));
     await openWheel();
 
-    expect(screen.getByText('+20 Coin thưởng')).toBeOnTheScreen();
-    expect(screen.getByText('+50 Coin thưởng')).toBeOnTheScreen();
+    expect(screen.getByText('+20 Xu thưởng')).toBeOnTheScreen();
+    expect(screen.getByText('+50 Xu thưởng')).toBeOnTheScreen();
     expect(screen.getByText('Gói Tháng 30 ngày')).toBeOnTheScreen();
     expect(screen.queryByText(/%/)).toBeNull();
     const hub = screen.getByRole('button', { name: 'Chưa có lượt quay' });
@@ -44,8 +44,8 @@ describe('ST-MOB-30 Spin the lucky wheel', () => {
     expect(spins[0].headers['Idempotency-Key']).toMatch(/^spin-/);
     // The wheel is sent to stop with the second prize (the one drawn) under the pointer.
     expect(segmentAtPointer(landing(), 3)).toBe(1);
-    expect(screen.getByText('Bạn trúng 50 Coin thưởng')).toBeOnTheScreen();
-    expect(screen.getByText('+50 Coin thưởng đã vào ví.')).toBeOnTheScreen();
+    expect(screen.getByText('Bạn trúng 50 Xu thưởng')).toBeOnTheScreen();
+    expect(screen.getByText('+50 Xu thưởng đã vào ví.')).toBeOnTheScreen();
     expect(useAccountStore.getState().wallet).toEqual({ mainCoin: 20, bonusCoin: 110 });
     expect(screen.getByRole('button', { name: 'Chưa có lượt quay' })).toBeDisabled();
   });

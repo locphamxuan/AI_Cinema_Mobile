@@ -61,9 +61,9 @@ describe('monthly plan (BR-30)', () => {
     await renderVip();
     act(() => tree.root.findAllByType(Button).find((b) => b.props.label === 'Đăng ký')!.props.onPress());
     const dialog = lastDialog();
-    expect(dialog.title).toBe('Chưa đủ Coin cho Gói Tháng');
-    expect(dialog.message).toContain('thiếu 60 Coin');
-    expect(dialog.buttons.map((b) => b.text)).toEqual(['Để sau', 'Nạp Coin']);
+    expect(dialog.title).toBe('Chưa đủ Xu cho Gói Tháng');
+    expect(dialog.message).toContain('thiếu 60 Xu');
+    expect(dialog.buttons.map((b) => b.text)).toEqual(['Để sau', 'Nạp Xu']);
     act(() => dialog.buttons[1].onPress!());
     expect(useUiStore.getState().isTopUpModalOpen).toBe(true);
     expect(useUiStore.getState().pendingPurchase).toMatchObject({ kind: 'plan', planId: 'p1' });

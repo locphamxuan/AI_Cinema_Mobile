@@ -11,6 +11,7 @@ import { LoadError } from '../../src/components/common/LoadError';
 import { useWatchHistory } from '../../src/hooks/useWatchHistory';
 import { resumeEpisode } from '../../src/lib/watchHistory';
 import { Movie, Episode } from '../../src/types/movie';
+import { movieFormatLabel } from '../../src/lib/movieFormat';
 import { AIComplianceModal } from '../../src/components/player/AIComplianceModal';
 import { UnlockEpisodeModal } from '../../src/components/player/UnlockEpisodeModal';
 import { SubtitleChips, trackFor } from '../../src/components/movie/SubtitleChips';
@@ -24,7 +25,7 @@ import { useTheme } from '../../src/theme';
 import { styles } from '../../src/styles/screens/movie/id.styles';
 
 export default function MovieDetailScreen() {
-  // BR-68: "Phim tương tự" — same genres / country, released only; Guests see it too.
+  // BR-68: "Phim tương tự" — same genres / country, released only.
   const [similar, setSimilar] = useState<Movie[]>([]);
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
@@ -92,8 +93,8 @@ export default function MovieDetailScreen() {
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 110 + insets.bottom }}>
         <View style={{ height: heroHeight, backgroundColor: colors.cardAlt }}>
-          {movie.posterUrl || movie.bannerUrl ? (
-            <Image source={{ uri: movie.posterUrl || movie.bannerUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+          {movie.posterUrl ? (
+            <Image source={{ uri: movie.posterUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" />
           ) : null}
           <LinearGradient colors={['transparent', colors.background]} locations={[0.45, 1]} style={StyleSheet.absoluteFill} />
         </View>
@@ -102,6 +103,7 @@ export default function MovieDetailScreen() {
           <Text style={[styles.title, { color: colors.text }]}>{movie.title}</Text>
           <View style={styles.facts}>
             {movie.year ? <Text style={[styles.fact, { color: colors.textSecondary }]}>{movie.year}</Text> : null}
+            {movieFormatLabel(movie.projectType) && <Text style={[styles.fact, { color: colors.textSecondary }]}>{movieFormatLabel(movie.projectType)}</Text>}
             {episodes.length > 0 ? <Text style={[styles.fact, { color: colors.textSecondary }]}>{episodes.length} tập</Text> : null}
             {movie.ageRating ? (
               <View style={[styles.age, { borderColor: colors.textMuted }]}>

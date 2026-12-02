@@ -86,6 +86,6 @@ describe('Google sign-in', () => {
     const res = await authService.googleLogin({ idToken: 'id-token' });
 
     expect(res.statusCode).toBe(403);
-    expect(res.message).toContain('trang web dành cho Studio');
+    expect(res.message).toContain('trang web dành cho Hãng phim');
   });
 });

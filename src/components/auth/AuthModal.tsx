@@ -20,10 +20,8 @@ export const AuthModal: React.FC = () => {
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
   const { login, register } = useSessionStore();
-  const { isAuthModalOpen, closeAuthModal, authModalMode, openAuthModal, initialAuthEmail, setSignInIntent } = useUiStore();
-  // Dismissing the form gives up the episode that asked for it; signing in keeps it for its screen.
+  const { isAuthModalOpen, closeAuthModal, authModalMode, openAuthModal, initialAuthEmail } = useUiStore();
   const dismiss = () => {
-    setSignInIntent(null);
     closeAuthModal();
   };
 

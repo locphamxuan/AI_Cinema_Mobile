@@ -16,7 +16,7 @@ const SEND_TIMEOUT_MS = 60_000;
 
 /** Suggested first questions, all inside the assistant's scope (BE docs/support-ai-member-scope.md). */
 const DEFAULT_QUICK_REPLIES: SupportQuickReply[] = [
-  { label: 'Số dư Coin', message: 'Tôi còn bao nhiêu Coin chính và Coin thưởng?' },
+  { label: 'Số dư Xu', message: 'Tôi còn bao nhiêu Xu chính và Xu thưởng?' },
   { label: 'Phim nhiều lượt xem', message: 'Phim nào đang có nhiều lượt xem nhất?' },
   { label: 'Gói Tháng', message: 'Gói Tháng của tôi khi nào gia hạn và hủy trước bao lâu?' },
   { label: 'Phim nên xem', message: 'Tôi nên xem phim gì tiếp theo?' },

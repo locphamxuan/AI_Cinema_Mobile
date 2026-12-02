@@ -45,12 +45,11 @@ describe('access token expiry', () => {
 });
 
 describe('BE field names', () => {
-  it('reads the guest and member free flags of an episode', () => {
-    const memberOnly = adaptApiEpisodeToEpisode({ id: 'e', isFreeStarter: false, isFreeForGuest: false, isFreeForMember: true });
-    expect(memberOnly.isFree).toBe(false);
+  it('reads the Member free flag of an episode', () => {
+    const memberOnly = adaptApiEpisodeToEpisode({ id: 'e', isFreeForMember: true });
     expect(memberOnly.isFreeForMember).toBe(true);
-    const older = adaptApiEpisodeToEpisode({ id: 'e', isFreeStarter: true });
-    expect(older.isFree && older.isFreeForMember).toBe(true);
+    const paid = adaptApiEpisodeToEpisode({ id: 'e', isFreeForMember: false });
+    expect(paid.isFreeForMember).toBe(false);
   });
 
   it('lists every episode the member owns from GET /accesses, page by page', async () => {

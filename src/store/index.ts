@@ -2,6 +2,5 @@
 export { useSessionStore, signOutEverywhere } from './sessionStore';
 export { useAccountStore, planIsRunning } from './accountStore';
 export { useCatalogStore } from './catalogStore';
-export { useGuestWatchStore } from './guestWatchStore';
 export { useUiStore } from './uiStore';
 export { loadInitialData } from './bootstrap';

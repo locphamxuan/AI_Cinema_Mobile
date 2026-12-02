@@ -17,7 +17,7 @@ describe('ST-MOB-14 Top up with VNPay', () => {
     await settle();
 
     await enterAmount('50000');
-    expect(screen.getByText(/Bạn nhận 50 Coin chính/)).toBeOnTheScreen();
+    expect(screen.getByText(/Bạn nhận 50 Xu chính/)).toBeOnTheScreen();
     await doubleTap(screen.getByRole('button', { name: /^Thanh toán 50/ }));
     await settle();
 
@@ -32,7 +32,7 @@ describe('ST-MOB-14 Top up with VNPay', () => {
     await settle();
     expect(api.called('GET /wallet/top-ups/t-1')).toHaveLength(1);
     expect(screen.getByText('Đã nạp xong')).toBeOnTheScreen();
-    expect(screen.getByText('Ví hiện có 50 Coin chính và 0 Coin thưởng.')).toBeOnTheScreen();
+    expect(screen.getByText('Ví hiện có 50 Xu chính và 0 Xu thưởng.')).toBeOnTheScreen();
     expect(useAccountStore.getState().wallet).toEqual({ mainCoin: 50, bonusCoin: 0 });
   });
 

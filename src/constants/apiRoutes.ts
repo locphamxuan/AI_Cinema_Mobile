@@ -33,10 +33,9 @@ export const API_ROUTES = {
     SIMILAR: (movieId: string) => `/recommendations/similar/${movieId}`,
   },
 
-  // Home sections (BE HomeFeedController): Member feed, and the Guest one built from the films watched on the device
+  // Home sections (BE HomeFeedController)
   HOME_FEED: {
     MEMBER: '/home-feed',
-    GUEST: '/home-feed/guest',
   },
 
   // Genres: the public list (picker options) and the ones the member declared after signing up

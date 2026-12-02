@@ -7,7 +7,7 @@ import { episodeAccessService } from '../services/episodeAccessService';
 import { supportService } from '../services/supportService';
 import { watchRoomService } from '../services/watchRoomService';
 import { useDialogStore } from '../store/dialogStore';
-import { useSessionStore, useUiStore } from '../store';
+import { useUiStore } from '../store';
 import type { ApiResponse } from '../types/api';
 import type { AccessDecision } from '../types/episodeAccess';
 import type { Episode } from '../types/movie';
@@ -60,44 +60,20 @@ describe('useEpisodeGate', () => {
   });
 });
 
-describe('useEpisodeGate after signing in', () => {
+describe('useEpisodeGate for Members', () => {
   beforeEach(() => {
-    useSessionStore.setState({ isAuthenticated: false });
-    useUiStore.setState({ signInIntent: null, isAuthModalOpen: false });
+    useUiStore.setState({ isAuthModalOpen: false });
   });
 
-  it('asks a Guest to sign in, then opens the same episode again once signed in', async () => {
-    const check = jest
-      .spyOn(episodeAccessService, 'checkAccess')
-      .mockResolvedValueOnce(ok({ accessGranted: false, nextAction: 'REGISTER_OR_LOGIN' } as AccessDecision))
-      .mockResolvedValueOnce(ok({ accessGranted: true } as AccessDecision));
-    const granted = jest.fn();
-    const gate = renderHook(() => useEpisodeGate(granted));
-    await act(async () => gate.current.open(episode));
-    expect(useUiStore.getState().isAuthModalOpen).toBe(true);
-    expect(granted).not.toHaveBeenCalled();
-
-    await act(async () => {
-      useSessionStore.setState({ isAuthenticated: true });
-    });
-    await flush();
-    expect(check).toHaveBeenCalledTimes(2);
-    expect(granted).toHaveBeenCalledWith(episode);
-    expect(useUiStore.getState().signInIntent).toBeNull();
-  });
-
-  it('forgets the episode when the Guest dismisses the sign-in form', async () => {
+  it('shows the Member unlock decision without opening sign-in', async () => {
     jest.spyOn(episodeAccessService, 'checkAccess').mockResolvedValue(
-      ok({ accessGranted: false, nextAction: 'REGISTER_OR_LOGIN' } as AccessDecision),
+      ok({ accessGranted: false, nextAction: 'UNLOCK_EPISODE' } as AccessDecision),
     );
     const granted = jest.fn();
     const gate = renderHook(() => useEpisodeGate(granted));
     await act(async () => gate.current.open(episode));
-    await act(async () => {
-      useUiStore.getState().setSignInIntent(null);
-      useSessionStore.setState({ isAuthenticated: true });
-    });
-    await flush();
+    expect(gate.current.locked?.episode).toBe(episode);
+    expect(useUiStore.getState().isAuthModalOpen).toBe(false);
     expect(granted).not.toHaveBeenCalled();
   });
 });
@@ -170,8 +146,8 @@ describe('useSupportChat with Staff', () => {
     const send = jest.spyOn(supportService, 'sendMessage').mockResolvedValue({ success: false, data: null as never, message: 'Máy chủ phản hồi quá lâu' });
     const chat = renderHook(() => useSupportChat(true, true));
     await flush();
-    await act(async () => void (await chat.current.send('Còn bao nhiêu Coin?')));
-    await act(async () => void (await chat.current.send('Còn bao nhiêu Coin?')));
+    await act(async () => void (await chat.current.send('Còn bao nhiêu Xu?')));
+    await act(async () => void (await chat.current.send('Còn bao nhiêu Xu?')));
     expect(send.mock.calls[0][2]).toBe(send.mock.calls[1][2]);
     expect(detail).toHaveBeenCalledTimes(3);
   });
@@ -180,8 +156,8 @@ describe('useSupportChat with Staff', () => {
     const ai = { id: 'c1', status: 'AI_HANDLING' } as SupportConversation;
     jest.spyOn(supportService, 'startOrGetOpen').mockResolvedValue(ok(ai));
     jest.spyOn(supportService, 'getDetail').mockResolvedValue(ok({ conversation: ai, messages: [], quickReplies: [] }));
-    const mine = { id: 'm1', senderType: 'MEMBER', content: 'Còn bao nhiêu Coin?' };
-    const answer = { id: 'm2', senderType: 'AI', content: 'Bạn còn 12 Coin.' };
+    const mine = { id: 'm1', senderType: 'MEMBER', content: 'Còn bao nhiêu Xu?' };
+    const answer = { id: 'm2', senderType: 'AI', content: 'Bạn còn 12 Xu.' };
     const send = jest.spyOn(supportService, 'sendMessage').mockResolvedValue(
       ok({ conversation: ai, memberMessage: mine, aiMessage: answer, systemMessage: null, quickReplies: ['CONFIRM_RESOLVED'] }) as never,
     );
@@ -189,11 +165,11 @@ describe('useSupportChat with Staff', () => {
     await flush();
     let sent = false;
     await act(async () => {
-      sent = await chat.current.send('Còn bao nhiêu Coin?');
+      sent = await chat.current.send('Còn bao nhiêu Xu?');
     });
     expect(sent).toBe(true);
     expect(chat.current.messages.map((m) => m.id)).toEqual(['m1', 'm2']);
-    await act(async () => void (await chat.current.send('Còn bao nhiêu Coin?')));
+    await act(async () => void (await chat.current.send('Còn bao nhiêu Xu?')));
     expect(send.mock.calls[0][2]).not.toBe(send.mock.calls[1][2]);
   });
 

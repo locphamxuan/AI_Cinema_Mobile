@@ -58,7 +58,7 @@ export default function ProfileScreen() {
               <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
             </View>
             <Text style={[styles.sub, { color: colors.textMuted }]} numberOfLines={1}>
-              {isAuthenticated ? user?.email : 'Để dùng ví Coin và gói Tháng'}
+              {isAuthenticated ? user?.email : 'Để dùng ví Xu và gói Tháng'}
             </Text>
           </View>
         </TouchableOpacity>
@@ -69,7 +69,7 @@ export default function ProfileScreen() {
             <Text style={[styles.passLine, { color: colors.vipText }]}>
               {running
                 ? `Dùng được đến ${new Date(subscription.currentPeriodEnd).toLocaleDateString('vi-VN')}`
-                : 'Xem mọi tập đã phát hành trong kỳ, trả bằng Coin.'}
+                : 'Xem mọi tập đã phát hành trong kỳ, trả bằng Xu.'}
             </Text>
           </View>
           <TouchableOpacity style={styles.passBtn} onPress={member(() => router.push('/vip'))}>
@@ -119,7 +119,7 @@ export default function ProfileScreen() {
         <MenuCard>
           <MenuRow
             icon="wallet-outline"
-            label="Ví Coin"
+            label="Ví Xu"
             value={isAuthenticated ? `${wallet.mainCoin} chính, ${wallet.bonusCoin} thưởng` : undefined}
             onPress={member(() => router.push('/wallet'))}
           />

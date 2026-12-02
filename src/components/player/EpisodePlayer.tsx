@@ -9,7 +9,6 @@ import { useSubtitleCues } from '../../hooks/useSubtitleCues';
 import { useStreamQuality } from '../../hooks/useStreamQuality';
 import { usePlayerHealth } from '../../hooks/usePlayerHealth';
 import { useSeenThrough } from '../../hooks/useSeenThrough';
-import { GUEST_WATCHED_RATIO } from '../../lib/guestWatched';
 import { lockLandscape, lockPortrait } from '../../lib/orientation';
 import { seekTarget } from '../../lib/seek';
 import { cueAt } from '../../lib/vtt';
@@ -45,18 +44,16 @@ interface EpisodePlayerProps {
   onStarted?: () => void;
   /** Called once when the episode is seen through (85 % or its end), e.g. to show the AI suggestions after the last one. */
   onFinished?: () => void;
-  /** Called once at 90 % or the end of the episode, e.g. to remember a Guest's watched film. */
-  onWatched?: () => void;
 }
 
-type StreamPlayerProps = Required<Omit<EpisodePlayerProps, 'posterUrl' | 'checking' | 'onRequestPlay' | 'onStarted' | 'onFinished' | 'onWatched' | 'session'>> &
-  Pick<EpisodePlayerProps, 'onStarted' | 'onFinished' | 'onWatched' | 'session'>;
+type StreamPlayerProps = Required<Omit<EpisodePlayerProps, 'posterUrl' | 'checking' | 'onRequestPlay' | 'onStarted' | 'onFinished' | 'session'>> &
+  Pick<EpisodePlayerProps, 'onStarted' | 'onFinished' | 'session'>;
 
 /** Share of an episode at which it counts as seen through, as on the BE (`recommendation-taste.ts`). */
 const FINISHED_RATIO = 0.85;
 
 function StreamPlayer(props: StreamPlayerProps) {
-  const { streamUrl, session, aiLabel, subtitles, subtitleTrackId, onSubtitleChange, audioLabel, onStarted, onFinished, onWatched } = props;
+  const { streamUrl, session, aiLabel, subtitles, subtitleTrackId, onSubtitleChange, audioLabel, onStarted, onFinished } = props;
   const player = useVideoPlayer({ uri: streamUrl }, (p) => {
     p.timeUpdateEventInterval = 0.25;
     p.play();
@@ -80,8 +77,6 @@ function StreamPlayer(props: StreamPlayerProps) {
 
   // Seen through at 85 % (the BE's FINISHED_RATIO, credits included) or at the very end, once per stream.
   useSeenThrough(player, currentTime, duration, FINISHED_RATIO, onFinished);
-  // A Guest's film counts as watched on the device at 90 % or the end (Home's "Phim tương tự").
-  useSeenThrough(player, currentTime, duration, GUEST_WATCHED_RATIO, onWatched);
   React.useEffect(() => attachWebStream(host.current, stream.url), [stream.url]);
   React.useEffect(() => watchWebFullscreen(host.current, setFullscreen), []);
   React.useEffect(() => {
@@ -199,7 +194,6 @@ export function EpisodePlayer({
   audioLabel = 'tiếng gốc',
   onStarted,
   onFinished,
-  onWatched,
 }: EpisodePlayerProps) {
   // The key makes a new episode start from its own player instead of reusing the old one.
   if (streamUrl) {
@@ -215,7 +209,6 @@ export function EpisodePlayer({
         audioLabel={audioLabel}
         onStarted={onStarted}
         onFinished={onFinished}
-        onWatched={onWatched}
       />
     );
   }
