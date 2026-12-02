@@ -53,7 +53,7 @@ src/theme       color tokens, fonts, ThemeContext
 
 ## CI/CD
 
-`.github/workflows/ci.yml`: lint, typecheck, tests with coverage, Android bundle and a production
+`.github/workflows/ci.yml`: lint, typecheck, tests with coverage, Android and web bundles and a production
 dependency audit. Release builds go
 through EAS (`eas.json`: `development`, `preview` APK, `production`):
 
