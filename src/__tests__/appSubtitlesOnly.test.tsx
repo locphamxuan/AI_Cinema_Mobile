@@ -16,15 +16,15 @@ function fakePlayer() {
   };
 }
 
-function Probe({ player, own }: { player: ReturnType<typeof fakePlayer>; own: boolean }) {
-  useAppSubtitlesOnly(player as unknown as VideoPlayer, own);
+function Probe({ player }: { player: ReturnType<typeof fakePlayer> }) {
+  useAppSubtitlesOnly(player as unknown as VideoPlayer);
   return null;
 }
 
 describe('useAppSubtitlesOnly', () => {
   it('switches the embedded track off, also when the player selects one later', async () => {
     const player = fakePlayer();
-    const view = await render(<Probe player={player} own />);
+    const view = await render(<Probe player={player} />);
     expect(player.subtitleTrack).toBeNull();
 
     for (const event of ['sourceLoad', 'availableSubtitleTracksChange', 'subtitleTrackChange']) {
@@ -37,9 +37,9 @@ describe('useAppSubtitlesOnly', () => {
     expect(player.listeners.size).toBe(0);
   });
 
-  it('keeps the embedded track of a film without app subtitles', async () => {
+  it('switches the embedded track off even when the app has no subtitle track of its own', async () => {
     const player = fakePlayer();
-    await render(<Probe player={player} own={false} />);
-    expect(player.subtitleTrack).toEqual({ language: 'vie' });
+    await render(<Probe player={player} />);
+    expect(player.subtitleTrack).toBeNull();
   });
 });

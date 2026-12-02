@@ -63,7 +63,7 @@ function StreamPlayer(props: StreamPlayerProps) {
   const [quality, setQuality] = React.useState('auto');
   const stream = useStreamQuality(player, streamUrl, quality);
   const health = usePlayerHealth(player, stream.url, quality, setQuality);
-  useAppSubtitlesOnly(player, subtitles.length > 0);
+  useAppSubtitlesOnly(player);
   const cues = useSubtitleCues(subtitleTrackId);
   const line = subtitleTrackId ? cueAt(cues, currentTime) : null;
   const [controls, setControls] = React.useState(true);
