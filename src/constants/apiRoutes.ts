@@ -27,7 +27,7 @@ export const API_ROUTES = {
     SUBTITLE: (subtitleId: string) => `/subtitles/${subtitleId}`,
   },
 
-  // BR-68: AI recommendations read from the member's viewing behavior (BE RecommendationController)
+  // BR-68: recommendations (rule-based scoring, no AI model) read from the member's viewing behavior (BE RecommendationController)
   RECOMMENDATIONS: {
     AFTER: (movieId: string) => `/recommendations/after/${movieId}`,
     SIMILAR: (movieId: string) => `/recommendations/similar/${movieId}`,

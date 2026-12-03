@@ -188,7 +188,7 @@ export default function WatchScreen() {
 
       <ScrollView ref={scrollViewRef} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 + insets.bottom }}>
         <RecommendationRail
-          title="AI đề xuất cho bạn"
+          title="Đề xuất cho bạn"
           caption={`Vì bạn vừa xem hết "${movie.title}"`}
           movies={after.movies}
           onMoviePress={(m) => router.replace({ pathname: '/movie/[id]', params: { id: m.id } })}

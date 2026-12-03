@@ -1,3 +1,4 @@
+import type { MovieProjectType } from './movie';
 /**
  * Main Flow 3 - Playback & Viewing Experience. Mirrors the BE responses of
  * src/modules/playback one-to-one; field names are the BE ones.
@@ -27,6 +28,11 @@ export interface WatchHistoryEntry {
   episodeId: string;
   episodeTitle: string;
   episodeNumber: number;
+  /** Season of the episode and its number within it (BE `seasonNumber`/`numberInSeason`). */
+  seasonNumber?: number;
+  numberInSeason?: number;
+  /** Film format chosen when the project was created; null when the film has no project. */
+  projectType?: MovieProjectType | null;
   thumbnailUrl: string | null;
   /** Taken down for good: kept in the history (labelled by `notice`), left out of "Đang xem dở". */
   removed?: boolean;

@@ -1,6 +1,7 @@
 import { adaptRecommendation, type RecommendationDto } from '../services/recommendationService';
 import type { ContinueWatchingDto, MemberHomeFeedDto } from '../types/homeFeed';
 import type { Movie } from '../types/movie';
+import { placedEpisodeLabel } from './episodeLabel';
 
 export type HomeSectionKey = 'continue' | 'forYou' | 'trending';
 
@@ -19,9 +20,9 @@ const SECTION_TITLES: Record<HomeSectionKey, string> = {
   trending: 'Đang trending',
 };
 
-/** "Tập 3 · còn 12 phút", or only the episode when the length is unknown. */
+/** "Mùa 2 · Tập 3 · còn 12 phút", or only the episode when the length is unknown. */
 function continueCaption(item: ContinueWatchingDto): string {
-  const episode = `Tập ${item.episodeNumber}`;
+  const episode = placedEpisodeLabel(item);
   const left = item.durationSeconds ? Math.max(0, item.durationSeconds - item.positionSeconds) : 0;
   if (!left) return episode;
   return `${episode} · còn ${Math.max(1, Math.round(left / 60))} phút`;
