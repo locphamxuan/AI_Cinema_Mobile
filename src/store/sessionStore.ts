@@ -7,6 +7,7 @@ import { MIN_PASSWORD } from '../lib/authForm';
 import { resetFailureMessage } from '../lib/passwordReset';
 import { authService } from '../services';
 import { apiClient } from '../services/apiClient';
+import { deviceService } from '../services/deviceService';
 import { changePasswordFailureMessage, profileFailureMessage } from '../lib/accountForm';
 import type { BEUserDto, UpdateProfileRequestDto } from '../types/api';
 import type { UserProfile } from '../types/auth';
@@ -57,6 +58,20 @@ async function startSession(user: BEUserDto) {
   await useAccountStore.getState().loadAccountData();
 }
 
+export const DEVICE_LIMIT_SIGN_IN_ERROR =
+  'Tài khoản này đã đạt đủ số thiết bị đăng ký của gói. Hãy gỡ bớt một thiết bị trên máy đang dùng rồi đăng nhập lại.';
+
+/**
+ * BR-34 (03/12/2026): a phone joins the account at sign-in. When the plan's device limit is already used by other
+ * phones, the new phone is refused right here: its tokens are dropped and it stays on the sign-in screen.
+ */
+async function admitThisDevice(): Promise<string | null> {
+  const res = await deviceService.register();
+  if (res.success || res.reason !== 'DEVICE_LIMIT_REACHED') return null;
+  await apiClient.clearSession();
+  return DEVICE_LIMIT_SIGN_IN_ERROR;
+}
+
 /**
  * Who is signed in. Tokens live in the apiClient storage; this store keeps only the signed-in flag
  * and the profile, never a password.
@@ -71,6 +86,8 @@ export const useSessionStore = create<SessionState>()(
         try {
           const res = await authService.login({ email: email.trim().toLowerCase(), password });
           if (res.success && res.data?.user) {
+            const refused = await admitThisDevice();
+            if (refused) return { success: false, error: refused };
             await startSession(res.data.user);
             return { success: true, role: 'user' };
           }
@@ -84,6 +101,8 @@ export const useSessionStore = create<SessionState>()(
         try {
           const res = await authService.googleLogin(acceptedTerms ? { idToken, acceptedTerms } : { idToken });
           if (res.success && res.data?.user) {
+            const refused = await admitThisDevice();
+            if (refused) return { success: false, error: refused };
             await startSession(res.data.user);
             return { success: true };
           }
@@ -120,6 +139,8 @@ export const useSessionStore = create<SessionState>()(
         try {
           const res = await authService.resetPassword({ email, otp, newPassword });
           if (res.success && res.data?.user) {
+            const refused = await admitThisDevice();
+            if (refused) return { success: false, error: refused };
             await startSession(res.data.user);
             return { success: true };
           }

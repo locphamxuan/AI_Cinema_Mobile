@@ -23,7 +23,7 @@ describe('this device (MF-4: removing a phone signs it out)', () => {
     expect(mockShowDialog).toHaveBeenCalledWith('Thiết bị đã bị gỡ', expect.any(String));
   });
 
-  it('registers the phone at sign-in, signs a removed one out and explains a full plan', async () => {
+  it('registers the phone at sign-in, signs out a removed phone or one over the plan limit', async () => {
     mockRegister.mockResolvedValueOnce({ success: true, data: { deviceId: 'd-1' } });
     await registerThisDevice();
     expect(mockSignOut).not.toHaveBeenCalled();
@@ -34,6 +34,7 @@ describe('this device (MF-4: removing a phone signs it out)', () => {
 
     mockRegister.mockResolvedValueOnce({ success: false, reason: 'DEVICE_LIMIT_REACHED' });
     await registerThisDevice();
-    expect(mockShowDialog).toHaveBeenLastCalledWith('Đã đủ số thiết bị của gói', expect.any(String), expect.any(Array));
+    expect(mockSignOut).toHaveBeenCalledTimes(2);
+    expect(mockShowDialog).toHaveBeenLastCalledWith('Đã đủ số thiết bị đăng ký', expect.stringContaining('đạt đủ số thiết bị'));
   });
 });
