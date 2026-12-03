@@ -15,6 +15,7 @@ import type { SubtitleTrack } from '../../types/movie';
 import type { StreamingSession } from '../../types/playback';
 import type { RoomPlaybackState, RoomSync } from '../../types/watchRoom';
 import { PlayerControls } from '../player/PlayerControls';
+import { FollowProgress } from './FollowProgress';
 import { PlayerSettingsSheet } from '../player/PlayerSettingsSheet';
 import { AiLabelOverlay } from '../player/AiLabelOverlay';
 import { FullscreenStage } from '../player/FullscreenStage';
@@ -74,7 +75,7 @@ export function PartyPlayer(props: PartyPlayerProps) {
   const [settings, setSettings] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [trackId, setTrackId] = useState<string | null>(null);
-  useAppSubtitlesOnly(player, subtitles.length > 0);
+  useAppSubtitlesOnly(player);
   const cues = useSubtitleCues(trackId);
   const line = trackId ? cueAt(cues, currentTime) : null;
 
@@ -165,17 +166,20 @@ export function PartyPlayer(props: PartyPlayerProps) {
         ) : null}
         {controls && !isHost ? (
           <View style={party.memberBar}>
-            <View style={party.followPill}>
-              <Ionicons name="people" size={13} color="#fff" />
-              <Text style={party.followText}>Đang xem theo chủ phòng</Text>
-            </View>
-            <View style={party.memberActions}>
-              <TouchableOpacity onPress={() => setSettings(true)} accessibilityLabel="Phụ đề và chất lượng" hitSlop={8}>
-                <Ionicons name="settings-outline" size={20} color="#fff" />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={toggleFullscreen} accessibilityLabel="Toàn màn hình" hitSlop={8}>
-                <Ionicons name={fullscreen ? 'contract' : 'expand'} size={20} color="#fff" />
-              </TouchableOpacity>
+            <FollowProgress currentTime={currentTime} duration={duration} />
+            <View style={party.memberRow}>
+              <View style={party.followPill}>
+                <Ionicons name="people" size={13} color="#fff" />
+                <Text style={party.followText}>Đang xem theo chủ phòng</Text>
+              </View>
+              <View style={party.memberActions}>
+                <TouchableOpacity onPress={() => setSettings(true)} accessibilityLabel="Phụ đề và chất lượng" hitSlop={8}>
+                  <Ionicons name="settings-outline" size={20} color="#fff" />
+                </TouchableOpacity>
+                <TouchableOpacity onPress={toggleFullscreen} accessibilityLabel="Toàn màn hình" hitSlop={8}>
+                  <Ionicons name={fullscreen ? 'contract' : 'expand'} size={20} color="#fff" />
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
         ) : null}

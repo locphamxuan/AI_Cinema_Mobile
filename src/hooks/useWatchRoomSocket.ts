@@ -8,7 +8,7 @@ import type { RoomChatMessage, RoomPlaybackState, RoomScreen, RoomSync, WatchRoo
 export { ROOM_EVENT };
 
 export const SESSION_EXPIRED_NOTICE = 'Hết hạn đăng nhập, vui lòng đăng nhập lại rồi mở phòng lần nữa.';
-export const LAST_ONE_LEFT_NOTICE = 'Các bạn khác đã rời phòng. Bạn có thể xem tiếp ở đây hoặc rời phòng để xem một mình.';
+const LAST_ONE_LEFT_NOTICE = 'Các bạn khác đã rời phòng. Bạn có thể xem tiếp ở đây hoặc rời phòng để xem một mình.';
 
 /**
  * The `/watch` namespace on the backend. On the web the REST calls go through the same-origin `/api` proxy

@@ -12,13 +12,14 @@ import { engagementService } from '../../src/services/engagementService';
 import { playbackService } from '../../src/services/playbackService';
 import { Episode } from '../../src/types/movie';
 import type { StreamingSession } from '../../src/types/playback';
-import { episodeLabel } from '../../src/lib/episodeLabel';
+import { episodeLabel, namedTitle } from '../../src/lib/episodeLabel';
 import { UnlockEpisodeModal } from '../../src/components/player/UnlockEpisodeModal';
 import { EpisodePlayer } from '../../src/components/player/EpisodePlayer';
 import { SubtitleChips, trackFor } from '../../src/components/movie/SubtitleChips';
 import { EpisodeList } from '../../src/components/movie/EpisodeList';
 import { RecommendationRail } from '../../src/components/movie/RecommendationRail';
 import { useAfterWatching } from '../../src/hooks/useAfterWatching';
+import { useReleaseWhenAway } from '../../src/hooks/useReleaseWhenAway';
 import { LikeButton, compactCount, useMovieEngagement } from '../../src/components/movie/LikeButton';
 import { SaveButton } from '../../src/components/movie/SaveButton';
 import { Button } from '../../src/components/common/Button';
@@ -44,6 +45,8 @@ export default function WatchScreen() {
   const [subtitlesOn, setSubtitlesOn] = useState(subtitles !== 'off');
   const [chosenTrack, setChosenTrack] = useState<string | null>(null);
   const [session, setSession] = useState<StreamingSession | null>(null);
+  // Leaving the player (another screen, background) frees the stream slot at once.
+  useReleaseWhenAway(() => setSession(null));
   const [opening, setOpening] = useState(false);
   const openingRef = useRef(false);
   const [engagement, setEngagement] = useMovieEngagement(id);
@@ -72,7 +75,7 @@ export default function WatchScreen() {
   // BR-69: the lobby opens the room on this episode (the BE checks the Host's own right to watch it) and invites friends.
   const startWatchParty = useCallback(() => {
     if (!currentActiveEpisode || !movie) return;
-    const label = encodeURIComponent(`${movie.title} · Tập ${currentActiveEpisode.episodeNumber}`);
+    const label = encodeURIComponent(`${movie.title} · ${episodeLabel(currentActiveEpisode, movie.projectType, true)}`);
     router.push(`/watch-party/create?episodeId=${currentActiveEpisode.id}&label=${label}` as Href);
   }, [currentActiveEpisode, movie, router]);
 
@@ -159,7 +162,7 @@ export default function WatchScreen() {
 
   const ep = currentActiveEpisode;
   const playing = session && session.episodeId === ep?.id ? session : undefined;
-  const namedEpisode = ep?.title && ep.title !== `Tập ${ep.episodeNumber}`;
+  const namedEpisode = ep ? namedTitle(ep) : false;
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -177,6 +180,10 @@ export default function WatchScreen() {
         audioLabel={tracks.length > 0 ? 'Âm thanh gốc của phim' : undefined}
         onStarted={countView}
         onFinished={onFinished}
+        onStopped={(message) => {
+          setSession(null);
+          showDialog('Đã dừng xem', message);
+        }}
       />
 
       <ScrollView ref={scrollViewRef} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 + insets.bottom }}>
@@ -199,7 +206,7 @@ export default function WatchScreen() {
           </TouchableOpacity>
           {ep ? (
             <Text style={[styles.episodeTitle, { color: colors.textSecondary }]} numberOfLines={2}>
-              {episodeLabel(ep, episodes)}
+              {episodeLabel(ep, movie.projectType, true)}
               {namedEpisode ? `: ${ep.title}` : ''}
               {ep.duration ? `  (${ep.duration})` : ''}
             </Text>
@@ -242,6 +249,7 @@ export default function WatchScreen() {
         ) : (
           <EpisodeList
             episodes={episodes}
+            projectType={movie.projectType}
             currentId={ep?.id}
             isVIPMode={isVIPMode}
             posterUrl={movie.posterUrl}
@@ -251,7 +259,7 @@ export default function WatchScreen() {
 
         {ep?.synopsis ? (
           <View style={styles.about}>
-            <Text style={[styles.aboutTitle, { color: colors.text }]}>Nội dung tập {ep.episodeNumber}</Text>
+            <Text style={[styles.aboutTitle, { color: colors.text }]}>Nội dung {episodeLabel(ep, movie.projectType, true).toLowerCase()}</Text>
             <Text style={[styles.aboutText, { color: colors.textSecondary }]}>{ep.synopsis}</Text>
           </View>
         ) : null}

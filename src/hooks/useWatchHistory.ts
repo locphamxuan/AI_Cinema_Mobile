@@ -7,7 +7,7 @@ const NONE: WatchHistoryEntry[] = [];
 
 /**
  * The member's watch history from the BE, read again each time the screen comes into focus so
- * an episode just watched shows up. A guest keeps no history and gets an empty list.
+ * an episode just watched shows up. Signed out (session ended), it gives an empty list.
  */
 export function useWatchHistory(signedIn: boolean): WatchHistoryEntry[] {
   const [rows, setRows] = useState<WatchHistoryEntry[]>(NONE);

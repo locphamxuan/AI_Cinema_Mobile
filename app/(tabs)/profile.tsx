@@ -20,12 +20,10 @@ export default function ProfileScreen() {
   const { isAuthenticated, user, logout } = useSessionStore();
   const { wallet, subscription, isVIPMode } = useAccountStore();
   const { movies } = useCatalogStore();
-  const { openAuthModal, setCheckInModalOpen, setChatModalOpen } = useUiStore();
+  const { setCheckInModalOpen, setChatModalOpen } = useUiStore();
   const unread = useUnreadNotifications(isAuthenticated);
   const watching = latestPerMovie(useWatchHistory(isAuthenticated));
 
-  /** Runs `action` for a Member, otherwise asks the Guest to sign in first. */
-  const member = (action: () => void) => () => (isAuthenticated ? action() : openAuthModal('login'));
   const running = isVIPMode && subscription;
   const posterOf = (movieId: string, fallback: string | null) => movies.find((m) => m.id === movieId)?.posterUrl || fallback || undefined;
 
@@ -34,31 +32,27 @@ export default function ProfileScreen() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scroll, { paddingTop: Math.max(insets.top, 10) + 20 }]}>
         <TouchableOpacity
           activeOpacity={0.8}
-          onPress={isAuthenticated ? () => router.push('/account' as Href) : () => openAuthModal('login')}
+          onPress={() => router.push('/account' as Href)}
           style={styles.identity}
           accessibilityRole="button"
-          accessibilityLabel={isAuthenticated ? 'Tài khoản của tôi' : 'Đăng nhập'}
+          accessibilityLabel="Tài khoản của tôi"
         >
           {user?.avatarUrl ? (
             <Image source={{ uri: user.avatarUrl }} style={styles.avatar} />
           ) : (
             <View style={[styles.avatar, styles.avatarFallback, { backgroundColor: colors.cardAlt }]}>
-              {isAuthenticated ? (
-                <Text style={[styles.initial, { color: colors.text }]}>{user?.name?.charAt(0).toUpperCase() || 'U'}</Text>
-              ) : (
-                <Ionicons name="person" size={30} color={colors.textMuted} />
-              )}
+              <Text style={[styles.initial, { color: colors.text }]}>{user?.name?.charAt(0).toUpperCase() || 'U'}</Text>
             </View>
           )}
           <View style={styles.identityText}>
             <View style={styles.nameRow}>
               <Text style={[styles.name, { color: colors.text }]} numberOfLines={1}>
-                {isAuthenticated ? user?.name || 'Thành viên' : 'Đăng nhập'}
+                {user?.name || 'Thành viên'}
               </Text>
               <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
             </View>
             <Text style={[styles.sub, { color: colors.textMuted }]} numberOfLines={1}>
-              {isAuthenticated ? user?.email : 'Để dùng ví Xu và gói Tháng'}
+              {user?.email}
             </Text>
           </View>
         </TouchableOpacity>
@@ -72,7 +66,7 @@ export default function ProfileScreen() {
                 : 'Xem mọi tập đã phát hành trong kỳ, trả bằng Xu.'}
             </Text>
           </View>
-          <TouchableOpacity style={styles.passBtn} onPress={member(() => router.push('/vip'))}>
+          <TouchableOpacity style={styles.passBtn} onPress={() => router.push('/vip')}>
             <Text style={styles.passBtnText}>{running ? 'Xem gói' : 'Xem giá'}</Text>
           </TouchableOpacity>
         </LinearGradient>
@@ -120,24 +114,22 @@ export default function ProfileScreen() {
           <MenuRow
             icon="wallet-outline"
             label="Ví Xu"
-            value={isAuthenticated ? `${wallet.mainCoin} chính, ${wallet.bonusCoin} thưởng` : undefined}
-            onPress={member(() => router.push('/wallet'))}
+            value={`${wallet.mainCoin} chính, ${wallet.bonusCoin} thưởng`}
+            onPress={() => router.push('/wallet')}
           />
-          <MenuRow icon="bookmark-outline" label="Phim đã lưu" onPress={member(() => router.push('/saved'))} />
-          <MenuRow icon="phone-portrait-outline" label="Thiết bị của tôi" onPress={member(() => router.push('/devices'))} />
-          <MenuRow icon="people-outline" label="Bạn bè" onPress={member(() => router.push('/friends' as Href))} />
-          <MenuRow icon="tv-outline" label="Xem cùng nhóm" onPress={member(() => router.push('/watch-party/create' as Href))} />
-          <MenuRow icon="gift-outline" label="Quà hằng ngày" onPress={member(() => setCheckInModalOpen(true))} />
-          <MenuRow icon="notifications-outline" label="Thông báo" count={unread} onPress={member(() => router.push('/notifications'))} />
+          <MenuRow icon="bookmark-outline" label="Phim đã lưu" onPress={() => router.push('/saved')} />
+          <MenuRow icon="phone-portrait-outline" label="Thiết bị của tôi" onPress={() => router.push('/devices')} />
+          <MenuRow icon="people-outline" label="Bạn bè" onPress={() => router.push('/friends' as Href)} />
+          <MenuRow icon="tv-outline" label="Xem cùng nhóm" onPress={() => router.push('/watch-party/create' as Href)} />
+          <MenuRow icon="gift-outline" label="Quà hằng ngày" onPress={() => setCheckInModalOpen(true)} />
+          <MenuRow icon="notifications-outline" label="Thông báo" count={unread} onPress={() => router.push('/notifications')} />
           <MenuRow icon="chatbubble-ellipses-outline" label="Trợ lý AI & Hỗ trợ" onPress={() => setChatModalOpen(true)} />
           <MenuRow icon="settings-outline" label="Cài đặt" onPress={() => router.push('/settings')} last />
         </MenuCard>
 
-        {isAuthenticated && (
-          <MenuCard>
-            <MenuRow icon="log-out-outline" label="Đăng xuất" danger onPress={() => confirmSignOut(logout, () => router.replace('/'))} last />
-          </MenuCard>
-        )}
+        <MenuCard>
+          <MenuRow icon="log-out-outline" label="Đăng xuất" danger onPress={() => confirmSignOut(logout, () => router.replace('/'))} last />
+        </MenuCard>
       </ScrollView>
     </View>
   );

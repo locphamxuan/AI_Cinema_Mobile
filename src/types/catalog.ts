@@ -39,6 +39,7 @@ export interface CatalogEpisodeDto extends LegacyEpisodeFields {
   seasonNumber?: number;
   seasonTitle?: string | null;
   episodeNumber?: number;
+  numberInSeason?: number;
   title?: string;
   synopsis?: string | null;
   thumbnailUrl?: string | null;

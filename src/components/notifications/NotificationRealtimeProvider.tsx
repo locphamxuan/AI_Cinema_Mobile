@@ -4,7 +4,8 @@ import { io } from 'socket.io-client';
 import { API_CONFIG } from '../../constants/config';
 import { apiClient } from '../../services/apiClient';
 import { useSessionStore } from '../../store';
-import { NOTIFICATION_UPDATED_EVENT } from '../../lib/notificationEvents';
+import { DEVICE_SIGNED_OUT_EVENT, NOTIFICATION_UPDATED_EVENT } from '../../lib/notificationEvents';
+import { onDeviceSignedOut, registerThisDevice } from '../../lib/thisDevice';
 
 const NotificationRevisionContext = React.createContext(0);
 
@@ -17,6 +18,11 @@ function notificationSocketUrl(): string {
 export function NotificationRealtimeProvider({ children }: React.PropsWithChildren) {
   const signedIn = useSessionStore((state) => state.isAuthenticated);
   const [revision, setRevision] = React.useState(0);
+
+  // Every signed-in phone is on the device list from the start, not only after its first play.
+  React.useEffect(() => {
+    if (signedIn) void registerThisDevice();
+  }, [signedIn]);
 
   React.useEffect(() => {
     if (!signedIn) return;
@@ -41,6 +47,8 @@ export function NotificationRealtimeProvider({ children }: React.PropsWithChildr
       changed();
     });
     socket.on(NOTIFICATION_UPDATED_EVENT, changed);
+    // Removed on another phone: this one signs out now (MF-4).
+    socket.on(DEVICE_SIGNED_OUT_EVENT, (event: { deviceKey?: string }) => void onDeviceSignedOut(event));
     socket.on('connect_error', (error: Error) => {
       if (error.message !== 'UNAUTHENTICATED' || refreshAttempted || !active) return;
       refreshAttempted = true;

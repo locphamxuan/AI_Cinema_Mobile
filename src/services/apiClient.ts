@@ -1,4 +1,5 @@
 import { API_CONFIG } from '../constants/config';
+import { deviceKey } from '../lib/device';
 import { storage, STORAGE_KEYS } from '../lib/storage';
 import { tokenExpiresSoon } from '../lib/jwt';
 import type { ApiResponse } from '../types/api';
@@ -193,6 +194,8 @@ class ApiClient {
       if (token) {
         headers['Authorization'] = `Bearer ${token}`;
       }
+      // Every call names this install, so sign-in binds the session to it and removing the phone signs it out (MF-4).
+      headers['X-Device-Id'] = await deviceKey();
     } catch {
       // Storage access error, continue without auth header
     }

@@ -44,26 +44,31 @@ interface EpisodePlayerProps {
   onStarted?: () => void;
   /** Called once when the episode is seen through (85 % or its end), e.g. to show the AI suggestions after the last one. */
   onFinished?: () => void;
+  /** The BE ended the stream (another phone, removed device, lost slot): the screen explains and drops the session. */
+  onStopped?: (message: string) => void;
 }
 
-type StreamPlayerProps = Required<Omit<EpisodePlayerProps, 'posterUrl' | 'checking' | 'onRequestPlay' | 'onStarted' | 'onFinished' | 'session'>> &
-  Pick<EpisodePlayerProps, 'onStarted' | 'onFinished' | 'session'>;
+type StreamPlayerProps = Required<
+  Omit<EpisodePlayerProps, 'posterUrl' | 'checking' | 'onRequestPlay' | 'onStarted' | 'onFinished' | 'onStopped' | 'session'>
+> &
+  Pick<EpisodePlayerProps, 'onStarted' | 'onFinished' | 'onStopped' | 'session'>;
 
 /** Share of an episode at which it counts as seen through, as on the BE (`recommendation-taste.ts`). */
 const FINISHED_RATIO = 0.85;
 
 function StreamPlayer(props: StreamPlayerProps) {
-  const { streamUrl, session, aiLabel, subtitles, subtitleTrackId, onSubtitleChange, audioLabel, onStarted, onFinished } = props;
+  const { streamUrl, session, aiLabel, subtitles, subtitleTrackId, onSubtitleChange, audioLabel, onStarted, onFinished, onStopped } =
+    props;
   const player = useVideoPlayer({ uri: streamUrl }, (p) => {
     p.timeUpdateEventInterval = 0.25;
     p.play();
   });
   const { currentTime, duration, playing } = usePlayerClock(player);
-  const playback = usePlaybackSession(player, session, currentTime);
+  const playback = usePlaybackSession(player, session, currentTime, onStopped);
   const [quality, setQuality] = React.useState('auto');
   const stream = useStreamQuality(player, streamUrl, quality);
   const health = usePlayerHealth(player, stream.url, quality, setQuality);
-  useAppSubtitlesOnly(player, subtitles.length > 0);
+  useAppSubtitlesOnly(player);
   const cues = useSubtitleCues(subtitleTrackId);
   const line = subtitleTrackId ? cueAt(cues, currentTime) : null;
   const [controls, setControls] = React.useState(true);
@@ -194,6 +199,7 @@ export function EpisodePlayer({
   audioLabel = 'tiếng gốc',
   onStarted,
   onFinished,
+  onStopped,
 }: EpisodePlayerProps) {
   // The key makes a new episode start from its own player instead of reusing the old one.
   if (streamUrl) {
@@ -209,6 +215,7 @@ export function EpisodePlayer({
         audioLabel={audioLabel}
         onStarted={onStarted}
         onFinished={onFinished}
+        onStopped={onStopped}
       />
     );
   }
