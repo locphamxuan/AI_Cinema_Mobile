@@ -5,6 +5,7 @@ import { showDialog } from '../src/lib/dialog';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ScreenHeader } from '../src/components/common/ScreenHeader';
 import { Button } from '../src/components/common/Button';
+import { PlanCard } from '../src/components/vip/PlanCard';
 import { useTheme } from '../src/theme';
 import { useSessionStore, useAccountStore, useUiStore, planIsRunning } from '../src/store';
 import { episodeAccessService } from '../src/services';
@@ -168,6 +169,20 @@ export default function VipScreen() {
     ]);
   };
 
+  const plansState = (
+    <>
+      {plans === null && <ActivityIndicator color={colors.ruby} style={styles.loading} />}
+      {plansLoadFailed ? (
+        <View style={styles.failed}>
+          <Text style={[styles.window, { color: colors.textSecondary }]}>Không tải được danh sách gói.</Text>
+          <Button label="Tải lại" variant="secondary" onPress={loadPlans} style={styles.retry} />
+        </View>
+      ) : plans?.length === 0 ? (
+        <Text style={[styles.window, { color: colors.textSecondary }]}>Hiện chưa có gói nào mở bán.</Text>
+      ) : null}
+    </>
+  );
+
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <ScreenHeader title="Gói Tháng" />
@@ -210,6 +225,14 @@ export default function VipScreen() {
               </View>
               <Text style={[styles.window, { color: colors.textSecondary }]}>{cancelWindowText(open)}</Text>
             </View>
+
+            {/* The plans the Admin has on sale, to read: one plan runs at a time (SUBSCRIPTION_EXISTS). */}
+            <Text style={[styles.section, { color: colors.text }]}>Các gói đang mở bán</Text>
+            <Text style={[styles.window, { color: colors.textSecondary }]}>
+              Mỗi lúc chỉ dùng một gói. Muốn đổi gói, tắt tự gia hạn: khi gói hiện tại hết kỳ, bạn đăng ký được gói khác tại đây.
+            </Text>
+            {plansState}
+            {plans?.map((plan) => <PlanCard key={plan.id} plan={plan} current={plan.id === open.plan.id} />)}
           </>
         ) : (
           <>
@@ -222,38 +245,16 @@ export default function VipScreen() {
               </Text>
             )}
 
-            {plans === null && <ActivityIndicator color={colors.ruby} style={styles.loading} />}
-            {plansLoadFailed ? (
-              <View style={styles.failed}>
-                <Text style={[styles.window, { color: colors.textSecondary }]}>Không tải được danh sách gói.</Text>
-                <Button label="Tải lại" variant="secondary" onPress={loadPlans} style={styles.retry} />
-              </View>
-            ) : plans?.length === 0 ? (
-              <Text style={[styles.window, { color: colors.textSecondary }]}>Hiện chưa có gói nào mở bán.</Text>
-            ) : null}
+            {plansState}
 
             {plans?.map((plan) => (
-              <View
+              <PlanCard
                 key={plan.id}
-                style={[styles.plan, { backgroundColor: colors.card, borderColor: plan.isFeatured ? colors.ruby : 'transparent' }]}
-              >
-                <View style={styles.planHead}>
-                  <Text style={[styles.planName, { color: colors.text }]}>{plan.name}</Text>
-                  {plan.isFeatured && <Text style={[styles.featured, { color: colors.ruby }]}>Đề xuất</Text>}
-                </View>
-                <View style={styles.priceRow}>
-                  <Text style={[styles.price, { color: colors.text }]}>{plan.priceCoins}</Text>
-                  <Text style={[styles.per, { color: colors.textMuted }]}>Xu cho {plan.durationDays} ngày</Text>
-                </View>
-                {plan.description ? <Text style={[styles.desc, { color: colors.textSecondary }]}>{plan.description}</Text> : null}
-                <Button
-                  label="Đăng ký"
-                  variant={plan.isFeatured ? 'primary' : 'secondary'}
-                  onPress={() => join(plan)}
-                  loading={busy === plan.id}
-                  disabled={busy !== null && busy !== plan.id}
-                />
-              </View>
+                plan={plan}
+                onJoin={() => join(plan)}
+                loading={busy === plan.id}
+                disabled={busy !== null && busy !== plan.id}
+              />
             ))}
           </>
         )}

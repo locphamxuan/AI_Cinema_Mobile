@@ -319,7 +319,7 @@ export function accountRoutes({ main = 0, bonus = 0, subscription = null as unkn
   api.on('GET /accesses', page(owned.map((id) => ({ episode: { id } }))));
 }
 
-/** A signed-in member: tokens in storage and the session flag, as after a real sign-in. */
+/** A member: tokens in storage and the session flag, as after a real sign-in. */
 export async function signIn(user: UserProfile = MEMBER, token = accessToken()) {
   await AsyncStorage.setItem('ai_cinema_auth_token', token);
   await AsyncStorage.setItem('ai_cinema_refresh_token', 'refresh-1');

@@ -83,6 +83,23 @@ describe('sign-in on the store', () => {
     expect(await storage.getString(STORAGE_KEYS.AUTH_TOKEN, '')).toBe('access');
   });
 
+  it('keeps a new phone on the sign-in screen when the plan has no device slot left (BR-34)', async () => {
+    routeFetch({
+      'POST /auth/login': session('MEMBER'),
+      'POST /devices': {
+        status: 403,
+        body: { error: { code: 'FORBIDDEN', message: 'Too many registered devices', details: { reason: 'DEVICE_LIMIT_REACHED' } } },
+      },
+    });
+
+    const res = await useSessionStore.getState().login('viewer@example.com', 'password123');
+
+    expect(res.success).toBe(false);
+    expect(res.error).toContain('đạt đủ số thiết bị đăng ký');
+    expect(appState().isAuthenticated).toBe(false);
+    expect(await storage.getString(STORAGE_KEYS.AUTH_TOKEN, '')).toBe('');
+  });
+
   it('turns a studio account away to the Studio Web and stays signed out', async () => {
     const fetchMock = routeFetch({ 'POST /auth/login': session('STUDIO'), 'POST /auth/logout': { status: 204 } });
 

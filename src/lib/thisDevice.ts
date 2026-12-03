@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { apiClient } from '../services/apiClient';
 import { deviceService } from '../services/deviceService';
 import { signOutEverywhere } from '../store/sessionStore';
@@ -26,9 +25,9 @@ export async function registerThisDevice(): Promise<void> {
   if (res.success) return;
   if (res.reason === 'DEVICE_SIGNED_OUT') return signOutRemovedDevice();
   if (res.reason === 'DEVICE_LIMIT_REACHED') {
-    showDialog('Đã đủ số thiết bị của gói', 'Gỡ một máy cũ trong "Thiết bị của tôi" để xem phim trên máy này.', [
-      { text: 'Để sau', style: 'cancel' },
-      { text: 'Quản lý thiết bị', onPress: () => router.push('/devices') },
-    ]);
+    // A phone that never got a slot (e.g. the plan ended meanwhile) goes back to the sign-in screen.
+    await apiClient.clearSession();
+    signOutEverywhere();
+    showDialog('Đã đủ số thiết bị đăng ký', 'Tài khoản này đã đạt đủ số thiết bị đăng ký của gói. Hãy gỡ bớt một thiết bị trên máy đang dùng rồi đăng nhập lại.');
   }
 }

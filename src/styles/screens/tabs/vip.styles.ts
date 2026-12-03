@@ -17,6 +17,7 @@ export const styles = StyleSheet.create({
   renewPrice: { ...textStyle.caption },
   window: { ...textStyle.label, lineHeight: 19 },
   lead: { ...textStyle.body, fontSize: 17, lineHeight: 25 },
+  section: { ...textStyle.title, marginTop: 8 },
   balance: { ...textStyle.label, marginTop: -6 },
   loading: { marginTop: 24 },
   failed: { gap: 10 },

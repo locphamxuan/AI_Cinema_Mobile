@@ -26,7 +26,7 @@ export const room = (overrides: Record<string, unknown> = {}) => ({
 /** The server sends `event` on the room socket. */
 export const serverSends = (event: string, payload?: unknown) => act(() => mockSocket.serverEmit(event, payload));
 
-/** Opens room r-1 as the signed-in member (the Host when `asHost`), with the socket connected and joined. */
+/** Opens room r-1 as the member (the Host when `asHost`), with the socket connected and joined. */
 export async function enterRoom({ asHost = false, roomOverrides = {} as Record<string, unknown> } = {}) {
   await signIn(asHost ? { ...MEMBER, id: HOST_ID } : MEMBER);
   accountRoutes({ subscription: activePlan() });
