@@ -73,6 +73,7 @@ describe('watch-room errors', () => {
     expect(roomErrorNotice({ reason: 'Room is full', details: { reason: 'ROOM_FULL' } })).toBe(ROOM_FULL_NOTICE);
     expect(ROOM_FULL_NOTICE).toContain('4 người');
     expect(roomErrorNotice({ reason: 'NOT_HOST' })).toContain('chủ phòng');
+    expect(roomErrorNotice({ reason: 'x', details: { reason: 'WATCH_PARTY_PLAN_REQUIRED' } })).toContain('gói Tháng');
     expect(roomErrorNotice({ reason: 'Something odd' })).toContain('Không thể đồng bộ');
   });
 });
