@@ -40,7 +40,7 @@ export const ChatModal: React.FC = () => {
   const isDark = chatDarkOverride ?? appDark;
   const colors = chatDarkOverride === null ? appColors : chatDarkOverride ? darkColors : lightColors;
   const isAuthenticated = useSessionStore((s) => s.isAuthenticated);
-  const { isChatModalOpen, setChatModalOpen, openAuthModal } = useUiStore();
+  const { isChatModalOpen, setChatModalOpen } = useUiStore();
 
   const chat = useSupportChat(isChatModalOpen, isAuthenticated);
   const { conversation, messages, quickReplies, loading, sending, error: errorMsg } = chat;
@@ -58,25 +58,14 @@ export const ChatModal: React.FC = () => {
 
   const handleStartNewConversation = chat.startNew;
 
-  const handleRequestStaff = () => {
-    if (!isAuthenticated) {
-      setChatModalOpen(false);
-      openAuthModal('login');
-      return;
-    }
-    void chat.requestStaff();
-  };
+  const handleRequestStaff = () => void chat.requestStaff();
 
-  const statusText = !isAuthenticated
-    ? 'Cần đăng nhập'
-    : conversation
-      ? STATUS_LABELS[conversation.status]
-      : 'Đang kết nối Trợ lý AI…';
+  const statusText = conversation ? STATUS_LABELS[conversation.status] : 'Đang kết nối Trợ lý AI…';
   const canEscalate = !conversation || conversation.status === 'AI_HANDLING';
   const isWaitingStaff =
     conversation?.status === 'WAITING_FOR_STAFF' || conversation?.status === 'STAFF_HANDLING';
   const isClosed = conversation?.status === 'RESOLVED' || conversation?.status === 'CLOSED';
-  const showHero = isAuthenticated && messages.length <= 1 && !loading && !isClosed;
+  const showHero = messages.length <= 1 && !loading && !isClosed;
 
   const statusColor = isWaitingStaff ? colors.coin : isClosed ? colors.textMuted : colors.verified;
 
@@ -157,7 +146,7 @@ export const ChatModal: React.FC = () => {
           </View>
 
           {/* Direct line to a human: always visible while the AI handles the case */}
-          {isAuthenticated && canEscalate && (
+          {canEscalate && (
             <View style={[styles.staffBar, { backgroundColor: isDark ? colors.cardAlt : colors.card, borderColor: colors.border }]}>
               <Ionicons name="headset" size={18} color={colors.ruby} />
               <Text style={[styles.staffBarText, { color: colors.textSecondary }]} numberOfLines={2}>
@@ -215,23 +204,6 @@ export const ChatModal: React.FC = () => {
             </View>
           )}
 
-          {/* Guest prompt banner */}
-          {!isAuthenticated && (
-            <View style={[styles.banner, { backgroundColor: colors.rubySoft, borderColor: colors.ruby }]}>
-              <Text style={[styles.bannerText, { color: colors.text }]}>
-                Đăng nhập để hỏi Trợ lý AI về ví, gói Tháng của bạn và gặp nhân viên hỗ trợ.
-              </Text>
-              <TouchableOpacity
-                onPress={() => {
-                  setChatModalOpen(false);
-                  openAuthModal('login');
-                }}
-                style={[styles.bannerBtn, { backgroundColor: colors.ruby }]}
-              >
-                <Text style={styles.bannerBtnText}>Đăng nhập</Text>
-              </TouchableOpacity>
-            </View>
-          )}
 
           {/* Messages & Smart Assistant Hero */}
           <ScrollView

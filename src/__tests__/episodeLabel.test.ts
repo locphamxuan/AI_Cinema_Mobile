@@ -1,20 +1,26 @@
-import { episodeLabel } from '../lib/episodeLabel';
+import { episodeLabel, namedTitle } from '../lib/episodeLabel';
 
 describe('episodeLabel', () => {
-  const episodes = [
-    { seasonNumber: 1, episodeNumber: 1 },
-    { seasonNumber: 2, episodeNumber: 2 },
-    { seasonNumber: 3, episodeNumber: 3 },
-    { seasonNumber: 3, episodeNumber: 4 },
-  ];
+  const ofSeason2 = { seasonNumber: 2, episodeNumber: 3, numberInSeason: 1 };
 
-  it('names the only episode of a season as the whole part', () => {
-    expect(episodeLabel(episodes[0], episodes)).toBe('Phần 1 (trọn bộ)');
-    expect(episodeLabel(episodes[1], episodes)).toBe('Phần 2 (trọn bộ)');
+  it('counts an episode within its season, whatever its film-wide number', () => {
+    expect(episodeLabel(ofSeason2, 'MULTI_SEASON')).toBe('Tập 1');
+    expect(episodeLabel(ofSeason2, 'MULTI_SEASON', true)).toBe('Mùa 2 · Tập 1');
   });
 
-  it('keeps "Tập N" in a season of several episodes', () => {
-    expect(episodeLabel(episodes[2], episodes)).toBe('Tập 3');
-    expect(episodeLabel(episodes[3], episodes)).toBe('Tập 4');
+  it('keeps a one-episode season of a multi-season film as a season, never a whole film', () => {
+    expect(episodeLabel({ seasonNumber: 3, episodeNumber: 5, numberInSeason: 1 }, 'MULTI_SEASON', true)).toBe('Mùa 3 · Tập 1');
+  });
+
+  it('names a feature film as a whole and a series episode by its number', () => {
+    expect(episodeLabel({ seasonNumber: 1, episodeNumber: 1, numberInSeason: 1 }, 'FEATURE_FILM')).toBe('Phim trọn bộ');
+    expect(episodeLabel({ seasonNumber: 1, episodeNumber: 4, numberInSeason: 4 }, 'EPISODIC_SERIES', true)).toBe('Tập 4');
+    expect(episodeLabel({ seasonNumber: 1, episodeNumber: 4 }, null)).toBe('Tập 4');
+  });
+
+  it('shows a title only when it says more than the number', () => {
+    expect(namedTitle({ ...ofSeason2, title: 'Tập 1' })).toBe(false);
+    expect(namedTitle({ ...ofSeason2, title: 'Tập 3' })).toBe(false);
+    expect(namedTitle({ ...ofSeason2, title: 'Mưa đầu mùa' })).toBe(true);
   });
 });

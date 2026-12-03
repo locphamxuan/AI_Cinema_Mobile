@@ -11,5 +11,4 @@ export const styles = StyleSheet.create({
   emailLabel: { ...textStyle.labelStrong },
   email: { ...textStyle.body },
   action: { marginTop: 2 },
-  guest: { textAlign: 'center', marginTop: 32 },
 });

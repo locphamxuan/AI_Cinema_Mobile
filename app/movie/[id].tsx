@@ -153,7 +153,7 @@ export default function MovieDetailScreen() {
         {loadError ? (
           <LoadError message={loadError} onRetry={retry} />
         ) : (
-          <EpisodeList episodes={episodes} isVIPMode={isVIPMode} posterUrl={movie.posterUrl} onSelect={handleSelectEpisode} />
+          <EpisodeList episodes={episodes} projectType={movie.projectType} isVIPMode={isVIPMode} posterUrl={movie.posterUrl} onSelect={handleSelectEpisode} />
         )}
         <RecommendationRail
           title="Phim tương tự"

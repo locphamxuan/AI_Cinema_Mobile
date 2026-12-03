@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAccountStore, useCatalogStore, useUiStore } from '../../store';
 import { useTheme } from '../../theme';
 import { episodeAccessService } from '../../services/episodeAccessService';
-import { episodeLabel } from '../../lib/episodeLabel';
+import { episodeLabel, namedTitle } from '../../lib/episodeLabel';
 import { idempotencyKey } from '../../lib/ids';
 import { Button } from '../common/Button';
 import type { LockedEpisode } from '../../hooks/useEpisodeGate';
@@ -47,9 +47,9 @@ export const UnlockEpisodeModal: React.FC<UnlockEpisodeModalProps> = ({ locked, 
   const canBuy = decision.accessMethods.includes('UNLOCK_EPISODE');
   const canJoinPlan = decision.accessMethods.includes('MONTHLY_PLAN');
   const split = splitPrice(coinPrice, mainBalance);
-  const named = episode.title && episode.title !== `Tập ${episode.episodeNumber}`;
-  const siblings = currentMovie?.episodes?.some((ep) => ep.id === episode.id) ? currentMovie.episodes : null;
-  const name = siblings ? episodeLabel(episode, siblings) : `Tập ${episode.episodeNumber}`;
+  const named = namedTitle(episode);
+  const inMovie = currentMovie?.episodes?.some((ep) => ep.id === episode.id) ?? false;
+  const name = episodeLabel(episode, inMovie ? currentMovie?.projectType : null, true);
 
   const close = () => {
     setErrorMsg(null);

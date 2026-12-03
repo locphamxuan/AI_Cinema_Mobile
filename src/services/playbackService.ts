@@ -9,7 +9,7 @@ import type { Page } from '../types/episodeAccess';
 const { PLAYBACK } = API_ROUTES;
 /** The BE caps a page at 100 rows; 50 covers every film a member is in the middle of. */
 const HISTORY_LIMIT = 50;
-export const HISTORY_PAGE_SIZE = 20;
+const HISTORY_PAGE_SIZE = 20;
 
 /** A session belongs to the signed-in member, who plays from a registered device named by X-Device-Id (MF-4). */
 async function owner(headers: Record<string, string> = {}) {

@@ -17,6 +17,8 @@ export interface LiveStream {
   startedAt: string;
   lastHeartbeatAt: string;
   positionSeconds: number;
+  /** Length of the episode; null when the BE does not know it. */
+  durationSeconds: number | null;
   episode: { id: string; title: string; episodeNumber: number; movieTitle: string };
 }
 

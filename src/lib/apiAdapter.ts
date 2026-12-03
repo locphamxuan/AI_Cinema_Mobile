@@ -6,7 +6,7 @@ import type { CatalogEpisodeDto, CatalogMovieDto } from '../types/catalog';
 export function adaptUserProfile(api: ProfileDto | null | undefined): UserProfile {
   if (!api) {
     return {
-      id: 'user-guest',
+      id: '',
       name: '',
       email: '',
       avatarUrl: '',
@@ -92,6 +92,7 @@ export function adaptApiEpisodeToEpisode(api: CatalogEpisodeDto, defaultIndex = 
     id: api.id || '',
     seasonNumber: Number(api.seasonNumber) || 1,
     episodeNumber: api.episodeNumber || defaultIndex,
+    numberInSeason: Number(api.numberInSeason) || api.episodeNumber || defaultIndex,
     title: api.title || '',
     duration: formatDuration(api.durationSeconds) || api.duration || '',
     hlsUrl: api.videoUrl || api.hlsUrl || '',

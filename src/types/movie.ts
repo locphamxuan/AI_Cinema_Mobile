@@ -24,6 +24,8 @@ export interface Episode {
   id: string;
   seasonNumber: number;
   episodeNumber: number;
+  /** Number within its season (BE `numberInSeason`); `episodeNumber` runs across the whole film. */
+  numberInSeason?: number;
   title: string;
   duration: string;
   hlsUrl: string;
