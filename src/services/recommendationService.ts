@@ -15,7 +15,7 @@ export interface RecommendationDto {
 }
 
 /**
- * A recommendation shown with the same cards as the catalog. The AI's reason ("Hợp gu…", "Đang thịnh hành…") is not
+ * A recommendation shown with the same cards as the catalog. The reason ("Hợp gu…", "Đang thịnh hành…") is not
  * shown under the title (owner, 2026-12-01): the card carries the film only.
  */
 export function adaptRecommendation(dto: RecommendationDto): Movie {
@@ -49,11 +49,11 @@ async function list(path: string): Promise<ApiResponse<Movie[]>> {
 }
 
 /**
- * BR-68 — AI recommendations from the BE for one movie; Home's own sections come from homeFeedService.
+ * BR-68 — recommendations from the BE for one movie; Home's own sections come from homeFeedService.
  * T18 only for adults (server side).
  */
 export const recommendationService = {
-  /** "AI đề xuất cho bạn" under the player once a movie ends (Member only). */
+  /** "Đề xuất cho bạn" under the player once a movie ends (Member only). */
   afterWatching: (movieId: string) => list(API_ROUTES.RECOMMENDATIONS.AFTER(movieId)),
   /** "Phim tương tự" on a movie page. */
   similar: (movieId: string) => list(API_ROUTES.RECOMMENDATIONS.SIMILAR(movieId)),

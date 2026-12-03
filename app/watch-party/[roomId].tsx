@@ -46,7 +46,7 @@ export default function WatchPartyScreen() {
   const [session, setSession] = useState<StreamingSession | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [subtitles, setSubtitles] = useState<SubtitleTrack[]>([]);
-  // The room's episode is the last one of the movie: once it ends, each member gets their own AI picks.
+  // The room's episode is the last one of the movie: once it ends, each member gets their own picks.
   const [isLastEpisode, setIsLastEpisode] = useState(false);
   const after = useAfterWatching(session?.movieId, session?.episodeId);
   const loadAfter = after.load;
@@ -295,7 +295,7 @@ export default function WatchPartyScreen() {
           ) : null}
 
           <RecommendationRail
-            title="AI đề xuất cho bạn"
+            title="Đề xuất cho bạn"
             caption="Theo những phim bạn hay xem, sau khi cả phòng xem hết phim này"
             movies={after.movies}
             onMoviePress={(m) => router.push({ pathname: '/movie/[id]', params: { id: m.id } })}

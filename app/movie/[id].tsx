@@ -157,7 +157,7 @@ export default function MovieDetailScreen() {
         )}
         <RecommendationRail
           title="Phim tương tự"
-          caption="AI chọn theo thể loại của phim này"
+          caption="Chọn theo thể loại của phim này"
           movies={similar}
           onMoviePress={(m) => router.push({ pathname: '/movie/[id]', params: { id: m.id } })}
         />
