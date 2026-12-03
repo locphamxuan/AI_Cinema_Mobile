@@ -12,6 +12,7 @@ import { useWatchHistory } from '../../src/hooks/useWatchHistory';
 import { resumeEpisode } from '../../src/lib/watchHistory';
 import { Movie, Episode } from '../../src/types/movie';
 import { movieFormatLabel } from '../../src/lib/movieFormat';
+import { playButtonLabel } from '../../src/lib/episodeLabel';
 import { AIComplianceModal } from '../../src/components/player/AIComplianceModal';
 import { UnlockEpisodeModal } from '../../src/components/player/UnlockEpisodeModal';
 import { SubtitleChips, trackFor } from '../../src/components/movie/SubtitleChips';
@@ -180,7 +181,7 @@ export default function MovieDetailScreen() {
         <LikeButton movieId={movie.id} />
         <SaveButton movieId={movie.id} />
         <Button
-          label={next ? (resume ? `Xem tiếp tập ${next.episodeNumber}` : `Xem tập ${next.episodeNumber}`) : 'Chưa có tập'}
+          label={next ? playButtonLabel(next, movie.projectType, new Set(episodes.map((ep) => ep.seasonNumber)).size, !!resume) : 'Chưa có tập'}
           icon={next ? 'play' : undefined}
           onPress={() => next && handleSelectEpisode(next)}
           disabled={!next}

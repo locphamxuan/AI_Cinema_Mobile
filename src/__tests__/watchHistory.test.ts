@@ -1,4 +1,4 @@
-import { latestPerMovie, resumeEpisode, watchProgress } from '../lib/watchHistory';
+import { episodeCaption, latestPerMovie, resumeEpisode, watchProgress } from '../lib/watchHistory';
 import { confirmSignOut } from '../lib/signOut';
 import { useDialogStore } from '../store/dialogStore';
 import { playbackService } from '../services/playbackService';
@@ -89,6 +89,21 @@ describe('watchProgress', () => {
       ratio: 0,
     });
     expect(watchProgress({ episodeNumber: 2, positionSeconds: 9999, durationSeconds: 100, completed: false }).ratio).toBe(1);
+  });
+
+  it('names the season and the number within it in a film of several seasons', () => {
+    // Seasons of 1, 1 and 3 episodes: the fifth episode of the film is the third of season 3.
+    const fifth = { episodeNumber: 5, seasonNumber: 3, numberInSeason: 3, projectType: 'MULTI_SEASON' as const };
+    expect(watchProgress({ ...fifth, positionSeconds: 60, durationSeconds: 120, completed: false }).label).toBe(
+      'Mùa 3 · Tập 3 · 1:00 / 2:00',
+    );
+    expect(episodeCaption({ ...fifth, episodeTitle: 'Tập 5' })).toBe('Mùa 3 · Tập 3');
+    expect(episodeCaption({ ...fifth, episodeTitle: 'Mưa đầu mùa' })).toBe('Mùa 3 · Tập 3 · Mưa đầu mùa');
+  });
+
+  it('calls a feature film by its format, not by an episode number', () => {
+    const film = { episodeNumber: 1, seasonNumber: 1, numberInSeason: 1, projectType: 'FEATURE_FILM' as const };
+    expect(watchProgress({ ...film, positionSeconds: 0, durationSeconds: 60, completed: true }).label).toBe('Phim trọn bộ · Đã xem hết');
   });
 });
 

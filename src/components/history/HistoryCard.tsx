@@ -1,5 +1,6 @@
 import { Image, Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '../../theme';
+import { placedEpisodeLabel } from '../../lib/episodeLabel';
 import { historyMeta, watchProgress } from '../../lib/watchHistory';
 import type { WatchHistoryEntry } from '../../types/playback';
 import { styles } from '../../styles/screens/tabs/history.styles';
@@ -23,7 +24,7 @@ export function HistoryCard({ item, poster, onOpen }: Props) {
       style={[styles.row, { backgroundColor: colors.card, borderColor: colors.border }, !item.available && styles.unavailable]}
       onPress={() => onOpen(item)}
       accessibilityRole="button"
-      accessibilityLabel={`${item.movieTitle}, tập ${item.episodeNumber}`}
+      accessibilityLabel={`${item.movieTitle}, ${placedEpisodeLabel(item).toLocaleLowerCase('vi')}`}
       accessibilityState={{ disabled: !item.available }}
       disabled={!item.available}
     >
