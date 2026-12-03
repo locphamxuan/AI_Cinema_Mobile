@@ -1,4 +1,5 @@
 import type { RecommendationDto } from '../services/recommendationService';
+import type { MovieProjectType } from './movie';
 
 /** One "Đang xem dở" row of GET /home-feed: the latest unfinished episode of a film. */
 export interface ContinueWatchingDto {
@@ -8,6 +9,11 @@ export interface ContinueWatchingDto {
   posterUrl?: string | null;
   episodeId: string;
   episodeNumber: number;
+  /** Season of the episode and its number within it (BE `seasonNumber`/`numberInSeason`). */
+  seasonNumber?: number;
+  numberInSeason?: number;
+  /** Film format chosen when the project was created; null when the film has no project. */
+  projectType?: MovieProjectType | null;
   positionSeconds: number;
   durationSeconds?: number | null;
 }

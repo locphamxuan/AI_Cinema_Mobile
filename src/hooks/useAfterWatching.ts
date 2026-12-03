@@ -5,7 +5,7 @@ import type { Movie } from '../types/movie';
 type Result = { episodeId: string; movies: Movie[]; error: string | null };
 
 /**
- * BR-68 "AI đề xuất cho bạn" once a movie is over: read with this member's own token, so each person in a watch
+ * BR-68 "Đề xuất cho bạn" once a movie is over: read with this member's own token, so each person in a watch
  * room gets picks from their own behaviour. Asked once per episode; another episode on screen shows none.
  */
 export function useAfterWatching(movieId: string | undefined, episodeId: string | undefined) {

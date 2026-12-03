@@ -13,7 +13,7 @@ interface RecommendationRailProps {
 
 /**
  * A row of movies (BR-68). A card shows a line under its title only when one is set ("Đang xem dở": where the member
- * stopped); AI picks carry none. Renders nothing when empty.
+ * stopped); recommendations carry none. Renders nothing when empty.
  */
 export const RecommendationRail: React.FC<RecommendationRailProps> = ({ title, caption, movies, onMoviePress }) => {
   const { colors } = useTheme();

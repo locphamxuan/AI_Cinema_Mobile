@@ -10,6 +10,7 @@ import { Button } from '../common/Button';
 import { topUpCreateFailure, topUpFailureText } from '../../lib/topUps';
 import type { TopUpOptions, TopUpStatus } from '../../types/episodeAccess';
 import { styles } from '../../styles/components/wallet/TopUpModal.styles';
+import { useKeyboardHeight } from '../../hooks/useKeyboardHeight';
 
 const POLL_MS = 2500;
 const POLL_LIMIT = 24;
@@ -24,6 +25,9 @@ export const coinsFor = (amountVnd: number, rateVnd: number) => (rateVnd > 0 ? M
 export const TopUpModal: React.FC = () => {
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
+  // Android leaves a Modal under the keyboard: the sheet lifts itself so the amount field stays in view.
+  const keyboard = useKeyboardHeight();
+  const lift = Platform.OS === 'android' ? keyboard : 0;
   const { wallet, loadAccountData } = useAccountStore();
   const { isTopUpModalOpen, setTopUpModalOpen, pendingPurchase } = useUiStore();
   const [options, setOptions] = useState<TopUpOptions | null>(null);
@@ -129,7 +133,12 @@ export const TopUpModal: React.FC = () => {
     <Modal visible={isTopUpModalOpen} transparent animationType="slide" onRequestClose={close}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
         <Pressable style={[styles.flex, { backgroundColor: colors.overlay }]} onPress={phase === 'waiting' ? undefined : close} accessibilityLabel="Đóng" />
-        <View style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
+        <View
+          style={[
+            styles.sheet,
+            { backgroundColor: colors.surface, paddingBottom: Math.max(insets.bottom, 16) + 8, marginBottom: lift },
+          ]}
+        >
           <View style={[styles.handle, { backgroundColor: colors.borderLight }]} />
           <View style={styles.header}>
             <Text style={[styles.title, { color: colors.text }]}>Nạp Xu</Text>
