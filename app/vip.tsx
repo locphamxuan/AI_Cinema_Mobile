@@ -6,6 +6,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { ScreenHeader } from '../src/components/common/ScreenHeader';
 import { Button } from '../src/components/common/Button';
 import { PlanCard } from '../src/components/vip/PlanCard';
+import { PlanDetails } from '../src/components/vip/PlanDetails';
 import { useTheme } from '../src/theme';
 import { useSessionStore, useAccountStore, useUiStore, planIsRunning } from '../src/store';
 import { episodeAccessService } from '../src/services';
@@ -195,6 +196,8 @@ export default function VipScreen() {
                 {running ? `Dùng được đến ${formatDateTime(open.currentPeriodEnd)}` : 'Chưa gia hạn được kỳ này'}
               </Text>
             </LinearGradient>
+
+            <PlanDetails subscription={open} plan={plans?.find((p) => p.id === open.plan.id)} />
 
             {open.status === 'PAST_DUE' && (
               <View style={[styles.notice, { backgroundColor: colors.coinSoft }]}>
