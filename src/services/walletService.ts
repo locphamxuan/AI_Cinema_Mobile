@@ -68,7 +68,7 @@ class WalletService {
     return { ...res, data: rows };
   }
 
-  /** GET /wallet/transactions/:id - one ledger row, scoped to the signed-in member. */
+  /** GET /wallet/transactions/:id - one ledger row, scoped to the member. */
   getTransaction(id: string): Promise<ApiResponse<StatementLine & { walletId: string; reversesId: string | null; lotId: string | null }>> {
     return apiClient.get(API_ROUTES.WALLET.TRANSACTION_DETAIL(id));
   }
