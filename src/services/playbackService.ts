@@ -11,7 +11,7 @@ const { PLAYBACK } = API_ROUTES;
 const HISTORY_LIMIT = 50;
 const HISTORY_PAGE_SIZE = 20;
 
-/** A session belongs to the signed-in member, who plays from a registered device named by X-Device-Id (MF-4). */
+/** A session belongs to the member, who plays from a registered device named by X-Device-Id (MF-4). */
 async function owner(headers: Record<string, string> = {}) {
   return { headers: { ...headers, 'X-Device-Id': await deviceKey() } };
 }

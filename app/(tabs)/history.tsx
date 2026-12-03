@@ -31,7 +31,8 @@ export default function HistoryScreen() {
       setLoading(false);
       setRefreshing(false);
       if (res.success && res.data && Array.isArray(res.data.data)) {
-        const fresh = res.data.data;
+        // Owner, 03/12/2026: an episode removed from the platform leaves the history (the BE drops it too).
+        const fresh = res.data.data.filter((row) => !row.removed);
         setRows((prev) => (next === 1 ? fresh : [...prev, ...fresh]));
         setTotalPages(res.data.meta?.totalPages ?? 1);
         setPage(next);

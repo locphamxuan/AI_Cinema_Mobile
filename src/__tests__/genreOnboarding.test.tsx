@@ -32,7 +32,7 @@ describe('GenreOnboardingGate', () => {
     expect(mockRouter.push).toHaveBeenCalledWith('/genres');
   });
 
-  it('sends a signed-in member with no declared genre, and asks only once', async () => {
+  it('sends a member with no declared genre, and asks only once', async () => {
     await signIn();
     api.on('GET /users/me/genres', ok([]));
     await renderApp(<GenreOnboardingGate />);

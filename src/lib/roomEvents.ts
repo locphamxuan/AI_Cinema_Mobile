@@ -66,6 +66,8 @@ const ROOM_ERROR_NOTICE: Record<string, string> = {
   UNAUTHENTICATED: 'Hết hạn đăng nhập, đang kết nối lại phòng.',
   ROOM_NOT_FOUND: 'Phòng không còn tồn tại.',
   ROOM_CLOSED: 'Phòng đã đóng.',
+  ROOM_EXPIRED: 'Phòng đã hết hạn.',
+  WATCH_PARTY_PLAN_REQUIRED: 'Xem nhóm dành cho thành viên có gói Tháng còn hạn.',
   INVALID_PAYLOAD: 'Thao tác chưa gửi được tới phòng. Thử lại sau giây lát.',
 };
 

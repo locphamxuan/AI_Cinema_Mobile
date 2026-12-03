@@ -4,7 +4,7 @@ import { useNotificationRevision } from '../components/notifications/Notificatio
 
 const UNREAD_POLL_MS = 60_000;
 
-/** Unread notifications of the signed-in Member; sockets update immediately, polling repairs missed events. */
+/** Unread notifications of the Member; sockets update immediately, polling repairs missed events. */
 export function useUnreadNotifications(signedIn: boolean): number {
   const [unread, setUnread] = React.useState(0);
   const revision = useNotificationRevision();
