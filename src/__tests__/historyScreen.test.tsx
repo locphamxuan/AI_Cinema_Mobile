@@ -84,6 +84,16 @@ describe('Lịch sử xem: screen', () => {
     expect(screen.getByText('Tập đang được chỉnh sửa')).toBeOnTheScreen();
   });
 
+  it('leaves out a film removed from the platform', async () => {
+    api.on(
+      'GET /playback/history',
+      ok([entry(), entry({ episodeId: 'ep-7', movieId: 'm-7', movieTitle: 'Phim đã gỡ', available: false, removed: true })]),
+    );
+    await showHistory();
+    expect(screen.getByText('Mùa Hạ Trong Gương')).toBeOnTheScreen();
+    expect(screen.queryByText('Phim đã gỡ')).toBeNull();
+  });
+
   it('loads older episodes a page at a time when the list reaches its end', async () => {
     api.on(
       'GET /playback/history',

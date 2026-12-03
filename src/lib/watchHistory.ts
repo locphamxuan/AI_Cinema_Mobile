@@ -4,7 +4,7 @@ import { clock } from './vtt';
 
 /**
  * "Đang xem dở": the member's last opened episode of each film, newest first (the BE sends one row per episode). An
- * episode taken down for good stays in the history tab only (owner, 2026-12-01).
+ * episode removed from the platform shows nowhere (owner, 03/12/2026).
  */
 export function latestPerMovie(history: WatchHistoryEntry[]): WatchHistoryEntry[] {
   const seen = new Set<string>();
