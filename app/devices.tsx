@@ -86,7 +86,7 @@ export default function DevicesScreen() {
           <View style={[styles.summary, { backgroundColor: colors.card }]}>
             <Limit label="Thiết bị đã đăng ký" used={data.devices.length} max={data.limits.maxRegisteredDevices} />
             <View style={[styles.divider, { backgroundColor: colors.border }]} />
-            <Limit label="Đang xem cùng lúc" used={data.activeSessions.length} max={data.limits.maxConcurrentStreams} />
+            <StreamCap max={data.limits.maxConcurrentStreams} />
           </View>
           <Text style={[styles.hint, { color: colors.textMuted }]}>
             Giới hạn theo gói hiện tại. Gỡ thiết bị không còn dùng hoặc dừng phát ở máy khác để xem trên máy này.
@@ -155,6 +155,17 @@ export default function DevicesScreen() {
         </View>
       )}
     </ScrollView>
+  );
+}
+
+/** 04/12/2026: only the plan's cap, as the Admin set it per plan; no live "0/3" count. */
+function StreamCap({ max }: { max: number }) {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.limit} accessible accessibilityLabel={`Tối đa ${max} thiết bị đang xem cùng lúc`}>
+      <Text style={[styles.limitValue, { color: colors.text }]}>Tối đa {max}</Text>
+      <Text style={[styles.limitLabel, { color: colors.textMuted }]}>thiết bị đang xem cùng lúc</Text>
+    </View>
   );
 }
 
