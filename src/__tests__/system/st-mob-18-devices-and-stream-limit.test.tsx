@@ -47,7 +47,10 @@ describe('ST-MOB-18 Devices and stream limit', () => {
 
     expect(screen.getByText('Điện thoại của Lan')).toBeOnTheScreen();
     expect(screen.getByText('Máy này')).toBeOnTheScreen();
-    expect(screen.getByText('1/1')).toBeOnTheScreen();
+    // Only the plan's cap is shown, never a live "1/1" count of streams (04/12/2026).
+    expect(screen.getByLabelText('Tối đa 1 thiết bị đang xem cùng lúc')).toBeOnTheScreen();
+    expect(screen.queryByText('1/1')).toBeNull();
+    expect(screen.getByText('2/2')).toBeOnTheScreen();
     expect(screen.getByText('Gió Đầu Mùa · Tập 9')).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByLabelText('Dừng phát Gió Đầu Mùa'));
@@ -55,7 +58,7 @@ describe('ST-MOB-18 Devices and stream limit', () => {
     await answerDialog('Dừng phát');
     await settle();
     expect(api.called('POST /devices/sessions/live-1/end')).toHaveLength(1);
-    expect(screen.getByText('0/1')).toBeOnTheScreen();
+    expect(screen.queryByText('0/1')).toBeNull();
     expect(screen.getByText('Không có thiết bị nào đang phát.')).toBeOnTheScreen();
   });
 });
