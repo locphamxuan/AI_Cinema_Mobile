@@ -162,9 +162,9 @@ export default function DevicesScreen() {
 function StreamCap({ max }: { max: number }) {
   const { colors } = useTheme();
   return (
-    <View style={styles.limit} accessible accessibilityLabel={`Tối đa ${max} thiết bị đang xem cùng lúc`}>
+    <View style={styles.limit} accessible accessibilityLabel={`Tối đa ${max} thiết bị được xem cùng lúc`}>
       <Text style={[styles.limitValue, { color: colors.text }]}>Tối đa {max}</Text>
-      <Text style={[styles.limitLabel, { color: colors.textMuted }]}>thiết bị đang xem cùng lúc</Text>
+      <Text style={[styles.limitLabel, { color: colors.textMuted }]}>thiết bị được xem cùng lúc</Text>
     </View>
   );
 }
