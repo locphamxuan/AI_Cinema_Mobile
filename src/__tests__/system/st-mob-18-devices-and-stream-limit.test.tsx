@@ -48,7 +48,7 @@ describe('ST-MOB-18 Devices and stream limit', () => {
     expect(screen.getByText('Điện thoại của Lan')).toBeOnTheScreen();
     expect(screen.getByText('Máy này')).toBeOnTheScreen();
     // Only the plan's cap is shown, never a live "1/1" count of streams (04/12/2026).
-    expect(screen.getByLabelText('Tối đa 1 thiết bị đang xem cùng lúc')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Tối đa 1 thiết bị được xem cùng lúc')).toBeOnTheScreen();
     expect(screen.queryByText('1/1')).toBeNull();
     expect(screen.getByText('2/2')).toBeOnTheScreen();
     expect(screen.getByText('Gió Đầu Mùa · Tập 9')).toBeOnTheScreen();
