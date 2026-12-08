@@ -2,6 +2,7 @@ import { replaceSafely } from '../lib/playerSafe';
 import { useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import type { VideoPlayer } from 'expo-video';
+import { playbackSource } from '../lib/device';
 import { type HlsRendition, parseMasterPlaylist, streamUrlFor } from '../lib/hlsQualities';
 
 /**
@@ -17,7 +18,7 @@ export function useStreamQuality(player: VideoPlayer, masterUrl: string, quality
 
   useEffect(() => {
     let active = true;
-    void fetch(masterUrl)
+    void fetch(masterUrl, { headers: playbackSource(masterUrl).headers })
       .then((res) => (res.ok ? res.text() : ''))
       .then((text) => {
         if (active) setRenditions(parseMasterPlaylist(text, masterUrl));
@@ -37,7 +38,7 @@ export function useStreamQuality(player: VideoPlayer, masterUrl: string, quality
     const at = player.currentTime;
     const wasPlaying = player.playing;
     replaceSafely(
-      () => player.replaceAsync({ uri: url }),
+      () => player.replaceAsync(playbackSource(url)),
       () => {
         player.currentTime = at;
         if (wasPlaying) player.play();

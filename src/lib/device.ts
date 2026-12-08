@@ -3,13 +3,33 @@ import Constants from 'expo-constants';
 import { uuidV4 } from './playback';
 import { storage, STORAGE_KEYS } from './storage';
 
+let known: string | null = null;
+
 /** UUID v4 of this install (X-Device-Id); the BE registers it against the plan's device limit (MF-4). */
 export async function deviceKey(): Promise<string> {
+  if (known) return known;
   const saved = await storage.getString(STORAGE_KEYS.DEVICE_ID);
-  if (saved) return saved;
+  if (saved) return (known = saved);
   const key = uuidV4();
   await storage.set(STORAGE_KEYS.DEVICE_ID, key);
-  return key;
+  return (known = key);
+}
+
+/**
+ * This install's key once read, else null. Every stream comes from a playback session the API client opened with
+ * X-Device-Id, so by the time a player starts the key is known.
+ */
+export function knownDeviceKey(): string | null {
+  return known;
+}
+
+/**
+ * What a player loads: the URL plus this device's X-Device-Id on every request (playlists, AES-128 key, segments).
+ * The BE binds a member's stream URLs to the device the session was opened on, so without it they answer 403.
+ */
+export function playbackSource(uri: string): { uri: string; headers?: Record<string, string> } {
+  const key = knownDeviceKey();
+  return key ? { uri, headers: { 'X-Device-Id': key } } : { uri };
 }
 
 const PLATFORM_NAMES: Record<string, string> = { ios: 'iPhone / iPad', android: 'Điện thoại Android', web: 'Trình duyệt web' };
