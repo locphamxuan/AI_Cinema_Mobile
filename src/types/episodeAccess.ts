@@ -21,8 +21,6 @@ export interface AccessDecision {
   source: AccessSourceName;
   actorType: 'MEMBER';
   planCode?: string;
-  /** @deprecated Bypasses Main Flow 3 (stream limit, progress); the player opens a playback session. */
-  streamUrl?: string;
   accessMethods: AccessMethod[];
   availability?: 'AVAILABLE' | 'UNDER_REVISION' | 'MEDIA_NOT_READY';
   notice?: string | null;
