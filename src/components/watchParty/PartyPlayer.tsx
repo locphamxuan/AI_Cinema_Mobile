@@ -20,6 +20,7 @@ import { PlayerSettingsSheet } from '../player/PlayerSettingsSheet';
 import { AiLabelOverlay } from '../player/AiLabelOverlay';
 import { FullscreenStage } from '../player/FullscreenStage';
 import { styles } from '../../styles/components/player/EpisodePlayer.styles';
+import { playbackSource } from '../../lib/device';
 import { styles as party } from '../../styles/components/watchParty/PartyPlayer.styles';
 
 /** How far a member may drift from the Host before jumping to the Host's position (seconds). */
@@ -62,7 +63,7 @@ export function syncTarget(sync: RoomSync, now = Date.now()): number | null {
 export function PartyPlayer(props: PartyPlayerProps) {
   const { session, isHost, sync, subtitles, audioLabel, onHostAction, onEnded } = props;
   const { quality, onQualityChange, rate, onRateChange } = props;
-  const player = useVideoPlayer({ uri: session.stream.masterUrl }, (p) => {
+  const player = useVideoPlayer(playbackSource(session.stream.masterUrl), (p) => {
     p.timeUpdateEventInterval = 0.25;
   });
   const { currentTime, duration, playing } = usePlayerClock(player);

@@ -1,5 +1,6 @@
 import { replaceSafely } from '../lib/playerSafe';
 import { useCallback, useEffect, useState } from 'react';
+import { playbackSource } from '../lib/device';
 import type { VideoPlayer } from 'expo-video';
 
 /** How long a fixed quality may stall before the player falls back to adapting by itself. */
@@ -48,7 +49,7 @@ export function usePlayerHealth(
   const retry = useCallback(() => {
     const at = player.currentTime;
     replaceSafely(
-      () => player.replaceAsync({ uri: url }),
+      () => player.replaceAsync(playbackSource(url)),
       () => {
         player.currentTime = at;
         player.play();
