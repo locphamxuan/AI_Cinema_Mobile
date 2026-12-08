@@ -21,6 +21,7 @@ import { AiLabelOverlay } from './AiLabelOverlay';
 import { FullscreenStage } from './FullscreenStage';
 import { ResumePrompt } from './PlaybackOverlays';
 import { NetworkOverlay } from './NetworkOverlay';
+import { playbackSource } from '../../lib/device';
 import { styles } from '../../styles/components/player/EpisodePlayer.styles';
 const HIDE_CONTROLS_MS = 3000;
 
@@ -59,7 +60,7 @@ const FINISHED_RATIO = 0.85;
 function StreamPlayer(props: StreamPlayerProps) {
   const { streamUrl, session, aiLabel, subtitles, subtitleTrackId, onSubtitleChange, audioLabel, onStarted, onFinished, onStopped } =
     props;
-  const player = useVideoPlayer({ uri: streamUrl }, (p) => {
+  const player = useVideoPlayer(playbackSource(streamUrl), (p) => {
     p.timeUpdateEventInterval = 0.25;
     p.play();
   });
