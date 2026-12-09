@@ -63,6 +63,8 @@ const REASON_MESSAGES: Record<string, string> = {
   DEVICE_PLATFORM_NOT_SUPPORTED: 'Tài khoản người xem chỉ xem phim được trên điện thoại Android. Hãy mở ứng dụng AI Cinema trên điện thoại Android.',
   MEDIA_NOT_READY: 'Tập phim chưa sẵn sàng để phát. Vui lòng quay lại sau.',
   EPISODE_UNDER_REVISION: 'Tập phim đang được chỉnh sửa, vui lòng quay lại sau.',
+  // BR-10 (Điều 44 Luật 134/2025/QH15): nothing plays without its AI label.
+  AI_LABEL_MISSING: 'Tập phim chưa có nhãn nội dung AI nên chưa thể phát. Vui lòng quay lại sau.',
   PLAYBACK_ACCESS_REQUIRED: 'Bạn chưa có quyền xem tập này. Hãy mở khóa tập hoặc đăng ký gói.',
   PLAYBACK_ACCESS_REVOKED: 'Quyền xem tập này đã hết hiệu lực.',
   // BR-69 watch-room gate

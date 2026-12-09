@@ -53,4 +53,11 @@ describe('MF-3 playback session', () => {
     const body = { error: { message: 'Too many streams', details: { reason: 'CONCURRENT_LIMIT_REACHED' } } };
     expect(extractErrorMessage(body)).toMatch(/nhiều thiết bị/);
   });
+
+  it('explains in Vietnamese that an episode without its AI label cannot play (BR-10)', () => {
+    const body = {
+      error: { message: 'The episode has no AI label and cannot be played', details: { reason: 'AI_LABEL_MISSING' } },
+    };
+    expect(extractErrorMessage(body)).toMatch(/chưa có nhãn nội dung AI/);
+  });
 });

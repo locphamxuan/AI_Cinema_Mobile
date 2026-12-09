@@ -17,7 +17,8 @@ export interface StreamingSession {
   status: string;
   /** Signed token playlist filtered by the plan ceiling, or the origin URL when signing is off. */
   stream: { masterUrl: string; qualities: string[]; durationSeconds: number | null };
-  aiLabel: { type: string; text: string; displayLocation: string | null } | null;
+  /** BR-10: the label drawn over the video; `legalBasis` cites Điều 44 Luật 134/2025/QH15 and Điều 18 NĐ 142/2026/NĐ-CP. */
+  aiLabel: { type: string; text: string; displayLocation: string | null; legalBasis?: string } | null;
   /** Saved position for the resume-or-restart question; absent when none. */
   resumePositionSeconds?: number;
   reused?: boolean;
