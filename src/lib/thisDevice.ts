@@ -2,18 +2,27 @@ import { apiClient } from '../services/apiClient';
 import { deviceService } from '../services/deviceService';
 import { signOutEverywhere } from '../store/sessionStore';
 import { deviceKey } from './device';
+import { deviceRefusal } from './deviceRefusal';
 import { showDialog } from './dialog';
 
-/** This phone was removed from the account on another device: its sessions are gone, so it signs out at once. */
-async function signOutRemovedDevice(): Promise<void> {
+/**
+ * This phone was removed from the account, on another device or by an Admin (`byAdmin`): its sessions are gone, so
+ * it signs out at once.
+ */
+async function signOutRemovedDevice(byAdmin = false): Promise<void> {
   await apiClient.clearSession();
   signOutEverywhere();
-  showDialog('Thiết bị đã bị gỡ', 'Máy này đã bị gỡ khỏi tài khoản trên một thiết bị khác. Hãy đăng nhập lại nếu cần.');
+  showDialog(
+    'Thiết bị đã bị gỡ',
+    byAdmin
+      ? 'Quản trị viên đã gỡ máy này khỏi tài khoản. Liên hệ hỗ trợ nếu bạn cần trợ giúp.'
+      : 'Máy này đã bị gỡ khỏi tài khoản trên một thiết bị khác. Hãy đăng nhập lại nếu cần.',
+  );
 }
 
 /** The realtime DEVICE_SIGNED_OUT event: only the phone it names signs out. */
-export async function onDeviceSignedOut(event: { deviceKey?: string } | undefined): Promise<void> {
-  if (event?.deviceKey && event.deviceKey === (await deviceKey())) await signOutRemovedDevice();
+export async function onDeviceSignedOut(event: { deviceKey?: string; byAdmin?: boolean } | undefined): Promise<void> {
+  if (event?.deviceKey && event.deviceKey === (await deviceKey())) await signOutRemovedDevice(event.byAdmin === true);
 }
 
 /**
@@ -24,10 +33,11 @@ export async function registerThisDevice(): Promise<void> {
   const res = await deviceService.register();
   if (res.success) return;
   if (res.reason === 'DEVICE_SIGNED_OUT') return signOutRemovedDevice();
-  if (res.reason === 'DEVICE_LIMIT_REACHED') {
+  const refusal = deviceRefusal(res.reason);
+  if (refusal) {
     // A phone that never got a slot (e.g. the plan ended meanwhile) goes back to the sign-in screen.
     await apiClient.clearSession();
     signOutEverywhere();
-    showDialog('Đã đủ số thiết bị đăng ký', 'Tài khoản này đã đạt đủ số thiết bị đăng ký của gói. Hãy gỡ bớt một thiết bị trên máy đang dùng rồi đăng nhập lại.');
+    showDialog(res.reason === 'DEVICE_LIMIT_REACHED' ? 'Đã đủ số thiết bị đăng ký' : 'Không thêm được thiết bị mới', refusal);
   }
 }

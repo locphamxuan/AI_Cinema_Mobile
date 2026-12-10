@@ -20,7 +20,13 @@ describe('this device (MF-4: removing a phone signs it out)', () => {
     await onDeviceSignedOut({ deviceKey: 'key-b' });
     expect(mockClearSession).toHaveBeenCalled();
     expect(mockSignOut).toHaveBeenCalled();
-    expect(mockShowDialog).toHaveBeenCalledWith('Thiết bị đã bị gỡ', expect.any(String));
+    expect(mockShowDialog).toHaveBeenCalledWith('Thiết bị đã bị gỡ', expect.stringContaining('trên một thiết bị khác'));
+  });
+
+  it('says so when an Admin removed the phone', async () => {
+    await onDeviceSignedOut({ deviceKey: 'key-b', byAdmin: true });
+    expect(mockSignOut).toHaveBeenCalled();
+    expect(mockShowDialog).toHaveBeenCalledWith('Thiết bị đã bị gỡ', expect.stringContaining('Quản trị viên đã gỡ máy này'));
   });
 
   it('registers the phone at sign-in, signs out a removed phone or one over the plan limit', async () => {
@@ -36,5 +42,15 @@ describe('this device (MF-4: removing a phone signs it out)', () => {
     await registerThisDevice();
     expect(mockSignOut).toHaveBeenCalledTimes(2);
     expect(mockShowDialog).toHaveBeenLastCalledWith('Đã đủ số thiết bị đăng ký', expect.stringContaining('đạt đủ số thiết bị'));
+
+    mockRegister.mockResolvedValueOnce({ success: false, reason: 'DEVICE_CHANGE_LIMIT_REACHED' });
+    await registerThisDevice();
+    expect(mockSignOut).toHaveBeenCalledTimes(3);
+    expect(mockShowDialog).toHaveBeenLastCalledWith('Không thêm được thiết bị mới', expect.stringContaining('30 ngày qua'));
+
+    // Any other failure (e.g. offline) keeps the member signed in.
+    mockRegister.mockResolvedValueOnce({ success: false, reason: undefined });
+    await registerThisDevice();
+    expect(mockSignOut).toHaveBeenCalledTimes(3);
   });
 });

@@ -59,6 +59,7 @@ const REASON_MESSAGES: Record<string, string> = {
   GOOGLE_TERMS_REQUIRED: 'Hãy đồng ý Điều khoản sử dụng để tạo tài khoản.',
   CONCURRENT_LIMIT_REACHED: 'Tài khoản đang xem trên quá nhiều thiết bị cùng lúc. Hãy dừng xem ở thiết bị khác rồi thử lại.',
   DEVICE_LIMIT_REACHED: 'Tài khoản đã đăng ký đủ số thiết bị của gói. Hãy gỡ bớt một thiết bị để xem trên máy này.',
+  DEVICE_CHANGE_LIMIT_REACHED: 'Tài khoản đã thêm quá nhiều thiết bị mới trong 30 ngày qua. Hãy dùng thiết bị đã đăng ký hoặc liên hệ hỗ trợ.',
   DEVICE_ID_REQUIRED: 'Không nhận diện được thiết bị. Hãy mở lại ứng dụng rồi thử lại.',
   DEVICE_PLATFORM_NOT_SUPPORTED: 'Tài khoản người xem chỉ xem phim được trên điện thoại Android. Hãy mở ứng dụng AI Cinema trên điện thoại Android.',
   MEDIA_NOT_READY: 'Tập phim chưa sẵn sàng để phát. Vui lòng quay lại sau.',
