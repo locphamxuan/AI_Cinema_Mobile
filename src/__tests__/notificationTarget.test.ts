@@ -14,6 +14,7 @@ describe('member notification routing', () => {
       kind: 'screen',
       path: '/movie/m-1',
     });
+    expect(notificationTarget({ type: 'DEVICE_REMOVED_BY_ADMIN', link: '/devices' })).toEqual({ kind: 'screen', path: '/devices' });
     // A film taken off the platform has no screen left to open.
     expect(notificationTarget({ type: 'MOVIE_REMOVED', link: '/movie/m-1' })).toBeNull();
   });
@@ -30,6 +31,8 @@ describe('member notification routing', () => {
       'EPISODE_BACK',
       'EPISODE_REMOVED',
       'MOVIE_REMOVED',
+      'DEVICE_REMOVED_BY_ADMIN',
+      'STREAM_ENDED_BY_ADMIN',
     ]) {
       expect(types).toContain(type);
     }
@@ -37,5 +40,6 @@ describe('member notification routing', () => {
     expect(types).not.toContain('SUB_EXPIRING');
     expect(notificationIcon('ROOM_INVITE')).toBe('people-outline');
     expect(notificationIcon('SUPPORT_CASE_CLOSED')).toBe('chatbubbles-outline');
+    expect(notificationIcon('STREAM_ENDED_BY_ADMIN')).toBe('phone-portrait-outline');
   });
 });
