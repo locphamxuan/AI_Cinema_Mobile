@@ -100,6 +100,22 @@ describe('sign-in on the store', () => {
     expect(await storage.getString(STORAGE_KEYS.AUTH_TOKEN, '')).toBe('');
   });
 
+  it('keeps a new phone signed out when the account added too many new phones in 30 days (BR-34)', async () => {
+    routeFetch({
+      'POST /auth/login': session('MEMBER'),
+      'POST /devices': {
+        status: 403,
+        body: { error: { code: 'FORBIDDEN', message: 'Too many new devices', details: { reason: 'DEVICE_CHANGE_LIMIT_REACHED' } } },
+      },
+    });
+
+    const res = await useSessionStore.getState().login('viewer@example.com', 'password123');
+
+    expect(res.success).toBe(false);
+    expect(res.error).toContain('30 ngày qua');
+    expect(appState().isAuthenticated).toBe(false);
+  });
+
   it('turns a studio account away to the Studio Web and stays signed out', async () => {
     const fetchMock = routeFetch({ 'POST /auth/login': session('STUDIO'), 'POST /auth/logout': { status: 204 } });
 

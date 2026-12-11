@@ -90,6 +90,9 @@ export default function DevicesScreen() {
           </View>
           <Text style={[styles.hint, { color: colors.textMuted }]}>
             Giới hạn theo gói hiện tại. Gỡ thiết bị không còn dùng hoặc dừng phát ở máy khác để xem trên máy này.
+            {data.limits.maxNewDevicesPer30Days
+              ? ` Gói cho phép thêm tối đa ${data.limits.maxNewDevicesPer30Days} máy mới trong 30 ngày.`
+              : ''}
           </Text>
 
           <Text style={[styles.section, { color: colors.text }]}>Đang phát</Text>

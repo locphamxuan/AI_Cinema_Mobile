@@ -5,7 +5,7 @@ import DevicesScreen from '../../../app/devices';
 import WatchScreen from '../../../app/watch/[id]';
 
 const overview = (streams: number) => ({
-  limits: { maxRegisteredDevices: 2, maxConcurrentStreams: 1 },
+  limits: { maxRegisteredDevices: 2, maxConcurrentStreams: 1, maxNewDevicesPer30Days: 4 },
   devices: [
     { id: 'd-1', name: 'Điện thoại của Lan', platform: 'ANDROID', createdAt: '2026-11-01T00:00:00.000Z', lastSeenAt: new Date().toISOString(), current: true },
     { id: 'd-2', name: 'Máy tính bảng', platform: 'ANDROID', createdAt: '2026-11-02T00:00:00.000Z', lastSeenAt: new Date().toISOString(), current: false },
@@ -51,6 +51,8 @@ describe('ST-MOB-18 Devices and stream limit', () => {
     expect(screen.getByLabelText('Tối đa 1 thiết bị được xem cùng lúc')).toBeOnTheScreen();
     expect(screen.queryByText('1/1')).toBeNull();
     expect(screen.getByText('2/2')).toBeOnTheScreen();
+    // The new-device limit the Admin set on the plan (BR-34, 10/12/2026).
+    expect(screen.getByText(/Gói cho phép thêm tối đa 4 máy mới trong 30 ngày\./)).toBeOnTheScreen();
     expect(screen.getByText('Gió Đầu Mùa · Tập 9')).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByLabelText('Dừng phát Gió Đầu Mùa'));
