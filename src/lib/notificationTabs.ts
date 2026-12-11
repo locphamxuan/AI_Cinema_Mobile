@@ -36,6 +36,8 @@ export const MEMBER_NOTIFICATION_TABS: MemberNotificationTab[] = [
     ],
   },
   { key: 'social', label: 'Xem nhóm và hỗ trợ', types: ['ROOM_INVITE', 'SUPPORT_AGENT_REPLIED', 'SUPPORT_CASE_CLOSED'] },
+  // MF-4: an Admin removed one of the member's phones or ended one of their streams.
+  { key: 'devices', label: 'Thiết bị', types: ['DEVICE_REMOVED_BY_ADMIN', 'STREAM_ENDED_BY_ADMIN'] },
 ];
 
 /** Icon of a notification kind (Ionicons). */
@@ -50,6 +52,7 @@ export function notificationIcon(type: string): string {
   if (type === 'EPISODE_UNDER_MAINTENANCE') return 'construct-outline';
   if (type === 'EPISODE_REMOVED' || type === 'MOVIE_REMOVED') return 'trash-outline';
   if (type.startsWith('SUPPORT')) return 'chatbubbles-outline';
+  if (type === 'DEVICE_REMOVED_BY_ADMIN' || type === 'STREAM_ENDED_BY_ADMIN') return 'phone-portrait-outline';
   return 'film-outline';
 }
 
@@ -57,8 +60,8 @@ export function notificationIcon(type: string): string {
 export type NotificationTarget = { kind: 'screen'; path: string } | { kind: 'chat' } | null;
 
 /**
- * Reads the BE `link` (written for the web: /wallet, /membership, /watch-rooms/:id, /support/conversations/:id,
- * /movie/:id) and maps it to the Mobile screen that shows the same thing. A film taken off the platform opens nothing.
+ * Reads the BE `link` (written for the web: /wallet, /membership, /devices, /watch-rooms/:id,
+ * /support/conversations/:id, /movie/:id) and maps it to the Mobile screen that shows the same thing. A film taken off the platform opens nothing.
  */
 export function notificationTarget(item: { type: string; link: string | null }): NotificationTarget {
   const link = item.link ?? '';
@@ -67,6 +70,7 @@ export function notificationTarget(item: { type: string; link: string | null }):
   if (link.startsWith('/support/conversations') || item.type.startsWith('SUPPORT')) return { kind: 'chat' };
   if (link.startsWith('/membership')) return { kind: 'screen', path: '/vip' };
   if (link.startsWith('/wallet')) return { kind: 'screen', path: '/wallet' };
+  if (link.startsWith('/devices')) return { kind: 'screen', path: '/devices' };
   const movieId = link.match(/^\/movie\/([^/?#]+)/)?.[1];
   if (movieId && item.type !== 'MOVIE_REMOVED') return { kind: 'screen', path: `/movie/${movieId}` };
   return null;

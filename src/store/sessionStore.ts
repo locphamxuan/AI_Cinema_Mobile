@@ -8,6 +8,7 @@ import { resetFailureMessage } from '../lib/passwordReset';
 import { authService } from '../services';
 import { apiClient } from '../services/apiClient';
 import { deviceService } from '../services/deviceService';
+import { deviceRefusal } from '../lib/deviceRefusal';
 import { changePasswordFailureMessage, profileFailureMessage } from '../lib/accountForm';
 import type { BEUserDto, UpdateProfileRequestDto } from '../types/api';
 import type { UserProfile } from '../types/auth';
@@ -58,18 +59,17 @@ async function startSession(user: BEUserDto) {
   await useAccountStore.getState().loadAccountData();
 }
 
-export const DEVICE_LIMIT_SIGN_IN_ERROR =
-  'Tài khoản này đã đạt đủ số thiết bị đăng ký của gói. Hãy gỡ bớt một thiết bị trên máy đang dùng rồi đăng nhập lại.';
-
 /**
  * BR-34 (03/12/2026): a phone joins the account at sign-in. When the plan's device limit is already used by other
- * phones, the new phone is refused right here: its tokens are dropped and it stays on the sign-in screen.
+ * phones, or the account added too many new phones lately, the new phone is refused right here: its tokens are
+ * dropped and it stays on the sign-in screen.
  */
 async function admitThisDevice(): Promise<string | null> {
   const res = await deviceService.register();
-  if (res.success || res.reason !== 'DEVICE_LIMIT_REACHED') return null;
+  const refusal = res.success ? null : deviceRefusal(res.reason);
+  if (!refusal) return null;
   await apiClient.clearSession();
-  return DEVICE_LIMIT_SIGN_IN_ERROR;
+  return refusal;
 }
 
 /**

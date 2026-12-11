@@ -48,7 +48,7 @@ export function NotificationRealtimeProvider({ children }: React.PropsWithChildr
     });
     socket.on(NOTIFICATION_UPDATED_EVENT, changed);
     // Removed on another phone: this one signs out now (MF-4).
-    socket.on(DEVICE_SIGNED_OUT_EVENT, (event: { deviceKey?: string }) => void onDeviceSignedOut(event));
+    socket.on(DEVICE_SIGNED_OUT_EVENT, (event: { deviceKey?: string; byAdmin?: boolean }) => void onDeviceSignedOut(event));
     socket.on('connect_error', (error: Error) => {
       if (error.message !== 'UNAUTHENTICATED' || refreshAttempted || !active) return;
       refreshAttempted = true;
