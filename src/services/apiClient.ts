@@ -90,6 +90,15 @@ const reasonOf = (body: ErrorBody | null | undefined): string | undefined => {
   return typeof reason === 'string' ? reason : undefined;
 };
 
+/** Whether a refusal says this phone was removed from the account; the body stays readable for the caller. */
+async function isDeviceRemoval(response: Response): Promise<boolean> {
+  try {
+    return reasonOf((await response.clone().json()) as ErrorBody | null) === 'DEVICE_SIGNED_OUT';
+  } catch {
+    return false;
+  }
+}
+
 /**
  * The backend wraps errors as `{ error: { code, message, details[] } }`; validation details
  * are more useful to the user than the generic message. Plain `{ message }` is still accepted.
@@ -108,6 +117,7 @@ class ApiClient {
   private readonly baseUrl: string;
   private refreshInFlight: Promise<boolean> | null = null;
   private sessionExpiredHandler: (() => void) | null = null;
+  private deviceRemovedHandler: (() => void) | null = null;
 
   constructor() {
     this.baseUrl = API_CONFIG.BASE_URL;
@@ -116,6 +126,11 @@ class ApiClient {
   /** Called when the refresh token is rejected, so the app can drop its signed-in state. */
   public onSessionExpired(handler: () => void) {
     this.sessionExpiredHandler = handler;
+  }
+
+  /** Called when the API refuses a call because this phone was removed from the account (MF-4). */
+  public onDeviceRemoved(handler: () => void) {
+    this.deviceRemovedHandler = handler;
   }
 
   public async saveSession({ accessToken, refreshToken }: SessionTokens): Promise<void> {
@@ -261,7 +276,16 @@ class ApiClient {
       const response = await fetch(url, requestInit);
       clearTimeout(timeoutId);
 
-      if (response.status === 401 && !skipAuthRefresh && !noRetryOn401 && (await this.refreshSession())) {
+      const deviceRemoved = response.status === 401 && (await isDeviceRemoval(response));
+      // Its refresh token is revoked too, so a refresh would only fail: the app signs out and says why.
+      if (deviceRemoved) this.deviceRemovedHandler?.();
+      if (
+        response.status === 401 &&
+        !deviceRemoved &&
+        !skipAuthRefresh &&
+        !noRetryOn401 &&
+        (await this.refreshSession())
+      ) {
         return this.request<T>(endpoint, { ...options, skipAuthRefresh: true });
       }
 

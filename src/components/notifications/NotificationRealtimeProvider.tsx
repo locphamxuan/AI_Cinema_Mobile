@@ -5,7 +5,7 @@ import { API_CONFIG } from '../../constants/config';
 import { apiClient } from '../../services/apiClient';
 import { useSessionStore } from '../../store';
 import { DEVICE_SIGNED_OUT_EVENT, NOTIFICATION_UPDATED_EVENT } from '../../lib/notificationEvents';
-import { onDeviceSignedOut, registerThisDevice } from '../../lib/thisDevice';
+import { onDeviceSignedOut, registerThisDevice, signOutRemovedDevice } from '../../lib/thisDevice';
 
 const NotificationRevisionContext = React.createContext(0);
 
@@ -18,6 +18,11 @@ function notificationSocketUrl(): string {
 export function NotificationRealtimeProvider({ children }: React.PropsWithChildren) {
   const signedIn = useSessionStore((state) => state.isAuthenticated);
   const [revision, setRevision] = React.useState(0);
+
+  // The realtime event can be missed (weak network, socket down): any refused call signs a removed phone out too (MF-4).
+  React.useEffect(() => {
+    apiClient.onDeviceRemoved(() => void signOutRemovedDevice());
+  }, []);
 
   // Every signed-in phone is on the device list from the start, not only after its first play.
   React.useEffect(() => {
