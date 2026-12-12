@@ -1,4 +1,4 @@
-import { onDeviceSignedOut, registerThisDevice } from '../lib/thisDevice';
+import { onDeviceSignedOut, registerThisDevice, signOutRemovedDevice } from '../lib/thisDevice';
 const mockClearSession = jest.fn(async () => undefined);
 const mockRegister = jest.fn();
 const mockSignOut = jest.fn();
@@ -6,21 +6,38 @@ const mockShowDialog = jest.fn();
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 jest.mock('../services/apiClient', () => ({ apiClient: { clearSession: () => mockClearSession() } }));
 jest.mock('../services/deviceService', () => ({ deviceService: { register: () => mockRegister() } }));
-jest.mock('../store/sessionStore', () => ({ signOutEverywhere: () => mockSignOut() }));
+let mockSignedIn = true;
+jest.mock('../store/sessionStore', () => ({
+  signOutEverywhere: () => mockSignOut(),
+  useSessionStore: { getState: () => ({ isAuthenticated: mockSignedIn }) },
+}));
 jest.mock('../lib/dialog', () => ({ showDialog: (...args: unknown[]) => mockShowDialog(...args) }));
 jest.mock('../lib/device', () => ({ deviceKey: async () => 'key-b' }));
 
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockSignedIn = true;
+});
 
 describe('this device (MF-4: removing a phone signs it out)', () => {
   it('signs out only the phone the removal names', async () => {
     await onDeviceSignedOut({ deviceKey: 'key-a' });
     expect(mockSignOut).not.toHaveBeenCalled();
-    await onDeviceSignedOut({ deviceKey: 'key-b' });
+    await onDeviceSignedOut({ deviceKey: 'key-b', byAdmin: false });
     expect(mockClearSession).toHaveBeenCalled();
     expect(mockSignOut).toHaveBeenCalled();
     expect(mockShowDialog).toHaveBeenCalledWith('Thiết bị đã bị gỡ', expect.stringContaining('trên một thiết bị khác'));
+  });
+
+  it('signs out and tells the member once when the event and refused calls come together', async () => {
+    mockSignOut.mockImplementationOnce(() => {
+      mockSignedIn = false;
+    });
+    await Promise.all([signOutRemovedDevice(), signOutRemovedDevice(), onDeviceSignedOut({ deviceKey: 'key-b' })]);
+    await signOutRemovedDevice();
+    expect(mockSignOut).toHaveBeenCalledTimes(1);
+    expect(mockShowDialog).toHaveBeenCalledTimes(1);
   });
 
   it('says so when an Admin removed the phone', async () => {

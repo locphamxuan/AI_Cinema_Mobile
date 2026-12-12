@@ -20,7 +20,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#101729"
+        "backgroundColor": "#0F0F17"
       },
       "package": "com.aicinema.mobile",
       "softwareKeyboardLayoutMode": "resize"
@@ -41,7 +41,7 @@
         {
           "image": "./assets/images/splash-icon.png",
           "resizeMode": "contain",
-          "backgroundColor": "#101729"
+          "backgroundColor": "#0F0F17"
         }
       ]
     ],
