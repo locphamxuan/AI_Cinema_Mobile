@@ -1,28 +1,39 @@
 import { apiClient } from '../services/apiClient';
 import { deviceService } from '../services/deviceService';
-import { signOutEverywhere } from '../store/sessionStore';
+import { signOutEverywhere, useSessionStore } from '../store/sessionStore';
 import { deviceKey } from './device';
 import { deviceRefusal } from './deviceRefusal';
 import { showDialog } from './dialog';
 
+let leaving = false;
+
+function removalMessage(byAdmin?: boolean): string {
+  if (byAdmin === undefined) return 'Máy này đã bị gỡ khỏi tài khoản. Hãy đăng nhập lại hoặc liên hệ hỗ trợ nếu cần.';
+  return byAdmin
+    ? 'Quản trị viên đã gỡ máy này khỏi tài khoản. Liên hệ hỗ trợ nếu bạn cần trợ giúp.'
+    : 'Máy này đã bị gỡ khỏi tài khoản trên một thiết bị khác. Hãy đăng nhập lại nếu cần.';
+}
+
 /**
- * This phone was removed from the account, on another device or by an Admin (`byAdmin`): its sessions are gone, so
- * it signs out at once.
+ * This phone was removed from the account, on another device or by an Admin (`byAdmin`, unknown when the API only
+ * refused a call): its sessions are gone, so it signs out at once. The realtime event and several refused calls can
+ * come together; only the first one signs out and tells the member.
  */
-async function signOutRemovedDevice(byAdmin = false): Promise<void> {
-  await apiClient.clearSession();
-  signOutEverywhere();
-  showDialog(
-    'Thiết bị đã bị gỡ',
-    byAdmin
-      ? 'Quản trị viên đã gỡ máy này khỏi tài khoản. Liên hệ hỗ trợ nếu bạn cần trợ giúp.'
-      : 'Máy này đã bị gỡ khỏi tài khoản trên một thiết bị khác. Hãy đăng nhập lại nếu cần.',
-  );
+export async function signOutRemovedDevice(byAdmin?: boolean): Promise<void> {
+  if (leaving || !useSessionStore.getState().isAuthenticated) return;
+  leaving = true;
+  try {
+    await apiClient.clearSession();
+    signOutEverywhere();
+    showDialog('Thiết bị đã bị gỡ', removalMessage(byAdmin));
+  } finally {
+    leaving = false;
+  }
 }
 
 /** The realtime DEVICE_SIGNED_OUT event: only the phone it names signs out. */
 export async function onDeviceSignedOut(event: { deviceKey?: string; byAdmin?: boolean } | undefined): Promise<void> {
-  if (event?.deviceKey && event.deviceKey === (await deviceKey())) await signOutRemovedDevice(event.byAdmin === true);
+  if (event?.deviceKey && event.deviceKey === (await deviceKey())) await signOutRemovedDevice(event.byAdmin);
 }
 
 /**
