@@ -159,7 +159,7 @@ describe('useSupportChat with Staff', () => {
     const mine = { id: 'm1', senderType: 'MEMBER', content: 'Còn bao nhiêu Xu?' };
     const answer = { id: 'm2', senderType: 'AI', content: 'Bạn còn 12 Xu.' };
     const send = jest.spyOn(supportService, 'sendMessage').mockResolvedValue(
-      ok({ conversation: ai, memberMessage: mine, aiMessage: answer, systemMessage: null, quickReplies: ['CONFIRM_RESOLVED'] }) as never,
+      ok({ conversation: ai, memberMessage: mine, aiMessage: answer, quickReplies: ['CONFIRM_RESOLVED'] }) as never,
     );
     const chat = renderHook(() => useSupportChat(true, true));
     await flush();

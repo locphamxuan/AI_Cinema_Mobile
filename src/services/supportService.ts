@@ -77,7 +77,7 @@ export const supportService = {
     content: string,
     clientMessageId?: string,
   ): Promise<ApiResponse<SupportSendResult>> {
-    const res = await apiClient.post<SupportSendResult & { memberMessage: BeMessage; aiMessage: BeMessage | null; systemMessage: BeMessage | null }>(
+    const res = await apiClient.post<SupportSendResult & { memberMessage: BeMessage; aiMessage: BeMessage | null }>(
       S.MESSAGES(id),
       { content, clientMessageId },
       { timeoutMs: SEND_TIMEOUT_MS },
@@ -90,7 +90,6 @@ export const supportService = {
         conversation: d.conversation,
         memberMessage: normalize(d.memberMessage),
         aiMessage: d.aiMessage ? normalize(d.aiMessage) : null,
-        systemMessage: d.systemMessage ? normalize(d.systemMessage) : null,
         quickReplies: toChips(d.quickReplies as unknown[]),
       },
     };

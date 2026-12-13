@@ -37,6 +37,5 @@ export interface SupportSendResult {
   conversation: SupportConversation;
   memberMessage: SupportMessage;
   aiMessage: SupportMessage | null;
-  systemMessage: SupportMessage | null;
   quickReplies: SupportQuickReply[];
 }
