@@ -2,7 +2,7 @@ import React from 'react';
 import { TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { savedMovieService } from '../../services/savedMovieService';
-import { useSessionStore, useUiStore } from '../../store';
+import { readMark, useMovieMarksStore, useSessionStore, useUiStore } from '../../store';
 import { useTheme } from '../../theme';
 import { styles } from '../../styles/components/movie/SaveButton.styles';
 
@@ -11,21 +11,15 @@ export function SaveButton({ movieId }: { movieId: string }) {
   const { colors } = useTheme();
   const { isAuthenticated } = useSessionStore();
   const { openAuthModal } = useUiStore();
-  // Tagged with its movie: a new movie reads as not saved until the BE answers for it.
-  const [status, setStatus] = React.useState<{ movieId: string; saved: boolean } | null>(null);
-  const saved = isAuthenticated && status?.movieId === movieId && status.saved;
+  // Shared by every screen showing this movie; reads as not saved until the BE answers for it.
+  const saved = useMovieMarksStore((s) => s.saved[movieId] ?? false) && isAuthenticated;
+  const setSaved = useMovieMarksStore((s) => s.setSaved);
   const [busy, setBusy] = React.useState(false);
 
   React.useEffect(() => {
     if (!isAuthenticated) return;
-    let active = true;
-    void savedMovieService.isSaved(movieId).then((res) => {
-      if (active && res.success) setStatus({ movieId, saved: res.data.saved });
-    });
-    return () => {
-      active = false;
-    };
-  }, [movieId, isAuthenticated]);
+    void readMark(movieId, () => savedMovieService.isSaved(movieId), (res) => res.success && setSaved(movieId, res.data.saved));
+  }, [movieId, isAuthenticated, setSaved]);
 
   const toggle = async () => {
     if (!isAuthenticated) {
@@ -34,7 +28,10 @@ export function SaveButton({ movieId }: { movieId: string }) {
     }
     setBusy(true);
     const res = saved ? await savedMovieService.unsave(movieId) : await savedMovieService.save(movieId);
-    if (res.success) setStatus({ movieId, saved: res.data.saved });
+    if (res.success) {
+      useMovieMarksStore.getState().markChanged(movieId);
+      setSaved(movieId, res.data.saved);
+    }
     setBusy(false);
   };
 
