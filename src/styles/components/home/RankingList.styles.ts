@@ -4,7 +4,7 @@ import { fonts, textStyle } from '../../../theme';
 export const styles = StyleSheet.create({
   list: { paddingHorizontal: 16, gap: 20, maxWidth: 600, alignSelf: 'center', width: '100%' },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  rank: { fontFamily: fonts.displayHeavy, fontSize: 40, lineHeight: 44, width: 34, textAlign: 'center', marginTop: -2 },
+  rank: { fontFamily: fonts.displayHeavy, lineHeight: 44, width: 40, textAlign: 'center', marginTop: -2 },
   poster: { width: 84, height: 116, borderRadius: 6, overflow: 'hidden' },
   image: { width: '100%', height: '100%' },
   info: { flex: 1, gap: 8, paddingTop: 2 },

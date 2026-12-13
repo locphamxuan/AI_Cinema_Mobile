@@ -8,7 +8,7 @@ import {
   type GestureResponderEvent,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { fonts, useTheme } from '../../theme';
+import { fonts, useTheme, sharedColors } from '../../theme';
 import { useUiStore } from '../../store';
 import { usePlayerStore } from '../../store/playerStore';
 import { AiOrb } from './AiOrb';
@@ -104,7 +104,7 @@ export const FloatingAiButton: React.FC = () => {
         {
           left: pos.x,
           top: pos.y,
-          backgroundColor: isDark ? colors.surface : '#FFFFFF',
+          backgroundColor: isDark ? colors.surface : sharedColors.white,
           borderColor: 'rgba(236, 72, 153, 0.5)',
         },
       ]}
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#EC4899',
+    shadowColor: sharedColors.aiGlow,
     shadowOpacity: 0.35,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 6 },
@@ -141,10 +141,10 @@ const styles = StyleSheet.create({
     paddingVertical: 1,
     borderRadius: 999,
     borderWidth: 1.5,
-    borderColor: '#FFFFFF',
+    borderColor: sharedColors.white,
   },
   badgeText: {
-    color: '#FFFFFF',
+    color: sharedColors.white,
     fontFamily: fonts.bold,
     fontSize: 9,
     lineHeight: 11,

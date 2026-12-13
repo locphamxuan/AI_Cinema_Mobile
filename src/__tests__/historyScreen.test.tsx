@@ -112,6 +112,27 @@ describe('Lịch sử xem: screen', () => {
     expect(api.called('GET /playback/history')).toHaveLength(2);
   });
 
+  it('keeps room under the last row for the floating tab bar', async () => {
+    api.on('GET /playback/history', ok([entry()]));
+    await showHistory();
+    const list = screen.getByTestId('history-list').props;
+    expect(StyleSheet.flatten(list.contentContainerStyle).paddingBottom).toBeGreaterThanOrEqual(120);
+    expect(StyleSheet.flatten(list.style).flex).toBe(1);
+  });
+
+  it('still loads the older page when the end was reached while the first page was loading', async () => {
+    api.on('GET /playback/history', page([entry()], 2), page([entry({ episodeId: 'ep-9', movieId: 'm-9', movieTitle: 'Phim cũ hơn' })], 2));
+    await signIn();
+    await render(
+      <ThemeProvider>
+        <HistoryScreen />
+      </ThemeProvider>,
+    );
+    await fireEvent(screen.getByTestId('history-list'), 'onEndReached');
+    await settle();
+    expect(screen.getByText('Phim cũ hơn')).toBeOnTheScreen();
+  });
+
   it('says so when nothing has been watched yet', async () => {
     api.on('GET /playback/history', ok([]));
     await showHistory();

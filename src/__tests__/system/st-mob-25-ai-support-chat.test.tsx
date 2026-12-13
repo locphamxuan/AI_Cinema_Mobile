@@ -24,7 +24,7 @@ describe('ST-MOB-25 AI support chat', () => {
       const asked = message('m-2', 'MEMBER', (call.body as { content: string }).content);
       const answer = message('m-3', 'AI_CHATBOT', 'Xu thưởng được trừ sau Xu chính.');
       thread.push(asked, answer);
-      return ok({ conversation: conversation(status), memberMessage: asked, aiMessage: answer, systemMessage: null, quickReplies: [] }, 201);
+      return ok({ conversation: conversation(status), memberMessage: asked, aiMessage: answer, quickReplies: [] }, 201);
     });
     api.on('POST /support/conversations/case-1/request-staff', () => {
       status = 'WAITING_FOR_STAFF';

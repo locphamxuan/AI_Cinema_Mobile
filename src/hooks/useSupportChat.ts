@@ -114,13 +114,12 @@ export function useSupportChat(open: boolean, isAuthenticated: boolean) {
         return false;
       }
       pending.current = null;
-      const { memberMessage, aiMessage, systemMessage } = res.data;
+      const { memberMessage, aiMessage } = res.data;
       setConversation(res.data.conversation);
       setMessages((prev) => [
         ...prev.filter((m) => m.id !== memberMessage.id),
         memberMessage,
         ...(aiMessage ? [aiMessage] : []),
-        ...(systemMessage ? [systemMessage] : []),
       ]);
       if (res.data.quickReplies?.length) setQuickReplies(res.data.quickReplies);
       return true;

@@ -15,8 +15,11 @@ jest.mock('socket.io-client', () => ({
 }));
 
 const probe: { hook?: ReturnType<typeof useWatchRoomSocket> } = {};
+const keep = (hook: ReturnType<typeof useWatchRoomSocket>) => {
+  probe.hook = hook;
+};
 function Probe() {
-  probe.hook = useWatchRoomSocket('r1');
+  keep(useWatchRoomSocket('r1'));
   return null;
 }
 

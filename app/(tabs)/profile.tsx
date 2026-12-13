@@ -7,11 +7,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MenuCard, MenuRow } from '../../src/components/common/MenuRow';
 import { useTheme } from '../../src/theme';
 import { useSessionStore, useAccountStore, useCatalogStore, useUiStore } from '../../src/store';
+import { useGridCardWidth } from '../../src/hooks/useGridCardWidth';
 import { useUnreadNotifications } from '../../src/hooks/useUnreadNotifications';
 import { useWatchHistory } from '../../src/hooks/useWatchHistory';
 import { latestPerMovie, watchProgress } from '../../src/lib/watchHistory';
 import { confirmSignOut } from '../../src/lib/signOut';
 import { styles } from '../../src/styles/screens/tabs/profile.styles';
+
+/** Two rows of three; the History tab lists every film. */
+const WATCHING_SHOWN = 6;
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -22,7 +26,8 @@ export default function ProfileScreen() {
   const { movies } = useCatalogStore();
   const { setCheckInModalOpen, setChatModalOpen } = useUiStore();
   const unread = useUnreadNotifications(isAuthenticated);
-  const watching = latestPerMovie(useWatchHistory(isAuthenticated));
+  const watching = latestPerMovie(useWatchHistory(isAuthenticated)).slice(0, WATCHING_SHOWN);
+  const cardWidth = useGridCardWidth();
 
   const running = isVIPMode && subscription;
   const posterOf = (movieId: string, fallback: string | null) => movies.find((m) => m.id === movieId)?.posterUrl || fallback || undefined;
@@ -73,23 +78,23 @@ export default function ProfileScreen() {
 
         {isAuthenticated && (
           <View style={styles.block}>
-            <Text style={[styles.blockTitle, { color: colors.text }]}>Đang xem dở</Text>
+            <Text style={[styles.blockTitle, { color: colors.coin }]}>Đang xem dở</Text>
             {watching.length === 0 ? (
               <Text style={[styles.blockEmpty, { color: colors.textMuted }]}>Phim bạn mở sẽ hiện ở đây để xem tiếp.</Text>
             ) : (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.historyRow}>
+              <View style={styles.historyRow}>
                 {watching.map((item) => {
                   const progress = watchProgress(item);
                   return (
                   <TouchableOpacity
                     key={item.episodeId}
-                    style={styles.historyItem}
+                    style={{ width: cardWidth }}
                     disabled={!item.available}
                     onPress={() => router.push({ pathname: '/watch/[id]', params: { id: item.movieId, episodeId: item.episodeId } })}
                     accessibilityLabel={`${item.movieTitle}, tập ${item.episodeNumber}`}
                   >
                     <View>
-                      <Image source={{ uri: posterOf(item.movieId, item.thumbnailUrl) }} style={[styles.historyPoster, { backgroundColor: colors.cardAlt }]} />
+                      <Image source={{ uri: posterOf(item.movieId, item.thumbnailUrl) }} style={[styles.historyPoster, { width: cardWidth, height: Math.round(cardWidth * 1.36), backgroundColor: colors.cardAlt }]} />
                       {progress.ratio > 0 && (
                         <View style={[styles.historyTrack, { backgroundColor: 'rgba(255,255,255,0.28)' }]} accessibilityElementsHidden>
                           <View style={[styles.historyFill, { width: `${Math.round(progress.ratio * 100)}%`, backgroundColor: colors.ruby }]} />
@@ -105,7 +110,7 @@ export default function ProfileScreen() {
                   </TouchableOpacity>
                   );
                 })}
-              </ScrollView>
+              </View>
             )}
           </View>
         )}

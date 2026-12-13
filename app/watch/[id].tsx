@@ -15,9 +15,9 @@ import type { StreamingSession } from '../../src/types/playback';
 import { episodeLabel, namedTitle } from '../../src/lib/episodeLabel';
 import { UnlockEpisodeModal } from '../../src/components/player/UnlockEpisodeModal';
 import { EpisodePlayer } from '../../src/components/player/EpisodePlayer';
-import { SubtitleChips, trackFor } from '../../src/components/movie/SubtitleChips';
+import { trackFor } from '../../src/lib/subtitles';
 import { EpisodeList } from '../../src/components/movie/EpisodeList';
-import { RecommendationRail } from '../../src/components/movie/RecommendationRail';
+import { MovieSection } from '../../src/components/movie/MovieSection';
 import { useAfterWatching } from '../../src/hooks/useAfterWatching';
 import { useReleaseWhenAway } from '../../src/hooks/useReleaseWhenAway';
 import { LikeButton, compactCount, useMovieEngagement } from '../../src/components/movie/LikeButton';
@@ -30,7 +30,7 @@ import { styles } from '../../src/styles/screens/watch/id.styles';
 const DEVICE_LIMITS = new Set(['DEVICE_LIMIT_REACHED', 'CONCURRENT_LIMIT_REACHED']);
 
 export default function WatchScreen() {
-  const { id, episodeId, subtitles } = useLocalSearchParams<{ id: string; episodeId?: string; subtitles?: 'off' }>();
+  const { id, episodeId } = useLocalSearchParams<{ id: string; episodeId?: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
@@ -42,7 +42,7 @@ export default function WatchScreen() {
   const { movie, loading, error: loadError, retry } = useMovieWithEpisodes(id, (loaded) =>
     setActiveEpisode(loaded.episodes.find((ep) => ep.id === episodeId) || loaded.episodes[0] || null),
   );
-  const [subtitlesOn, setSubtitlesOn] = useState(subtitles !== 'off');
+  const [subtitlesOn, setSubtitlesOn] = useState(true);
   const [chosenTrack, setChosenTrack] = useState<string | null>(null);
   const [session, setSession] = useState<StreamingSession | null>(null);
   // Leaving the player (another screen, background) frees the stream slot at once.
@@ -166,7 +166,7 @@ export default function WatchScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View style={{ height: Math.max(insets.top, 10), backgroundColor: '#000000' }} />
+      <View style={{ height: Math.max(insets.top, 10), backgroundColor: colors.black }} />
       <EpisodePlayer
         streamUrl={playing?.stream.masterUrl ?? ''}
         session={playing}
@@ -187,7 +187,7 @@ export default function WatchScreen() {
       />
 
       <ScrollView ref={scrollViewRef} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 + insets.bottom }}>
-        <RecommendationRail
+        <MovieSection
           title="Đề xuất cho bạn"
           caption={`Vì bạn vừa xem hết "${movie.title}"`}
           movies={after.movies}
@@ -195,15 +195,13 @@ export default function WatchScreen() {
         />
         {after.error ? <LoadError message={after.error} onRetry={after.retry} /> : null}
         <View style={styles.head}>
-          <TouchableOpacity style={styles.titleRow} onPress={() => router.back()} accessibilityLabel={`Quay lại ${movie.title}`}>
+          <TouchableOpacity style={styles.titleRow} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Quay lại">
             <Ionicons name="chevron-back" size={20} color={colors.textSecondary} />
-            <Text style={[styles.movieTitle, { color: colors.text }]} numberOfLines={1}>
-                {movie.title}
-            </Text>
-            <Text style={[styles.movieGenre, { color: colors.textSecondary }]} numberOfLines={1}>
-                {movie.genre?.join(', ') || ''}
-            </Text>
+            <Text style={[styles.back, { color: colors.textSecondary }]}>Quay lại</Text>
           </TouchableOpacity>
+          <Text style={[styles.movieTitle, { color: colors.text }]} numberOfLines={2}>
+            {movie.title}
+          </Text>
           {ep ? (
             <Text style={[styles.episodeTitle, { color: colors.textSecondary }]} numberOfLines={2}>
               {episodeLabel(ep, movie.projectType, true)}
@@ -241,8 +239,6 @@ export default function WatchScreen() {
             <Text style={[styles.views, { color: colors.textMuted }]}>{compactCount(engagement?.viewCount ?? 0)} lượt xem</Text>
           </View>
         </View>
-
-        <SubtitleChips tracks={tracks} trackId={subtitleTrackId} onChange={changeTrack} />
 
         {loadError ? (
           <LoadError message={loadError} onRetry={retry} />

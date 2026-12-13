@@ -11,6 +11,9 @@ interface RankingListProps {
   onMoviePress: (movie: Movie) => void;
 }
 
+/** Smaller numerals from 10 and from 100, so a place always fits its column on one line. */
+const rankSize = (place: number) => (place < 10 ? 40 : place < 100 ? 32 : 22);
+
 /** Films by plays, one a row, led by their place in large condensed numerals; the top three in pink. */
 export const RankingList: React.FC<RankingListProps> = ({ movies, onMoviePress }) => {
   const { colors } = useTheme();
@@ -25,7 +28,13 @@ export const RankingList: React.FC<RankingListProps> = ({ movies, onMoviePress }
           style={styles.row}
           accessibilityLabel={`Hạng ${index + 1}, ${movie.title}`}
         >
-          <Text style={[styles.rank, { color: index < 3 ? colors.ruby : colors.textMuted }]}>{index + 1}</Text>
+          <Text
+            style={[styles.rank, { fontSize: rankSize(index + 1), color: index < 3 ? colors.ruby : colors.textMuted }]}
+            numberOfLines={1}
+            allowFontScaling={false}
+          >
+            {index + 1}
+          </Text>
           <View style={[styles.poster, { backgroundColor: colors.cardAlt }]}>
             {movie.posterUrl ? <Image source={{ uri: movie.posterUrl }} style={styles.image} resizeMode="cover" /> : null}
           </View>

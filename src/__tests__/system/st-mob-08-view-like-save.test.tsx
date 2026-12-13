@@ -3,6 +3,8 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { movieDto, movieRoutes } from './support/fixtures';
 import MovieDetailScreen from '../../../app/movie/[id]';
 import SavedScreen from '../../../app/saved';
+import { LikeButton } from '../../components/movie/LikeButton';
+import { SaveButton } from '../../components/movie/SaveButton';
 import { useUiStore } from '../../store';
 
 describe('ST-MOB-08 View, like and save', () => {
@@ -44,5 +46,36 @@ describe('ST-MOB-08 View, like and save', () => {
     await renderApp(<SavedScreen />);
     await settle();
     expect(screen.getByText('Mùa Hạ Trong Gương')).toBeOnTheScreen();
+  });
+
+  it('ST-MOB-51 shows a heart and a bookmark given on the watch page on the movie page still open under it', async () => {
+    await signIn();
+    movieRoutes();
+    accountRoutes();
+    api.on('GET /playback/history', ok([]));
+    api.on('GET /saved-movies/m-1', ok({ saved: false }));
+    api.on('POST /movies/m-1/like', ok({ movieId: 'm-1', likeCount: 13, viewCount: 340, likedByMe: true }));
+    api.on('PUT /saved-movies/m-1', ok({ saved: true }));
+    mockRoute.params = { id: 'm-1' };
+    await renderApp(
+      <>
+        <MovieDetailScreen />
+        <LikeButton movieId="m-1" />
+        <SaveButton movieId="m-1" />
+      </>,
+    );
+    await settle();
+    const hearts = screen.getAllByLabelText('Thả tim');
+    const bookmarks = screen.getAllByLabelText('Lưu phim');
+    expect(hearts).toHaveLength(2);
+    const reads = api.called('GET /movies/m-1/engagement').length;
+
+    await fireEvent.press(hearts[1]);
+    await fireEvent.press(bookmarks[1]);
+    await settle();
+    expect(screen.getAllByLabelText('Bỏ tim')).toHaveLength(2);
+    expect(screen.getAllByLabelText('Bỏ lưu phim')).toHaveLength(2);
+    expect(screen.getAllByTestId('like-count').map((n) => n.props.children)).toEqual(['13', '13']);
+    expect(api.called('GET /movies/m-1/engagement')).toHaveLength(reads);
   });
 });

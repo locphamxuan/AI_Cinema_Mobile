@@ -11,7 +11,7 @@ import { useTheme } from '../../src/theme';
 import { useSessionStore, useAccountStore, useCatalogStore, loadInitialData } from '../../src/store';
 import { movieService } from '../../src/services';
 import { useHomeFeed } from '../../src/hooks/useHomeFeed';
-import { RecommendationRail } from '../../src/components/movie/RecommendationRail';
+import { MovieSection } from '../../src/components/movie/MovieSection';
 import { continueEpisodeOf, homeSections } from '../../src/lib/homeSections';
 import { LoadError } from '../../src/components/common/LoadError';
 import { ALL_GENRES, collectGenres, filterByGenre, newestFirst, type HomeTabKey } from '../../src/lib/homeFeed';
@@ -100,10 +100,11 @@ export default function HomeScreen() {
         {tab === 'recommend' && (
           <>
             {sections.map((section) => (
-              <RecommendationRail
+              <MovieSection
                 key={section.key}
                 title={section.title}
                 movies={section.movies}
+                highlight
                 onMoviePress={section.key === 'continue' ? resumeMovie : openMovie}
               />
             ))}

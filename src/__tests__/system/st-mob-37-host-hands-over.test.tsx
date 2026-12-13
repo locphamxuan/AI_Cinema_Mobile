@@ -1,4 +1,4 @@
-import { answerDialog, api, mockRouter, ok, settle, shownDialog } from './support/harness';
+import { answerDialog, api, mockRouter, ok, settle } from './support/harness';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { enterRoom, room } from './support/room';
 

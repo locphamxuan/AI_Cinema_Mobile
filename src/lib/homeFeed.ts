@@ -33,16 +33,33 @@ export function collectGenres(movies: Movie[]): string[] {
 export interface GenreShelf {
   name: string;
   count: number;
-  /** Poster of the first film in the genre that has one; empty when none does. */
+  /** A poster no other genre shows; empty when every film of the genre already stands for another one. */
   cover: string;
 }
 
-/** One shelf per genre for the Khám phá screen, the fullest first. */
+/**
+ * One shelf per genre for the Khám phá screen, the fullest first. A film with several genres lends its poster to only
+ * one of them (owner, 13/12/2026); a genre may hand its poster over when it has another, so as many as possible get one.
+ */
 export function genreShelves(movies: Movie[]): GenreShelf[] {
-  return collectGenres(movies).map((name) => {
-    const inGenre = movies.filter((movie) => movie.genre.includes(name));
-    return { name, count: inGenre.length, cover: inGenre.find((movie) => movie.posterUrl)?.posterUrl ?? '' };
-  });
+  const names = collectGenres(movies);
+  const inGenre = new Map(names.map((name) => [name, movies.filter((movie) => movie.genre.includes(name))]));
+  const ownerOf = new Map<string, string>();
+  const claim = (name: string, tried: Set<string>): boolean => {
+    for (const { posterUrl } of inGenre.get(name) ?? []) {
+      if (!posterUrl || tried.has(posterUrl)) continue;
+      tried.add(posterUrl);
+      const owner = ownerOf.get(posterUrl);
+      if (owner === undefined || claim(owner, tried)) {
+        ownerOf.set(posterUrl, name);
+        return true;
+      }
+    }
+    return false;
+  };
+  names.forEach((name) => claim(name, new Set()));
+  const coverOf = new Map([...ownerOf].map(([poster, name]) => [name, poster]));
+  return names.map((name) => ({ name, count: inGenre.get(name)?.length ?? 0, cover: coverOf.get(name) ?? '' }));
 }
 
 export function filterByGenre(movies: Movie[], genre: string): Movie[] {

@@ -1,5 +1,5 @@
 import { accountRoutes, api, beUser, fail, mockRouter, ok, renderApp, settle, signIn } from './system/support/harness';
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen } from '@testing-library/react-native';
 import { movieDto } from './system/support/fixtures';
 import HomeScreen from '../../app/(tabs)/index';
 

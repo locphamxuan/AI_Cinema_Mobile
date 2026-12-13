@@ -3,12 +3,13 @@ import { BackHandler, ScrollView, Text, TouchableOpacity, View, useWindowDimensi
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { PageTitle } from '../../src/components/common/PageTitle';
+import { FormatFilter } from '../../src/components/explore/FormatFilter';
 import { GenreTile } from '../../src/components/explore/GenreTile';
 import { FilmRow } from '../../src/components/explore/FilmRow';
 import { useTheme } from '../../src/theme';
 import { useCatalogStore, loadInitialData } from '../../src/store';
 import { filterByGenre, genreShelves } from '../../src/lib/homeFeed';
-import { MOVIE_FORMATS, filterByFormat, movieFormatLabel } from '../../src/lib/movieFormat';
+import { filterByFormat } from '../../src/lib/movieFormat';
 import type { MovieProjectType } from '../../src/types/movie';
 import { GRID_GAP as GAP, GRID_SIDE as SIDE } from '../../src/styles/layout';
 import { styles } from '../../src/styles/screens/tabs/explore.styles';
@@ -39,10 +40,6 @@ export default function ExploreScreen() {
   const ofFormat = useMemo(() => filterByFormat(movies, format), [movies, format]);
   const shelves = useMemo(() => genreShelves(ofFormat), [ofFormat]);
   const films = useMemo(() => (open ? filterByGenre(ofFormat, open) : []), [ofFormat, open]);
-  const formats: { key: MovieProjectType | null; label: string }[] = [
-    { key: null, label: 'Tất cả' },
-    ...MOVIE_FORMATS.map((key) => ({ key, label: movieFormatLabel(key) ?? key })),
-  ];
   const tileWidth = Math.floor((Math.min(width, 600) - SIDE * 2 - GAP) / 2);
 
   return (
@@ -50,22 +47,7 @@ export default function ExploreScreen() {
       <PageTitle title="Khám phá" note={open ? undefined : 'Chọn một thể loại để xem các phim trong đó.'} />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
-        <View style={styles.formats} accessibilityRole="radiogroup" accessibilityLabel="Loại phim">
-          {formats.map(({ key, label }) => {
-            const selected = format === key;
-            return (
-              <TouchableOpacity
-                key={label}
-                onPress={() => setFormat(key)}
-                accessibilityRole="radio"
-                accessibilityState={{ selected }}
-                style={[styles.format, { backgroundColor: selected ? colors.ruby : colors.chip }]}
-              >
-                <Text style={[styles.formatText, { color: selected ? colors.white : colors.text }]}>{label}</Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
+        <FormatFilter movies={movies} value={format} onChange={setFormat} />
         {open ? (
           <>
             <TouchableOpacity style={styles.crumb} onPress={() => setOpen(null)} accessibilityLabel="Về danh sách thể loại">

@@ -4,6 +4,7 @@ import type { VideoPlayer } from 'expo-video';
 import { resumePointOf } from '../lib/playback';
 import { playbackService } from '../services/playbackService';
 import type { StreamingSession } from '../types/playback';
+import { seekPlayer } from '../lib/playerControl';
 
 /** The BE expects a beat every 10-15s and closes a silent session, paused or not. */
 const HEARTBEAT_SECONDS = 15;
@@ -84,7 +85,7 @@ export function usePlaybackSession(
   }, [player, sessionId]);
 
   const answerResume = (resume: boolean) => {
-    if (resume && resumeAt !== null) player.currentTime = resumeAt;
+    if (resume && resumeAt !== null) seekPlayer(player, resumeAt);
     setResumeAt(null);
   };
 

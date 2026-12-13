@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { sharedColors } from '../../theme';
 
 interface AiOrbProps {
   size?: 'xs' | 'sm' | 'md' | 'lg';
@@ -29,7 +30,7 @@ export const AiOrb: React.FC<AiOrbProps> = ({ size = 'sm' }) => {
       ]}
     >
       <LinearGradient
-        colors={['#8B5CF6', '#EC4899', '#F59E0B']}
+        colors={sharedColors.aiGradient}
         start={{ x: 0.15, y: 0.1 }}
         end={{ x: 0.9, y: 0.95 }}
         style={[
@@ -69,7 +70,7 @@ const styles = StyleSheet.create({
   core: {
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#EC4899',
+    shadowColor: sharedColors.aiGlow,
     shadowOpacity: 0.45,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 3 },

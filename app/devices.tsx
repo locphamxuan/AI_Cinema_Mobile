@@ -5,7 +5,7 @@ import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { ScreenHeader } from '../src/components/common/ScreenHeader';
 import { deviceService } from '../src/services/deviceService';
-import { deviceIcon, lastSeenLabel } from '../src/lib/device';
+import { deviceIcon } from '../src/lib/device';
 import { clock } from '../src/lib/vtt';
 import { useSessionStore } from '../src/store';
 import { useTheme } from '../src/theme';
@@ -142,7 +142,6 @@ export default function DevicesScreen() {
                       <Text style={[styles.badge, { color: colors.ruby, backgroundColor: colors.rubySoft }]}>Máy này</Text>
                     ) : null}
                   </View>
-                  <Text style={[styles.meta, { color: colors.textMuted }]}>Xem lần cuối: {lastSeenLabel(device.lastSeenAt)}</Text>
                 </View>
                 <TouchableOpacity
                   style={[styles.action, { borderColor: colors.border }]}

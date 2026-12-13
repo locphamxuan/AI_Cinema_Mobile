@@ -43,7 +43,6 @@ describe('supportService (real AI Customer Support on the BE)', () => {
         conversation,
         memberMessage: { id: 'm1', senderType: 'MEMBER', content: 'Phim hot?', createdAt: 'x' },
         aiMessage: { id: 'm2', senderType: 'AI_CHATBOT', content: 'Top 1 là Phim A.', createdAt: 'x' },
-        systemMessage: null,
         quickReplies: [],
       }),
     );
@@ -73,7 +72,6 @@ describe('supportService (real AI Customer Support on the BE)', () => {
         conversation,
         memberMessage: { id: 'm1', senderType: 'MEMBER', content: 'x', createdAt: 'x' },
         aiMessage: null,
-        systemMessage: null,
         quickReplies: ['REQUEST_STAFF', 'CONFIRM_RESOLVED', 'UNKNOWN'],
       }),
     );
