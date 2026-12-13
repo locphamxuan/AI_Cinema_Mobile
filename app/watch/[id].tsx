@@ -15,7 +15,7 @@ import type { StreamingSession } from '../../src/types/playback';
 import { episodeLabel, namedTitle } from '../../src/lib/episodeLabel';
 import { UnlockEpisodeModal } from '../../src/components/player/UnlockEpisodeModal';
 import { EpisodePlayer } from '../../src/components/player/EpisodePlayer';
-import { trackFor } from '../../src/components/movie/SubtitleChips';
+import { trackFor } from '../../src/lib/subtitles';
 import { EpisodeList } from '../../src/components/movie/EpisodeList';
 import { MovieSection } from '../../src/components/movie/MovieSection';
 import { useAfterWatching } from '../../src/hooks/useAfterWatching';
@@ -30,7 +30,7 @@ import { styles } from '../../src/styles/screens/watch/id.styles';
 const DEVICE_LIMITS = new Set(['DEVICE_LIMIT_REACHED', 'CONCURRENT_LIMIT_REACHED']);
 
 export default function WatchScreen() {
-  const { id, episodeId, subtitles } = useLocalSearchParams<{ id: string; episodeId?: string; subtitles?: 'off' }>();
+  const { id, episodeId } = useLocalSearchParams<{ id: string; episodeId?: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
@@ -42,7 +42,7 @@ export default function WatchScreen() {
   const { movie, loading, error: loadError, retry } = useMovieWithEpisodes(id, (loaded) =>
     setActiveEpisode(loaded.episodes.find((ep) => ep.id === episodeId) || loaded.episodes[0] || null),
   );
-  const [subtitlesOn, setSubtitlesOn] = useState(subtitles !== 'off');
+  const [subtitlesOn, setSubtitlesOn] = useState(true);
   const [chosenTrack, setChosenTrack] = useState<string | null>(null);
   const [session, setSession] = useState<StreamingSession | null>(null);
   // Leaving the player (another screen, background) frees the stream slot at once.

@@ -15,7 +15,6 @@ import { movieFormatLabel } from '../../src/lib/movieFormat';
 import { playButtonLabel } from '../../src/lib/episodeLabel';
 import { AIComplianceModal } from '../../src/components/player/AIComplianceModal';
 import { UnlockEpisodeModal } from '../../src/components/player/UnlockEpisodeModal';
-import { SubtitleChips, trackFor } from '../../src/components/movie/SubtitleChips';
 import { EpisodeList } from '../../src/components/movie/EpisodeList';
 import { MovieSection } from '../../src/components/movie/MovieSection';
 import { recommendationService } from '../../src/services/recommendationService';
@@ -38,8 +37,6 @@ export default function MovieDetailScreen() {
   const history = useWatchHistory(isAuthenticated);
 
   const { movie, loading, error: loadError, retry } = useMovieWithEpisodes(id);
-  const [subtitlesOn, setSubtitlesOn] = useState(true);
-  const [chosenTrack, setChosenTrack] = useState<string | null>(null);
   const [synopsisOpen, setSynopsisOpen] = useState(false);
   const [aiInfoOpen, setAiInfoOpen] = useState(false);
   const [engagement] = useMovieEngagement(id);
@@ -48,9 +45,8 @@ export default function MovieDetailScreen() {
   // Released episodes only; a movie with none says so instead of showing placeholders.
   const episodes: Episode[] = movie?.episodes ?? [];
 
-  // The watch screen starts with the subtitles chosen here (on or off).
   const watch = (ep: Episode) =>
-    router.push({ pathname: '/watch/[id]', params: { id, episodeId: ep.id, ...(subtitlesOn ? {} : { subtitles: 'off' }) } });
+    router.push({ pathname: '/watch/[id]', params: { id, episodeId: ep.id } });
   // Every episode is opened through the BE access decision (free starter, plan, purchase).
   const gate = useEpisodeGate(watch);
   const handleSelectEpisode = (ep: Episode) => void gate.open(ep);
@@ -140,16 +136,6 @@ export default function MovieDetailScreen() {
             <Ionicons name="information-circle-outline" size={16} color={colors.textMuted} />
           </TouchableOpacity>
         </View>
-
-        {/* The subtitle choice carries over to the player. */}
-        <SubtitleChips
-          tracks={episodes[0]?.subtitles ?? []}
-          trackId={trackFor(subtitlesOn, episodes[0]?.subtitles ?? [], chosenTrack)}
-          onChange={(trackId) => {
-            setSubtitlesOn(trackId !== null);
-            if (trackId) setChosenTrack(trackId);
-          }}
-        />
 
         {loadError ? (
           <LoadError message={loadError} onRetry={retry} />
