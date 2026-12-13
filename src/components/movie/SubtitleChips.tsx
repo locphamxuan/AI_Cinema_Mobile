@@ -3,10 +3,6 @@ import type { SubtitleTrack } from '../../types/movie';
 import { useTheme } from '../../theme';
 import { styles } from '../../styles/components/movie/SubtitleChips.styles';
 
-const LANGUAGE_NAME: Record<string, string> = { vi: 'Tiếng Việt', en: 'Tiếng Anh', zh: 'Tiếng Trung', ko: 'Tiếng Hàn', ja: 'Tiếng Nhật' };
-
-export const languageName = (code: string) => LANGUAGE_NAME[code] ?? code;
-
 /** The subtitle track that plays: none when the member turned subtitles off, else the one chosen, the default, or the first. */
 export function trackFor(subtitlesOn: boolean, tracks: SubtitleTrack[], chosen: string | null): string | null {
   if (!subtitlesOn || tracks.length === 0) return null;
