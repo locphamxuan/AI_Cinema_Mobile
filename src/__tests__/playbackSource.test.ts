@@ -10,6 +10,9 @@ jest.mock('../lib/storage', () => ({
 }));
 jest.mock('expo-constants', () => ({ __esModule: true, default: { deviceName: 'Pixel' } }));
 
+/** A fresh copy of the module after `jest.resetModules()`, typed (no bare `require`). */
+const loadDevice = () => jest.requireActual<typeof import('../lib/device')>('../lib/device');
+
 describe('playbackSource (stream URLs are bound to this device)', () => {
   beforeEach(() => {
     jest.resetModules();
@@ -17,13 +20,13 @@ describe('playbackSource (stream URLs are bound to this device)', () => {
   });
 
   it('loads a stream with no header until the device key is known', () => {
-    const { playbackSource } = require('../lib/device') as typeof import('../lib/device');
+    const { playbackSource } = loadDevice();
     expect(playbackSource('https://api/x.m3u8')).toEqual({ uri: 'https://api/x.m3u8' });
   });
 
   it("sends this install's X-Device-Id with every stream once the API client has read it", async () => {
     mockSaved.value = '9b2f4c1e-0000-4000-8000-00000000000d';
-    const device = require('../lib/device') as typeof import('../lib/device');
+    const device = loadDevice();
     await expect(device.deviceKey()).resolves.toBe(mockSaved.value);
     expect(device.playbackSource('https://api/x.m3u8')).toEqual({
       uri: 'https://api/x.m3u8',
@@ -32,7 +35,7 @@ describe('playbackSource (stream URLs are bound to this device)', () => {
   });
 
   it('creates and keeps one key for the install', async () => {
-    const device = require('../lib/device') as typeof import('../lib/device');
+    const device = loadDevice();
     const first = await device.deviceKey();
     expect(first).toMatch(/^[0-9a-f-]{36}$/);
     await expect(device.deviceKey()).resolves.toBe(first);

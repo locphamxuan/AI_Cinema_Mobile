@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import type { VideoPlayer } from 'expo-video';
+import { hideEmbeddedSubtitles } from '../lib/playerControl';
 
 /**
  * A film muxed with subtitle tracks (`mov_text`) makes the native player draw its own line, which the app's
@@ -8,9 +9,7 @@ import type { VideoPlayer } from 'expo-video';
  */
 export function useAppSubtitlesOnly(player: VideoPlayer) {
   useEffect(() => {
-    const hideEmbedded = () => {
-      if (player.subtitleTrack) player.subtitleTrack = null;
-    };
+    const hideEmbedded = () => hideEmbeddedSubtitles(player);
     hideEmbedded();
     const subs = [
       player.addListener('sourceLoad', hideEmbedded),

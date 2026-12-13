@@ -23,6 +23,7 @@ import { ResumePrompt } from './PlaybackOverlays';
 import { NetworkOverlay } from './NetworkOverlay';
 import { playbackSource } from '../../lib/device';
 import { styles } from '../../styles/components/player/EpisodePlayer.styles';
+import { seekPlayer, setPlayerRate } from '../../lib/playerControl';
 const HIDE_CONTROLS_MS = 3000;
 
 interface EpisodePlayerProps {
@@ -124,7 +125,7 @@ function StreamPlayer(props: StreamPlayerProps) {
   };
   const seekTo = (seconds: number) => {
     const target = seekTarget(seconds, duration);
-    if (target !== null) player.currentTime = target;
+    if (target !== null) seekPlayer(player, target);
   };
 
   const stage = (
@@ -179,7 +180,7 @@ function StreamPlayer(props: StreamPlayerProps) {
         rate={rate}
         onRateChange={(r) => {
           setRate(r);
-          player.playbackRate = r;
+          setPlayerRate(player, r);
         }}
         quality={stream.options.length > 1 ? { options: stream.options, value: quality, onChange: setQuality } : undefined}
       />
