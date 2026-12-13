@@ -15,6 +15,10 @@ describe('member notification routing', () => {
       path: '/movie/m-1',
     });
     expect(notificationTarget({ type: 'DEVICE_REMOVED_BY_ADMIN', link: '/devices' })).toEqual({ kind: 'screen', path: '/devices' });
+    // 13/12/2026: friend requests and their answer open the friends screen.
+    expect(notificationTarget({ type: 'FRIEND_REQUEST', link: '/friends' })).toEqual({ kind: 'screen', path: '/friends' });
+    expect(notificationTarget({ type: 'FRIEND_ACCEPTED', link: '/friends' })).toEqual({ kind: 'screen', path: '/friends' });
+    expect(notificationTarget({ type: 'SUB_RENEWAL_REMINDER', link: '/membership' })).toEqual({ kind: 'screen', path: '/vip' });
     // A film taken off the platform has no screen left to open.
     expect(notificationTarget({ type: 'MOVIE_REMOVED', link: '/movie/m-1' })).toBeNull();
   });
@@ -26,6 +30,9 @@ describe('member notification routing', () => {
       'SUBSCRIPTION_CANCELLED',
       'REWARD_SPIN_WON',
       'ROOM_INVITE',
+      'FRIEND_REQUEST',
+      'FRIEND_ACCEPTED',
+      'SUB_RENEWAL_REMINDER',
       'SUPPORT_CASE_CLOSED',
       'EPISODE_UNDER_MAINTENANCE',
       'EPISODE_BACK',
@@ -41,5 +48,7 @@ describe('member notification routing', () => {
     expect(notificationIcon('ROOM_INVITE')).toBe('people-outline');
     expect(notificationIcon('SUPPORT_CASE_CLOSED')).toBe('chatbubbles-outline');
     expect(notificationIcon('STREAM_ENDED_BY_ADMIN')).toBe('phone-portrait-outline');
+    expect(notificationIcon('FRIEND_REQUEST')).toBe('person-add-outline');
+    expect(notificationIcon('SUB_RENEWAL_REMINDER')).toBe('alarm-outline');
   });
 });
