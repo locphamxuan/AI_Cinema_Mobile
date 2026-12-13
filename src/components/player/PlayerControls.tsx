@@ -4,6 +4,7 @@ import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { barRatio } from '../../lib/seek';
 import { clock } from '../../lib/vtt';
 import { styles } from '../../styles/components/player/PlayerControls.styles';
+import { sharedColors } from '../../theme';
 
 
 const SEEK_SECONDS = 10;
@@ -43,13 +44,13 @@ export function PlayerControls(props: PlayerControlsProps) {
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
       <View style={styles.center} pointerEvents="box-none">
         <TouchableOpacity style={styles.seekBtn} onPress={() => onSeekBy(-SEEK_SECONDS)} accessibilityLabel="Lùi 10 giây">
-          <MaterialIcons name="replay-10" size={30} color="#FFFFFF" />
+          <MaterialIcons name="replay-10" size={30} color={sharedColors.white} />
         </TouchableOpacity>
         <TouchableOpacity style={styles.playBtn} onPress={onTogglePlay} accessibilityLabel={playing ? 'Tạm dừng' : 'Phát'}>
-          <Ionicons name={playing ? 'pause' : 'play'} size={30} color="#FFFFFF" />
+          <Ionicons name={playing ? 'pause' : 'play'} size={30} color={sharedColors.white} />
         </TouchableOpacity>
         <TouchableOpacity style={styles.seekBtn} onPress={() => onSeekBy(SEEK_SECONDS)} accessibilityLabel="Tua tới 10 giây">
-          <MaterialIcons name="forward-10" size={30} color="#FFFFFF" />
+          <MaterialIcons name="forward-10" size={30} color={sharedColors.white} />
         </TouchableOpacity>
       </View>
 
@@ -70,11 +71,11 @@ export function PlayerControls(props: PlayerControlsProps) {
           </View>
         </TouchableOpacity>
         <TouchableOpacity onPress={onSettings} style={styles.iconBtn} accessibilityLabel="Cài đặt">
-          <Ionicons name="settings-outline" size={18} color="#FFFFFF" />
+          <Ionicons name="settings-outline" size={18} color={sharedColors.white} />
           {rate !== 1 && <Text style={styles.rateTag}>{rate}x</Text>}
         </TouchableOpacity>
         <TouchableOpacity onPress={onToggleFullscreen} style={styles.iconBtn} accessibilityLabel={fullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}>
-          <Ionicons name={fullscreen ? 'contract' : 'expand'} size={18} color="#FFFFFF" />
+          <Ionicons name={fullscreen ? 'contract' : 'expand'} size={18} color={sharedColors.white} />
         </TouchableOpacity>
       </View>
     </View>

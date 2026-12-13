@@ -166,14 +166,14 @@ export default function MovieDetailScreen() {
 
       <View style={[styles.topBar, { top: Math.max(insets.top, 10) }]} pointerEvents="box-none">
         <TouchableOpacity style={[styles.round, { backgroundColor: colors.scrim }]} onPress={() => router.back()} accessibilityLabel="Quay lại">
-          <Ionicons name="chevron-back" size={22} color="#FFFFFF" />
+          <Ionicons name="chevron-back" size={22} color={colors.white} />
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.round, { backgroundColor: colors.scrim }]}
           onPress={() => void Share.share({ message: `Xem "${movie.title}" trên AI Cinema` })}
           accessibilityLabel="Chia sẻ"
         >
-          <Ionicons name="share-outline" size={20} color="#FFFFFF" />
+          <Ionicons name="share-outline" size={20} color={colors.white} />
         </TouchableOpacity>
       </View>
 

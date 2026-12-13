@@ -62,7 +62,7 @@ export function CinemaTabBar({ state, emitter, navigateToTab }: TabBarProps) {
             <Ionicons
               name={focused ? item.activeIcon : item.icon}
               size={22}
-              color={focused ? '#FFFFFF' : colors.tabBarInactive}
+              color={focused ? colors.white : colors.tabBarInactive}
             />
           </Pressable>
         );

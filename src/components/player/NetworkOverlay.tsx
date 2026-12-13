@@ -1,6 +1,7 @@
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { styles } from '../../styles/components/player/NetworkOverlay.styles';
 import type { PlayerHealth } from '../../hooks/usePlayerHealth';
+import { sharedColors } from '../../theme';
 
 /** What a weak network does to the picture: loading, a lost stream with "Thử lại", or the fallback to auto. */
 export function NetworkOverlay({ health }: { health: PlayerHealth }) {
@@ -18,7 +19,7 @@ export function NetworkOverlay({ health }: { health: PlayerHealth }) {
     <>
       {health.buffering ? (
         <View style={styles.center} pointerEvents="none" testID="network-buffering">
-          <ActivityIndicator size="large" color="#FFFFFF" />
+          <ActivityIndicator size="large" color={sharedColors.white} />
         </View>
       ) : null}
       {health.downgraded ? (

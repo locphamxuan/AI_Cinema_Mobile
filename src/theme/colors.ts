@@ -1,7 +1,8 @@
 // MultiShorts' look, made our own: a plum-black screen (the wine tint at the top of MultiShorts
 // carried through the whole page instead of a neutral #111), one pink accent for what is active
 // or pressable, orange tag text, a green "Mới" badge and gold for Coin.
-const sharedColors = {
+/** Colours that do not change with the theme: brand accents and what is drawn over video or pictures. */
+export const sharedColors = {
   // `ruby` is the app-wide accent token; it is MultiShorts pink, not red.
   ruby: '#FF3D7F',
   rubyDark: '#E0245E',
@@ -25,6 +26,10 @@ const sharedColors = {
   dangerSoft: 'rgba(255, 90, 95, 0.12)',
   white: '#FFFFFF',
   black: '#000000',
+  /** The AI assistant: its message edge, its orb gradient and glow. */
+  aiAccent: '#8B6CFF',
+  aiGradient: ['#8B5CF6', '#EC4899', '#F59E0B'] as [string, string, string],
+  aiGlow: '#EC4899',
   /** Over pictures and video, whatever the theme. */
   scrim: 'rgba(12, 6, 9, 0.72)',
 };

@@ -58,7 +58,7 @@ function RoomLobby({ room, episode }: { room: WatchRoom; episode: PickedEpisode 
         onPress={() => router.replace(`/watch-party/${room.id}` as Href)}
         accessibilityLabel="Vào phòng xem"
       >
-        <Ionicons name="play" size={18} color="#fff" />
+        <Ionicons name="play" size={18} color={colors.white} />
         <Text style={styles.buttonText}>Vào phòng xem</Text>
       </TouchableOpacity>
     </>
@@ -193,7 +193,7 @@ export default function CreateWatchPartyScreen() {
               onPress={() => void create()}
               accessibilityLabel="Tạo phòng"
             >
-              <Ionicons name="add-circle-outline" size={18} color="#fff" />
+              <Ionicons name="add-circle-outline" size={18} color={colors.white} />
               <Text style={styles.buttonText}>{busy ? 'Đang tạo phòng…' : 'Tạo phòng'}</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => router.push('/watch-party/join' as Href)} accessibilityLabel="Nhập mã phòng">

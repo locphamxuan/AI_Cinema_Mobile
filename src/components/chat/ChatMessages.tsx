@@ -6,6 +6,7 @@ import type { ThemeColors } from '../../theme';
 import type { SupportMessage } from '../../types/support';
 import { styles } from '../../styles/components/chat/ChatModal.styles';
 import { AiOrb } from './AiOrb';
+import { sharedColors } from '../../theme';
 
 interface ChatMessagesProps {
   messages: SupportMessage[];
@@ -88,7 +89,7 @@ export const ChatMessages: React.FC<ChatMessagesProps> = ({ messages, colors, is
         );
       }
       const staff = msg.senderType === 'STAFF';
-      const edge = staff ? colors.coin : '#8B6CFF';
+      const edge = staff ? colors.coin : sharedColors.aiAccent;
       return (
         <View key={msg.id} style={styles.assistantWrap}>
           <View style={styles.senderRow}>
@@ -120,7 +121,7 @@ export const ChatMessages: React.FC<ChatMessagesProps> = ({ messages, colors, is
           <AiOrb size="xs" />
           <Text style={[styles.senderName, { color: colors.textMuted }]}>Trợ lý AI đang trả lời</Text>
         </View>
-        <View style={[styles.bubble, styles.bubbleAssistant, styles.typingBubble, { backgroundColor: isDark ? colors.cardAlt : colors.card, borderColor: colors.border, borderLeftColor: '#8B6CFF' }]}>
+        <View style={[styles.bubble, styles.bubbleAssistant, styles.typingBubble, { backgroundColor: isDark ? colors.cardAlt : colors.card, borderColor: colors.border, borderLeftColor: sharedColors.aiAccent }]}>
           <TypingDots color={colors.textSecondary} />
         </View>
       </View>

@@ -23,6 +23,7 @@ import { styles } from '../../styles/components/player/EpisodePlayer.styles';
 import { playbackSource } from '../../lib/device';
 import { styles as party } from '../../styles/components/watchParty/PartyPlayer.styles';
 import { seekPlayer, setPlayerRate } from '../../lib/playerControl';
+import { sharedColors } from '../../theme';
 
 /** How far a member may drift from the Host before jumping to the Host's position (seconds). */
 const DRIFT_TOLERANCE_S = 2;
@@ -171,15 +172,15 @@ export function PartyPlayer(props: PartyPlayerProps) {
             <FollowProgress currentTime={currentTime} duration={duration} />
             <View style={party.memberRow}>
               <View style={party.followPill}>
-                <Ionicons name="people" size={13} color="#fff" />
+                <Ionicons name="people" size={13} color={sharedColors.white} />
                 <Text style={party.followText}>Đang xem theo chủ phòng</Text>
               </View>
               <View style={party.memberActions}>
                 <TouchableOpacity onPress={() => setSettings(true)} accessibilityLabel="Phụ đề và chất lượng" hitSlop={8}>
-                  <Ionicons name="settings-outline" size={20} color="#fff" />
+                  <Ionicons name="settings-outline" size={20} color={sharedColors.white} />
                 </TouchableOpacity>
                 <TouchableOpacity onPress={toggleFullscreen} accessibilityLabel="Toàn màn hình" hitSlop={8}>
-                  <Ionicons name={fullscreen ? 'contract' : 'expand'} size={20} color="#fff" />
+                  <Ionicons name={fullscreen ? 'contract' : 'expand'} size={20} color={sharedColors.white} />
                 </TouchableOpacity>
               </View>
             </View>

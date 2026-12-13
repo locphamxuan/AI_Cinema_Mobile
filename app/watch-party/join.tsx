@@ -77,7 +77,7 @@ export default function JoinWatchPartyScreen() {
             disabled={!ready}
             onPress={() => void join()}
           >
-            <Ionicons name="enter-outline" size={18} color="#fff" />
+            <Ionicons name="enter-outline" size={18} color={colors.white} />
             <Text style={styles.buttonText}>{busy ? 'Đang vào phòng…' : 'Vào phòng'}</Text>
           </TouchableOpacity>
         </View>

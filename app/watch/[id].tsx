@@ -166,7 +166,7 @@ export default function WatchScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View style={{ height: Math.max(insets.top, 10), backgroundColor: '#000000' }} />
+      <View style={{ height: Math.max(insets.top, 10), backgroundColor: colors.black }} />
       <EpisodePlayer
         streamUrl={playing?.stream.masterUrl ?? ''}
         session={playing}

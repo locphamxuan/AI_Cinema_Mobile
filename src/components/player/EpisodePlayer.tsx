@@ -24,6 +24,7 @@ import { NetworkOverlay } from './NetworkOverlay';
 import { playbackSource } from '../../lib/device';
 import { styles } from '../../styles/components/player/EpisodePlayer.styles';
 import { seekPlayer, setPlayerRate } from '../../lib/playerControl';
+import { sharedColors } from '../../theme';
 const HIDE_CONTROLS_MS = 3000;
 
 interface EpisodePlayerProps {
@@ -226,7 +227,7 @@ export function EpisodePlayer({
       {posterUrl ? <Image source={{ uri: posterUrl }} style={styles.fill} resizeMode="cover" /> : null}
       <View style={styles.posterShade}>
         <TouchableOpacity style={styles.playBtn} onPress={onRequestPlay} activeOpacity={0.8} disabled={checking} accessibilityLabel="Phát tập">
-          {checking ? <ActivityIndicator color="#FFFFFF" /> : <Ionicons name="play" size={32} color="#FFFFFF" />}
+          {checking ? <ActivityIndicator color={sharedColors.white} /> : <Ionicons name="play" size={32} color={sharedColors.white} />}
         </TouchableOpacity>
       </View>
       <AiLabelOverlay text={aiLabel} />
