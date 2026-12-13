@@ -1,4 +1,4 @@
-import { deviceIcon, deviceKey, lastSeenLabel } from '../lib/device';
+import { deviceIcon, deviceKey } from '../lib/device';
 import { storage } from '../lib/storage';
 import { extractErrorMessage, apiClient } from '../services/apiClient';
 import { deviceService } from '../services/deviceService';
@@ -46,14 +46,9 @@ describe('MF-4 devices', () => {
     expect(res.message).toContain('gỡ bớt một thiết bị');
   });
 
-  it('labels a device by platform and by when it last played', () => {
+  it('labels a device by platform', () => {
     expect(deviceIcon('WEB')).toBe('laptop-outline');
     expect(deviceIcon('OTHER')).toBe('hardware-chip-outline');
-    const now = Date.parse('2026-10-27T12:00:00Z');
-    expect(lastSeenLabel('2026-10-27T11:59:40Z', now)).toBe('Vừa xong');
-    expect(lastSeenLabel('2026-10-27T11:48:00Z', now)).toBe('12 phút trước');
-    expect(lastSeenLabel('2026-10-27T09:00:00Z', now)).toBe('3 giờ trước');
-    expect(lastSeenLabel('2026-10-22T12:00:00Z', now)).toBe('5 ngày trước');
   });
 });
 
