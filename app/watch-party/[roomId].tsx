@@ -7,7 +7,7 @@ import { PartyPlayer } from '../../src/components/watchParty/PartyPlayer';
 import { RoomChat } from '../../src/components/watchParty/RoomChat';
 import { useWatchRoomSocket } from '../../src/hooks/useWatchRoomSocket';
 import { useAfterWatching } from '../../src/hooks/useAfterWatching';
-import { RecommendationRail } from '../../src/components/movie/RecommendationRail';
+import { MovieSection } from '../../src/components/movie/MovieSection';
 import { LoadError } from '../../src/components/common/LoadError';
 import { showDialog } from '../../src/lib/dialog';
 import { useRoomExit } from '../../src/hooks/useRoomExit';
@@ -236,7 +236,7 @@ export default function WatchPartyScreen() {
           <Text style={[styles.notice, { color: colors.text, backgroundColor: colors.rubySoft }]}>{live.notice}</Text>
         ) : null}
 
-        <RecommendationRail
+        <MovieSection
           title="Đề xuất cho bạn"
           caption="Theo những phim bạn hay xem, sau khi cả phòng xem hết phim này"
           movies={after.movies}

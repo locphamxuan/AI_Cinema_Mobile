@@ -17,7 +17,7 @@ import { AIComplianceModal } from '../../src/components/player/AIComplianceModal
 import { UnlockEpisodeModal } from '../../src/components/player/UnlockEpisodeModal';
 import { SubtitleChips, trackFor } from '../../src/components/movie/SubtitleChips';
 import { EpisodeList } from '../../src/components/movie/EpisodeList';
-import { RecommendationRail } from '../../src/components/movie/RecommendationRail';
+import { MovieSection } from '../../src/components/movie/MovieSection';
 import { recommendationService } from '../../src/services/recommendationService';
 import { LikeButton, compactCount, useMovieEngagement } from '../../src/components/movie/LikeButton';
 import { SaveButton } from '../../src/components/movie/SaveButton';
@@ -156,7 +156,7 @@ export default function MovieDetailScreen() {
         ) : (
           <EpisodeList episodes={episodes} projectType={movie.projectType} isVIPMode={isVIPMode} posterUrl={movie.posterUrl} onSelect={handleSelectEpisode} />
         )}
-        <RecommendationRail
+        <MovieSection
           title="Phim tương tự"
           caption="Chọn theo thể loại của phim này"
           movies={similar}

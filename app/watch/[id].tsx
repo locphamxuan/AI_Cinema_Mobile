@@ -17,7 +17,7 @@ import { UnlockEpisodeModal } from '../../src/components/player/UnlockEpisodeMod
 import { EpisodePlayer } from '../../src/components/player/EpisodePlayer';
 import { SubtitleChips, trackFor } from '../../src/components/movie/SubtitleChips';
 import { EpisodeList } from '../../src/components/movie/EpisodeList';
-import { RecommendationRail } from '../../src/components/movie/RecommendationRail';
+import { MovieSection } from '../../src/components/movie/MovieSection';
 import { useAfterWatching } from '../../src/hooks/useAfterWatching';
 import { useReleaseWhenAway } from '../../src/hooks/useReleaseWhenAway';
 import { LikeButton, compactCount, useMovieEngagement } from '../../src/components/movie/LikeButton';
@@ -187,7 +187,7 @@ export default function WatchScreen() {
       />
 
       <ScrollView ref={scrollViewRef} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 + insets.bottom }}>
-        <RecommendationRail
+        <MovieSection
           title="Đề xuất cho bạn"
           caption={`Vì bạn vừa xem hết "${movie.title}"`}
           movies={after.movies}

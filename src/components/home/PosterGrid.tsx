@@ -1,23 +1,22 @@
 import React from 'react';
-import { View, Text, Image, TouchableOpacity, useWindowDimensions } from 'react-native';
+import { View, Text, Image, TouchableOpacity } from 'react-native';
 import { useTheme } from '../../theme';
 import type { Movie } from '../../types/movie';
-import { GRID_GAP as GAP, GRID_SIDE as SIDE } from '../../styles/layout';
+import { useGridCardWidth } from '../../hooks/useGridCardWidth';
 import { styles } from '../../styles/components/home/PosterGrid.styles';
-
-const COLUMNS = 3;
 
 interface PosterGridProps {
   movies: Movie[];
   onMoviePress: (movie: Movie) => void;
 }
 
-/** Three posters a row, each with its title and up to two genre tags (the first in orange). */
+/**
+ * Three posters a row, each with its title and up to two genre tags (the first in orange). A card of "Đang xem dở"
+ * says under its title where the member stopped.
+ */
 export const PosterGrid: React.FC<PosterGridProps> = ({ movies, onMoviePress }) => {
   const { colors } = useTheme();
-  const { width } = useWindowDimensions();
-  const inner = Math.min(width, 600) - SIDE * 2;
-  const cardWidth = Math.floor((inner - GAP * (COLUMNS - 1)) / COLUMNS);
+  const cardWidth = useGridCardWidth();
 
   return (
     <View style={styles.grid}>
@@ -27,6 +26,7 @@ export const PosterGrid: React.FC<PosterGridProps> = ({ movies, onMoviePress }) 
           activeOpacity={0.88}
           onPress={() => onMoviePress(movie)}
           style={{ width: cardWidth }}
+          accessibilityRole="button"
           accessibilityLabel={movie.title}
         >
           <View style={[styles.poster, { height: Math.round(cardWidth * 1.36), backgroundColor: colors.cardAlt }]}>
@@ -40,6 +40,11 @@ export const PosterGrid: React.FC<PosterGridProps> = ({ movies, onMoviePress }) 
           <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>
             {movie.title}
           </Text>
+          {movie.recommendReason ? (
+            <Text style={[styles.reason, { color: colors.textSecondary }]} numberOfLines={2}>
+              {movie.recommendReason}
+            </Text>
+          ) : null}
           {movie.genre.length > 0 ? (
             <View style={styles.tags}>
               {movie.genre.slice(0, 2).map((name, i) => (
