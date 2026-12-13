@@ -4,7 +4,9 @@ import { textStyle } from '../../../theme';
 /** Colours come from the theme at render time (light and dark), never from here. */
 export const styles = StyleSheet.create({
   container: { flex: 1 },
-  list: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24, gap: 10, flexGrow: 1 },
+  scroller: { flex: 1 },
+  // Room for the floating tab bar.
+  list: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 120, gap: 10, flexGrow: 1 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -26,5 +28,5 @@ export const styles = StyleSheet.create({
   emptyText: { ...textStyle.label, fontSize: 13, textAlign: 'center' },
   retry: { paddingHorizontal: 18, paddingVertical: 9, borderRadius: 999 },
   retryText: { ...textStyle.bodyStrong, fontSize: 13 },
-  loading: { marginTop: 24 },
+  loading: { marginVertical: 24 },
 });
