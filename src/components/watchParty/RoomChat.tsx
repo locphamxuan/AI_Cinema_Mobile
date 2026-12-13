@@ -59,7 +59,7 @@ export function RoomChat({
                       {m.userId === hostId ? ' · Chủ phòng' : ''}
                     </Text>
                   )}
-                  <Text style={[styles.text, { color: mine ? '#FFFFFF' : colors.text }]}>{m.text}</Text>
+                  <Text style={[styles.text, { color: mine ? colors.white : colors.text }]}>{m.text}</Text>
                   <Text style={[styles.time, { color: mine ? 'rgba(255,255,255,0.75)' : colors.textMuted }]}>
                     {timeOf(m.sentAt)}
                   </Text>
@@ -88,7 +88,7 @@ export function RoomChat({
           disabled={!ready}
           accessibilityLabel="Gửi tin nhắn"
         >
-          <Ionicons name="send" size={16} color="#FFFFFF" />
+          <Ionicons name="send" size={16} color={colors.white} />
         </TouchableOpacity>
       </View>
     </View>

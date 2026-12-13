@@ -22,6 +22,8 @@ import { FullscreenStage } from '../player/FullscreenStage';
 import { styles } from '../../styles/components/player/EpisodePlayer.styles';
 import { playbackSource } from '../../lib/device';
 import { styles as party } from '../../styles/components/watchParty/PartyPlayer.styles';
+import { seekPlayer, setPlayerRate } from '../../lib/playerControl';
+import { sharedColors } from '../../theme';
 
 /** How far a member may drift from the Host before jumping to the Host's position (seconds). */
 const DRIFT_TOLERANCE_S = 2;
@@ -95,14 +97,14 @@ export function PartyPlayer(props: PartyPlayerProps) {
 
   // Everyone plays at the room speed, so nobody drifts away from the Host.
   useEffect(() => {
-    player.playbackRate = rate;
+    setPlayerRate(player, rate);
   }, [player, rate]);
 
   // Members follow the Host: jump when drifting, mirror play / pause.
   useEffect(() => {
     if (isHost || !sync) return;
     const target = syncTarget(sync);
-    if (target !== null && Math.abs(player.currentTime - target) > DRIFT_TOLERANCE_S) player.currentTime = target;
+    if (target !== null && Math.abs(player.currentTime - target) > DRIFT_TOLERANCE_S) seekPlayer(player, target);
     if (sync.state === 'PLAYING') player.play();
     else player.pause();
   }, [sync, isHost, player]);
@@ -122,7 +124,7 @@ export function PartyPlayer(props: PartyPlayerProps) {
   const seekTo = (seconds: number) => {
     const target = seekTarget(seconds, duration);
     if (target === null) return;
-    player.currentTime = target;
+    seekPlayer(player, target);
     onHostAction(playing ? 'PLAYING' : 'PAUSED', target);
   };
   const togglePlay = () => {
@@ -170,15 +172,15 @@ export function PartyPlayer(props: PartyPlayerProps) {
             <FollowProgress currentTime={currentTime} duration={duration} />
             <View style={party.memberRow}>
               <View style={party.followPill}>
-                <Ionicons name="people" size={13} color="#fff" />
+                <Ionicons name="people" size={13} color={sharedColors.white} />
                 <Text style={party.followText}>Đang xem theo chủ phòng</Text>
               </View>
               <View style={party.memberActions}>
                 <TouchableOpacity onPress={() => setSettings(true)} accessibilityLabel="Phụ đề và chất lượng" hitSlop={8}>
-                  <Ionicons name="settings-outline" size={20} color="#fff" />
+                  <Ionicons name="settings-outline" size={20} color={sharedColors.white} />
                 </TouchableOpacity>
                 <TouchableOpacity onPress={toggleFullscreen} accessibilityLabel="Toàn màn hình" hitSlop={8}>
-                  <Ionicons name={fullscreen ? 'contract' : 'expand'} size={20} color="#fff" />
+                  <Ionicons name={fullscreen ? 'contract' : 'expand'} size={20} color={sharedColors.white} />
                 </TouchableOpacity>
               </View>
             </View>

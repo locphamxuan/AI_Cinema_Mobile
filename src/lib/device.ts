@@ -46,13 +46,3 @@ const PLATFORM_ICONS: Record<string, string> = { IOS: 'phone-portrait-outline', 
 export function deviceIcon(platform: string): string {
   return PLATFORM_ICONS[platform] ?? 'hardware-chip-outline';
 }
-
-/** "Vừa xong", "12 phút trước", "3 giờ trước", "5 ngày trước": when a device last played. */
-export function lastSeenLabel(iso: string, now = Date.now()): string {
-  const minutes = Math.max(0, Math.floor((now - new Date(iso).getTime()) / 60_000));
-  if (minutes < 1) return 'Vừa xong';
-  if (minutes < 60) return `${minutes} phút trước`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} giờ trước`;
-  return `${Math.floor(hours / 24)} ngày trước`;
-}

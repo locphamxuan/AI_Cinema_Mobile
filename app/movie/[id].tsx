@@ -15,9 +15,8 @@ import { movieFormatLabel } from '../../src/lib/movieFormat';
 import { playButtonLabel } from '../../src/lib/episodeLabel';
 import { AIComplianceModal } from '../../src/components/player/AIComplianceModal';
 import { UnlockEpisodeModal } from '../../src/components/player/UnlockEpisodeModal';
-import { SubtitleChips, trackFor } from '../../src/components/movie/SubtitleChips';
 import { EpisodeList } from '../../src/components/movie/EpisodeList';
-import { RecommendationRail } from '../../src/components/movie/RecommendationRail';
+import { MovieSection } from '../../src/components/movie/MovieSection';
 import { recommendationService } from '../../src/services/recommendationService';
 import { LikeButton, compactCount, useMovieEngagement } from '../../src/components/movie/LikeButton';
 import { SaveButton } from '../../src/components/movie/SaveButton';
@@ -38,8 +37,6 @@ export default function MovieDetailScreen() {
   const history = useWatchHistory(isAuthenticated);
 
   const { movie, loading, error: loadError, retry } = useMovieWithEpisodes(id);
-  const [subtitlesOn, setSubtitlesOn] = useState(true);
-  const [chosenTrack, setChosenTrack] = useState<string | null>(null);
   const [synopsisOpen, setSynopsisOpen] = useState(false);
   const [aiInfoOpen, setAiInfoOpen] = useState(false);
   const [engagement] = useMovieEngagement(id);
@@ -48,9 +45,8 @@ export default function MovieDetailScreen() {
   // Released episodes only; a movie with none says so instead of showing placeholders.
   const episodes: Episode[] = movie?.episodes ?? [];
 
-  // The watch screen starts with the subtitles chosen here (on or off).
   const watch = (ep: Episode) =>
-    router.push({ pathname: '/watch/[id]', params: { id, episodeId: ep.id, ...(subtitlesOn ? {} : { subtitles: 'off' }) } });
+    router.push({ pathname: '/watch/[id]', params: { id, episodeId: ep.id } });
   // Every episode is opened through the BE access decision (free starter, plan, purchase).
   const gate = useEpisodeGate(watch);
   const handleSelectEpisode = (ep: Episode) => void gate.open(ep);
@@ -141,22 +137,12 @@ export default function MovieDetailScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* The subtitle choice carries over to the player. */}
-        <SubtitleChips
-          tracks={episodes[0]?.subtitles ?? []}
-          trackId={trackFor(subtitlesOn, episodes[0]?.subtitles ?? [], chosenTrack)}
-          onChange={(trackId) => {
-            setSubtitlesOn(trackId !== null);
-            if (trackId) setChosenTrack(trackId);
-          }}
-        />
-
         {loadError ? (
           <LoadError message={loadError} onRetry={retry} />
         ) : (
           <EpisodeList episodes={episodes} projectType={movie.projectType} isVIPMode={isVIPMode} posterUrl={movie.posterUrl} onSelect={handleSelectEpisode} />
         )}
-        <RecommendationRail
+        <MovieSection
           title="Phim tương tự"
           caption="Chọn theo thể loại của phim này"
           movies={similar}
@@ -166,14 +152,14 @@ export default function MovieDetailScreen() {
 
       <View style={[styles.topBar, { top: Math.max(insets.top, 10) }]} pointerEvents="box-none">
         <TouchableOpacity style={[styles.round, { backgroundColor: colors.scrim }]} onPress={() => router.back()} accessibilityLabel="Quay lại">
-          <Ionicons name="chevron-back" size={22} color="#FFFFFF" />
+          <Ionicons name="chevron-back" size={22} color={colors.white} />
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.round, { backgroundColor: colors.scrim }]}
           onPress={() => void Share.share({ message: `Xem "${movie.title}" trên AI Cinema` })}
           accessibilityLabel="Chia sẻ"
         >
-          <Ionicons name="share-outline" size={20} color="#FFFFFF" />
+          <Ionicons name="share-outline" size={20} color={colors.white} />
         </TouchableOpacity>
       </View>
 

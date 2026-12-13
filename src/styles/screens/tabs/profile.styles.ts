@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { fonts, textStyle } from '../../../theme';
+import { GRID_GAP, GRID_SIDE } from '../../layout';
 
 export const styles = StyleSheet.create({
   container: { flex: 1 },
@@ -22,9 +23,8 @@ export const styles = StyleSheet.create({
   block: { gap: 12 },
   blockTitle: { ...textStyle.title, paddingHorizontal: 16 },
   blockEmpty: { ...textStyle.label, paddingHorizontal: 16 },
-  historyRow: { paddingHorizontal: 16, gap: 10 },
-  historyItem: { width: 92 },
-  historyPoster: { width: 92, height: 126, borderRadius: 6 },
+  historyRow: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: GRID_SIDE, columnGap: GRID_GAP, rowGap: 16 },
+  historyPoster: { borderRadius: 6 },
   historyTrack: { position: 'absolute', left: 6, right: 6, bottom: 6, height: 3, borderRadius: 2, overflow: 'hidden' },
   historyFill: { height: 3, borderRadius: 2 },
   historyTitle: { ...textStyle.label, marginTop: 6 },

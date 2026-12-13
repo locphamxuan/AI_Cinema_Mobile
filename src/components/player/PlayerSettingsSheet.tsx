@@ -112,7 +112,7 @@ export function PlayerSettingsSheet(props: PlayerSettingsSheetProps) {
                       accessibilityLabel={`Tốc độ ${r} lần`}
                       accessibilityState={{ selected: on }}
                     >
-                      <Text style={[styles.rateText, { color: on ? '#FFFFFF' : colors.text }]}>
+                      <Text style={[styles.rateText, { color: on ? colors.white : colors.text }]}>
                         {r === 1 ? 'Bình thường' : `${r}x`}
                       </Text>
                     </TouchableOpacity>

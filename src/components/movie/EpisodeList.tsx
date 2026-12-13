@@ -69,7 +69,7 @@ export function EpisodeList({ episodes, projectType, currentId, isVIPMode, poste
                   { backgroundColor: active ? colors.ruby : colors.card, borderColor: active ? colors.ruby : colors.border },
                 ]}
               >
-                <Text style={[styles.seasonChipText, { color: active ? '#FFFFFF' : colors.text }]}>Mùa {season.seasonNumber}</Text>
+                <Text style={[styles.seasonChipText, { color: active ? colors.white : colors.text }]}>Mùa {season.seasonNumber}</Text>
               </TouchableOpacity>
             );
           })}

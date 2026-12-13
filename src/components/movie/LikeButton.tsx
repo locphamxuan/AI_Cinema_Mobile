@@ -2,7 +2,7 @@ import React from 'react';
 import { Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { engagementService, type MovieEngagement } from '../../services/engagementService';
-import { useSessionStore, useUiStore } from '../../store';
+import { readMark, useMovieMarksStore, useSessionStore, useUiStore } from '../../store';
 import { useTheme } from '../../theme';
 import { styles } from '../../styles/components/movie/LikeButton.styles';
 
@@ -13,19 +13,20 @@ export function compactCount(n: number): string {
   return `${k.toFixed(k < 10 ? 1 : 0).replace('.', ',').replace(/,0$/, '')}${n < 1_000_000 ? 'K' : 'M'}`;
 }
 
-/** Hearts and plays of a movie from the BE. */
+/** Hearts and plays of a movie from the BE, shared by every screen that shows it. */
 export function useMovieEngagement(movieId: string | undefined) {
   const isAuthenticated = useSessionStore((s) => s.isAuthenticated);
-  const [data, setData] = React.useState<MovieEngagement | null>(null);
+  const data = useMovieMarksStore((s) => (movieId ? (s.engagement[movieId] ?? null) : null));
+  const setEngagement = useMovieMarksStore((s) => s.setEngagement);
+  const setData = React.useCallback(
+    (value: MovieEngagement) => movieId && setEngagement(movieId, value),
+    [movieId, setEngagement],
+  );
 
   React.useEffect(() => {
     if (!movieId) return;
-    let active = true;
-    void engagementService.summary(movieId).then((res) => active && res.success && setData(res.data));
-    return () => {
-      active = false;
-    };
-  }, [movieId, isAuthenticated]);
+    void readMark(movieId, () => engagementService.summary(movieId), (res) => res.success && setEngagement(movieId, res.data));
+  }, [movieId, isAuthenticated, setEngagement]);
 
   return [data, setData] as const;
 }
@@ -46,7 +47,10 @@ export function LikeButton({ movieId }: { movieId: string }) {
     }
     setBusy(true);
     const res = liked ? await engagementService.unlike(movieId) : await engagementService.like(movieId);
-    if (res.success) setData(res.data);
+    if (res.success) {
+      useMovieMarksStore.getState().markChanged(movieId);
+      setData(res.data);
+    }
     setBusy(false);
   };
 

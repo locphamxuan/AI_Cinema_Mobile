@@ -32,7 +32,7 @@ describe('home feed', () => {
     expect(collectGenres(catalog)).toEqual(['Tình cảm', 'Báo thù', 'Hoạt hình']);
   });
 
-  it('builds a shelf per genre with its size and the first poster found', () => {
+  it('builds a shelf per genre with its size, no poster standing for two genres', () => {
     const withPosters = [
       { ...catalog[0], posterUrl: '' },
       { ...catalog[1], posterUrl: 'b.jpg' },
@@ -41,9 +41,20 @@ describe('home feed', () => {
     expect(genreShelves(withPosters)).toEqual([
       { name: 'Tình cảm', count: 2, cover: 'b.jpg' },
       { name: 'Báo thù', count: 2, cover: 'c.jpg' },
-      { name: 'Hoạt hình', count: 1, cover: 'c.jpg' },
+      { name: 'Hoạt hình', count: 1, cover: '' },
     ]);
     expect(genreShelves([{ ...catalog[0], posterUrl: '' }])[0].cover).toBe('');
+  });
+
+  it('hands a poster over to a genre that has no other one', () => {
+    const shelves = genreShelves([
+      { ...film('x', 2026, ['Hành động', 'Cyberpunk']), posterUrl: 'x.jpg' },
+      { ...film('y', 2026, ['Hành động']), posterUrl: 'y.jpg' },
+    ]);
+    expect(shelves.map((s) => [s.name, s.cover])).toEqual([
+      ['Hành động', 'y.jpg'],
+      ['Cyberpunk', 'x.jpg'],
+    ]);
   });
 
   it('filters by genre, and "Tất cả" keeps everything', () => {

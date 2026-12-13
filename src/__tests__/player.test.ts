@@ -1,6 +1,6 @@
 import { clock, cueAt, parseVtt } from '../lib/vtt';
 import { adaptApiEpisodeToEpisode } from '../lib/apiAdapter';
-import { trackFor, languageName } from '../components/movie/SubtitleChips';
+import { trackFor } from '../lib/subtitles';
 import { compactCount } from '../components/movie/LikeButton';
 import { MEMBER_NOTIFICATION_TABS } from '../lib/notificationTabs';
 import { API_ROUTES } from '../constants/apiRoutes';
@@ -50,7 +50,6 @@ describe('Phụ đề', () => {
     expect(trackFor(true, tracks, 'en')).toBe('en');
     expect(trackFor(true, [tracks[0]], null)).toBe('en');
     expect(trackFor(true, [], null)).toBeNull();
-    expect(languageName('vi')).toBe('Tiếng Việt');
   });
 
   it('keeps the subtitle tracks from the API', () => {

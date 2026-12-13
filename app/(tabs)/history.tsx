@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { ScreenHeader } from '../../src/components/common/ScreenHeader';
@@ -21,10 +21,12 @@ export default function HistoryScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The list tells it reached its end only once: told while a page was loading, the next one follows it.
+  const endReached = useRef(false);
 
   // Page 1 replaces the list (focus, pull to refresh); later pages add older episodes at the bottom.
   const fetchPage = useCallback(
-    async (next: number) => {
+    async function fetchRows(next: number) {
       if (!isAuthenticated) return;
       setLoading(true);
       const res = await playbackService.historyPage(next);
@@ -34,9 +36,13 @@ export default function HistoryScreen() {
         // Owner, 03/12/2026: an episode removed from the platform leaves the history (the BE drops it too).
         const fresh = res.data.data.filter((row) => !row.removed);
         setRows((prev) => (next === 1 ? fresh : [...prev, ...fresh]));
-        setTotalPages(res.data.meta?.totalPages ?? 1);
+        const pages = res.data.meta?.totalPages ?? 1;
+        setTotalPages(pages);
         setPage(next);
         setError(null);
+        const more = endReached.current && next < pages;
+        endReached.current = false;
+        if (more) await fetchRows(next + 1);
       } else {
         setError(res.message || 'Chưa tải được lịch sử xem.');
       }
@@ -45,7 +51,8 @@ export default function HistoryScreen() {
   );
   const load = useCallback(() => fetchPage(1), [fetchPage]);
   const loadMore = () => {
-    if (!loading && !error && page < totalPages) void fetchPage(page + 1);
+    if (loading) endReached.current = true;
+    else if (!error && page < totalPages) void fetchPage(page + 1);
   };
 
   useFocusEffect(
@@ -76,7 +83,8 @@ export default function HistoryScreen() {
   }
 
   const firstLoad = loading && rows.length === 0 && !error;
-  const empty = firstLoad ? undefined : error && rows.length === 0 ? (
+  const spinner = <ActivityIndicator color={colors.ruby} style={styles.loading} accessibilityLabel="Đang tải lịch sử xem" />;
+  const empty = firstLoad ? spinner : error && rows.length === 0 ? (
     <View style={styles.empty}>
       <Text style={[styles.emptyText, { color: colors.textSecondary }]}>{error}</Text>
       <TouchableOpacity style={[styles.retry, { backgroundColor: colors.ruby }]} onPress={() => void load()} accessibilityRole="button">
@@ -103,11 +111,9 @@ export default function HistoryScreen() {
         onEndReached={loadMore}
         onEndReachedThreshold={0.4}
         showsVerticalScrollIndicator={false}
-        style={loading && page === 1 && rows.length > 0 ? { opacity: 0.6 } : undefined}
+        ListFooterComponent={loading && !refreshing && rows.length > 0 ? spinner : undefined}
+        style={styles.scroller}
       />
-      {loading && !refreshing && (
-        <ActivityIndicator color={colors.ruby} style={styles.loading} accessibilityLabel="Đang tải lịch sử xem" />
-      )}
     </View>
   );
 }

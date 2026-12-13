@@ -231,9 +231,6 @@ export default function VipScreen() {
 
             {/* The plans the Admin has on sale, to read: one plan runs at a time (SUBSCRIPTION_EXISTS). */}
             <Text style={[styles.section, { color: colors.text }]}>Các gói đang mở bán</Text>
-            <Text style={[styles.window, { color: colors.textSecondary }]}>
-              Mỗi lúc chỉ dùng một gói. Muốn đổi gói, tắt tự gia hạn: khi gói hiện tại hết kỳ, bạn đăng ký được gói khác tại đây.
-            </Text>
             {plansState}
             {plans?.map((plan) => <PlanCard key={plan.id} plan={plan} current={plan.id === open.plan.id} />)}
           </>
