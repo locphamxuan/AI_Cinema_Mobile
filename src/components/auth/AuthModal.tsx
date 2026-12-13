@@ -9,12 +9,11 @@ import { forgetRememberedEmail, readRememberedEmail, rememberEmail } from '../..
 import { PASSWORD_HINT, authFormError, normalizeDateOfBirth } from '../../lib/authForm';
 import { Button } from '../common/Button';
 import { AgeConfirmModal } from './AgeConfirmModal';
+import { DateOfBirthFields, type DateOfBirthValue } from './DateOfBirthFields';
 import { ForgotPasswordView } from './ForgotPasswordView';
 import { GoogleSignInSection } from './GoogleSignInSection';
 import { styles } from '../../styles/components/auth/AuthModal.styles';
 import { EDGE_TO_EDGE, KEYBOARD_BEHAVIOR } from '../../lib/keyboard';
-
-const digitsOnly = (value: string, maxLen: number) => value.replace(/\D/g, '').slice(0, maxLen);
 
 export const AuthModal: React.FC = () => {
   const insets = useSafeAreaInsets();
@@ -29,9 +28,8 @@ export const AuthModal: React.FC = () => {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [name, setName] = useState('');
-  const [dobDay, setDobDay] = useState('');
-  const [dobMonth, setDobMonth] = useState('');
-  const [dobYear, setDobYear] = useState('');
+  const [dob, setDob] = useState<DateOfBirthValue>({ day: '', month: '', year: '' });
+  const { day: dobDay, month: dobMonth, year: dobYear } = dob;
   const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [hasSavedEmail, setHasSavedEmail] = useState(false);
@@ -39,9 +37,6 @@ export const AuthModal: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [ageModalOpen, setAgeModalOpen] = useState(false);
   const [forgotOpen, setForgotOpen] = useState(false);
-
-  const monthRef = useRef<React.ComponentRef<typeof TextInput>>(null);
-  const yearRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   const isLogin = authModalMode === 'login';
   const dateOfBirthInput =
@@ -179,56 +174,7 @@ export const AuthModal: React.FC = () => {
             {!isLogin &&
               field(
                 'Ngày sinh',
-                <View style={styles.dobRow}>
-                  <TextInput
-                    value={dobDay}
-                    onChangeText={(v) => {
-                      const next = digitsOnly(v, 2);
-                      setDobDay(next);
-                      if (next.length === 2) monthRef.current?.focus();
-                    }}
-                    placeholder="Ngày (14)"
-                    placeholderTextColor={colors.textMuted}
-                    keyboardType="number-pad"
-                    maxLength={2}
-                    autoComplete="off"
-                    importantForAutofill="no"
-                    accessibilityLabel="Ngày sinh"
-                    style={[inputStyle, styles.dobPart]}
-                  />
-                  <Text style={[styles.dobSlash, { color: colors.textMuted }]}>/</Text>
-                  <TextInput
-                    ref={monthRef}
-                    value={dobMonth}
-                    onChangeText={(v) => {
-                      const next = digitsOnly(v, 2);
-                      setDobMonth(next);
-                      if (next.length === 2) yearRef.current?.focus();
-                    }}
-                    placeholder="Tháng (05)"
-                    placeholderTextColor={colors.textMuted}
-                    keyboardType="number-pad"
-                    maxLength={2}
-                    autoComplete="off"
-                    importantForAutofill="no"
-                    accessibilityLabel="Tháng sinh"
-                    style={[inputStyle, styles.dobPart]}
-                  />
-                  <Text style={[styles.dobSlash, { color: colors.textMuted }]}>/</Text>
-                  <TextInput
-                    ref={yearRef}
-                    value={dobYear}
-                    onChangeText={(v) => setDobYear(digitsOnly(v, 4))}
-                    placeholder="Năm (2003)"
-                    placeholderTextColor={colors.textMuted}
-                    keyboardType="number-pad"
-                    maxLength={4}
-                    autoComplete="off"
-                    importantForAutofill="no"
-                    accessibilityLabel="Năm sinh"
-                    style={[inputStyle, styles.dobYear]}
-                  />
-                </View>,
+                <DateOfBirthFields value={dob} onChange={setDob} inputStyle={inputStyle} />,
                 'Ví dụ: 14 / 05 / 2003.',
               )}
 
@@ -263,7 +209,7 @@ export const AuthModal: React.FC = () => {
             <View style={styles.optionsRow}>
               <TouchableOpacity style={styles.check} onPress={() => setRememberMe((v) => !v)} accessibilityRole="checkbox" accessibilityState={{ checked: rememberMe }}>
                 <View style={[styles.box, rememberMe ? { backgroundColor: colors.ruby, borderColor: colors.ruby } : { borderColor: colors.textMuted }]}>
-                  {rememberMe && <Ionicons name="checkmark" size={13} color="#FFFFFF" />}
+                  {rememberMe && <Ionicons name="checkmark" size={13} color={colors.white} />}
                 </View>
                 <Text style={[styles.checkLabel, { color: colors.textSecondary }]}>Nhớ email trên máy này</Text>
               </TouchableOpacity>
