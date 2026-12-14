@@ -38,7 +38,5 @@ export const typography: Record<string, TextStyle> = {
   h3: textStyle.title,
   subtitle: textStyle.subtitle,
   body: textStyle.body,
-  bodyBold: textStyle.bodyStrong,
   caption: textStyle.caption,
-  captionSmall: textStyle.captionStrong,
 };

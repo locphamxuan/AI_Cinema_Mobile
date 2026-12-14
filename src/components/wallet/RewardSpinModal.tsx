@@ -28,23 +28,18 @@ const REDUCED_MS = 400;
 const LOAD_ERROR = 'Không tải được vòng quay.';
 
 /** The Member sees prize names only; probabilities remain server-side and unchanged. */
-export const prizeLabel = (p: Pick<RewardPrize, 'type' | 'bonusCoins' | 'planDays'>) => {
-  return p.type === 'BONUS_COIN' ? `+${p.bonusCoins} Xu thưởng` : `Gói Tháng ${p.planDays} ngày`;
-};
+export const prizeLabel = (p: Pick<RewardPrize, 'bonusCoins'>) => `+${p.bonusCoins} Xu thưởng`;
 
 /** Where the result lands: the prize the BE drew, matched by id, else by what it pays. */
 export function prizeIndexOf(prizes: RewardPrize[], won: SpinResult['prize']): number {
   const byId = prizes.findIndex((p) => won.id && p.id === won.id);
   if (byId >= 0) return byId;
-  return prizes.findIndex((p) => p.type === won.type && p.bonusCoins === won.bonusCoins && p.planDays === won.planDays);
+  return prizes.findIndex((p) => p.bonusCoins === won.bonusCoins);
 }
 
-const wonText = (won: SpinResult) =>
-  won.bonusCoins
-    ? `+${won.bonusCoins} Xu thưởng đã vào ví.`
-    : `Gói Tháng đã bật${won.planActiveUntil ? `, dùng được đến ${new Date(won.planActiveUntil).toLocaleDateString('vi-VN')}` : ''}.`;
+const wonText = (won: SpinResult) => `+${won.bonusCoins ?? 0} Xu thưởng đã vào ví.`;
 
-/** BR-09: a milestone check-in earns a spin; the BE draws the prize and pays it out. */
+/** BR-07: a milestone check-in earns a spin; the BE draws the prize and pays it out. */
 export const RewardSpinModal: React.FC = () => {
   const isOpen = useUiStore((s) => s.isRewardSpinOpen);
   // Mounted only while open, so every opening starts from a fresh load.
@@ -55,7 +50,7 @@ function SpinDialog() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { colors } = useTheme();
-  const { setWalletBalance, loadAccountData, loadDailyReward } = useAccountStore();
+  const { setWalletBalance, loadDailyReward } = useAccountStore();
   const { setRewardSpinOpen } = useUiStore();
   const [wheel, setWheel] = useState<RewardWheelStatus | null>(null);
   const [won, setWon] = useState<SpinResult | null>(null);
@@ -110,8 +105,6 @@ function SpinDialog() {
     setSpinning(false);
     setWon(result);
     setWalletBalance(result.mainBalance, result.bonusBalance);
-    // Plan days may have started a plan: the BE says whether every episode is open now.
-    if (result.planDays) void loadAccountData();
     setWheel((w) => w && { ...w, availableSpins: result.availableSpins, history: [result, ...w.history].slice(0, 10) });
     AccessibilityInfo.announceForAccessibility?.(`Bạn trúng ${result.prize.name}. ${wonText(result)}`);
   };

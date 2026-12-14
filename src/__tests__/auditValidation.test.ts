@@ -28,7 +28,7 @@ describe('sign-up and sign-in match RegisterRequestDto / LoginRequestDto', () =>
     expect(authFormError(false, signUp())).toBeNull();
   });
 
-  it('says a birthday in the future is in the future, not "under 18" (BR-54)', () => {
+  it('says a birthday in the future is in the future, not "under 18" (BR-48)', () => {
     const nextYear = new Date().getFullYear() + 1;
     expect(authFormError(false, signUp({ dateOfBirth: `01/01/${nextYear}` }))).toBe('Ngày sinh không thể ở tương lai.');
     const fifteen = new Date().getFullYear() - 15;
@@ -70,7 +70,7 @@ describe('top-up wording (VNPay only)', () => {
   });
 });
 
-describe('watch-room code input (BR-69)', () => {
+describe('watch-room code input (BR-60)', () => {
   it('keeps only the BE alphabet (no 0/O/1/I) and shapes XXX-XXX', () => {
     expect(formatRoomCodeInput('ab2cd9')).toBe('AB2-CD9');
     expect(formatRoomCodeInput('AB2-CD9')).toBe('AB2-CD9');

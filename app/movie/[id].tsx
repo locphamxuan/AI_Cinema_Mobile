@@ -25,7 +25,7 @@ import { useTheme } from '../../src/theme';
 import { styles } from '../../src/styles/screens/movie/id.styles';
 
 export default function MovieDetailScreen() {
-  // BR-68: "Phim tương tự" — same genres / country, released only.
+  // BR-59: "Phim tương tự" — same genres / country, released only.
   const [similar, setSimilar] = useState<Movie[]>([]);
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();

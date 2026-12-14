@@ -10,12 +10,12 @@ class RewardService {
     return apiClient.get<DailyRewardStatus>(API_ROUTES.REWARDS.STATUS);
   }
 
-  /** POST /daily-rewards/check-in - once per Vietnam business day, bonus Coins only (BR-05). */
+  /** POST /daily-rewards/check-in - once per Vietnam business day, bonus Coins only (BR-04). */
   checkIn(): Promise<ApiResponse<CheckInResult>> {
     return apiClient.post<CheckInResult>(API_ROUTES.REWARDS.CHECK_IN, {}, { headers: { 'Idempotency-Key': idempotencyKey('checkin-') } });
   }
 
-  /** GET /rewards/spins - spins left, the prizes on the wheel, the latest results (BR-09). */
+  /** GET /rewards/spins - spins left, the prizes on the wheel, the latest results (BR-07). */
   getWheel(): Promise<ApiResponse<RewardWheelStatus>> {
     return apiClient.get<RewardWheelStatus>(API_ROUTES.REWARDS.SPINS);
   }

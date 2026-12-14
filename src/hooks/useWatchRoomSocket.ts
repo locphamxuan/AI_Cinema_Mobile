@@ -41,7 +41,7 @@ export interface WatchRoomLive {
 
 
 /**
- * BR-69 live sync. The member stays in the room as long as the room lives: socket.io reconnects on its own and the
+ * BR-60 live sync. The member stays in the room as long as the room lives: socket.io reconnects on its own and the
  * hook joins the room again after every reconnect, so a network blip never drops a viewer while the Host is there.
  */
 export function useWatchRoomSocket(

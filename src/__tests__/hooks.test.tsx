@@ -132,7 +132,7 @@ describe('useUnreadNotifications', () => {
 describe('useWatchHistory', () => {
   const row = { episodeId: 'e1', movieId: 'm1' } as WatchHistoryEntry;
 
-  it('asks the BE for a member, never for a guest, and forgets the rows on sign-out', async () => {
+  it('asks the BE for a member, never for a signed-out viewer, and forgets the rows on sign-out', async () => {
     const history = jest.spyOn(playbackService, 'history').mockResolvedValue(ok([row]));
     const hook = renderHook(useWatchHistory, false as boolean);
     await settle();

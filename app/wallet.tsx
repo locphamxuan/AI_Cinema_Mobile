@@ -10,7 +10,7 @@ import { useTheme } from '../src/theme';
 import { useSessionStore, useAccountStore, useUiStore } from '../src/store';
 import { styles } from '../src/styles/screens/wallet.styles';
 
-/** "Ví Coin": both balances (BR-01), top-up, check-in and the statement. */
+/** "Ví Coin": both balances (BR-04), top-up, check-in and the statement. */
 export default function WalletScreen() {
   const router = useRouter();
   const { colors } = useTheme();

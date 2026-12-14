@@ -49,7 +49,7 @@ async function list(path: string): Promise<ApiResponse<Movie[]>> {
 }
 
 /**
- * BR-68 — recommendations from the BE for one movie; Home's own sections come from homeFeedService.
+ * BR-59 — recommendations from the BE for one movie; Home's own sections come from homeFeedService.
  * T18 only for adults (server side).
  */
 export const recommendationService = {

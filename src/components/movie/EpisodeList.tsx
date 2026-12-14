@@ -19,11 +19,10 @@ interface EpisodeListProps {
   onSelect: (episode: Episode) => void;
 }
 
-/** What a row says under the episode title: its length, then free / price / maintenance. */
-function episodeMeta(ep: Episode, locked: boolean, free: boolean): string {
+/** What a row says under the episode title: its length, then price / maintenance. */
+function episodeMeta(ep: Episode, locked: boolean): string {
   const parts = [ep.duration];
   if (ep.availability === 'UNDER_REVISION') parts.push('đang sửa');
-  else if (free) parts.push('miễn phí');
   else if (locked) parts.push(`${ep.price} Xu`);
   return parts.filter(Boolean).join(', ');
 }
@@ -83,8 +82,7 @@ export function EpisodeList({ episodes, projectType, currentId, isVIPMode, poste
               const isCurrent = ep.id === currentId;
               const underRevision = ep.availability === 'UNDER_REVISION';
               // A hint only: the BE decides when the episode is opened.
-              const free = ep.isFreeForMember;
-              const locked = !isVIPMode && !free && !ep.isUnlocked && !owned.includes(ep.id);
+              const locked = !isVIPMode && !ep.isUnlocked && !owned.includes(ep.id);
               const name = episodeLabel(ep, projectType);
               const label = `${bySeason ? `Mùa ${ep.seasonNumber}, ` : ''}${name}${locked ? `, ${ep.price} Xu` : ''}${underRevision ? ', đang sửa' : ''}`;
               const picture = ep.thumbnailUrl || posterUrl;
@@ -106,7 +104,7 @@ export function EpisodeList({ episodes, projectType, currentId, isVIPMode, poste
                     <Text style={[styles.rowTitle, { color: isCurrent ? colors.ruby : colors.text }]} numberOfLines={1}>
                       {namedTitle(ep) ? `${name}: ${ep.title}` : name}
                     </Text>
-                    <Text style={[styles.rowMeta, { color: colors.textMuted }]}>{episodeMeta(ep, locked, free)}</Text>
+                    <Text style={[styles.rowMeta, { color: colors.textMuted }]}>{episodeMeta(ep, locked)}</Text>
                   </View>
                   {locked && <Ionicons name="lock-closed" size={15} color={colors.coin} />}
                   {underRevision && <Ionicons name="construct-outline" size={15} color={colors.textMuted} />}

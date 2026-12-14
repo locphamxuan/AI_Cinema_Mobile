@@ -10,5 +10,4 @@ export const styles = StyleSheet.create({
   eye: { position: 'absolute', right: 14 },
   hint: { ...textStyle.caption },
   error: { ...textStyle.caption },
-  readOnly: { ...textStyle.body, paddingVertical: 4 },
 });

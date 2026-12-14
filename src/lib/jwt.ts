@@ -31,7 +31,7 @@ export function tokenExpiry(token: string): number | null {
 
 /**
  * True when the access token is past (or within `skewSeconds` of) its expiry. Public routes treat an expired token
- * as a Guest instead of answering 401, so the client has to refresh before calling them, not after.
+ * as a signed-out viewer instead of answering 401, so the client has to refresh before calling them, not after.
  */
 export function tokenExpiresSoon(token: string, now: number = Date.now(), skewSeconds = 30): boolean {
   const expiry = tokenExpiry(token);

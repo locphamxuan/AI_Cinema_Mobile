@@ -1,6 +1,5 @@
 import { tokenExpiresSoon, tokenExpiry } from '../lib/jwt';
 import { roomErrorNotice, ROOM_FULL_NOTICE } from '../lib/roomEvents';
-import { adaptApiEpisodeToEpisode } from '../lib/apiAdapter';
 import { apiClient } from '../services/apiClient';
 import { episodeAccessService } from '../services/episodeAccessService';
 import { storage, STORAGE_KEYS } from '../lib/storage';
@@ -45,13 +44,6 @@ describe('access token expiry', () => {
 });
 
 describe('BE field names', () => {
-  it('reads the Member free flag of an episode', () => {
-    const memberOnly = adaptApiEpisodeToEpisode({ id: 'e', isFreeForMember: true });
-    expect(memberOnly.isFreeForMember).toBe(true);
-    const paid = adaptApiEpisodeToEpisode({ id: 'e', isFreeForMember: false });
-    expect(paid.isFreeForMember).toBe(false);
-  });
-
   it('lists every episode the member owns from GET /accesses, page by page', async () => {
     const pages: Record<string, unknown> = {
       '1': { data: [{ episode: { id: 'e1' } }, { episode: null }], meta: { currentPage: 1, totalPages: 2, totalItems: 3 } },

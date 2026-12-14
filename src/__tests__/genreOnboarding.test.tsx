@@ -52,7 +52,7 @@ describe('GenreOnboardingGate', () => {
     expect(mockRouter.push).not.toHaveBeenCalled();
   });
 
-  it('never asks a Guest, and stays on Home after a failed read', async () => {
+  it('never asks a signed-out viewer, and stays on Home after a failed read', async () => {
     await renderApp(<GenreOnboardingGate />);
     await settle();
     expect(api.called('GET /users/me/genres')).toHaveLength(0);

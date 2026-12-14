@@ -131,7 +131,7 @@ class AuthService {
     return { ...res, data: res.success ? adaptUserProfile(res.data) : (null as unknown as UserProfile) };
   }
 
-  /** PATCH /auth/me: the member edits their name, phone number and birthday (BR-54 keeps the 18+ rule). */
+  /** PATCH /auth/me: the member edits their name, phone number and birthday (BR-48 keeps the 18+ rule). */
   async updateProfile(dto: UpdateProfileRequestDto): Promise<ApiResponse<UserProfile>> {
     const res = await apiClient.patch<ProfileDto>(API_ROUTES.AUTH.PROFILE, dto);
     return { ...res, data: res.success ? adaptUserProfile(res.data) : (null as unknown as UserProfile) };

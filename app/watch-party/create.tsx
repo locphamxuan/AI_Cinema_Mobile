@@ -66,7 +66,7 @@ function RoomLobby({ room, episode }: { room: WatchRoom; episode: PickedEpisode 
 }
 
 /**
- * BR-69 — open a watch room: pick the episode (the one being watched, or one from the history), create the
+ * BR-60 — open a watch room: pick the episode (the one being watched, or one from the history), create the
  * room, then invite friends from the same screen before going in. The BE checks the Host may watch it.
  */
 export default function CreateWatchPartyScreen() {

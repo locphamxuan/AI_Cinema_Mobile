@@ -1,4 +1,4 @@
-/** POST /playback/sessions refuses a T18 episode (403 AGE_RESTRICTED) to a Guest and to a member under 18 or without a birthday. */
+/** POST /playback/sessions refuses a T18 episode (403 AGE_RESTRICTED) to a signed-out viewer and to a member under 18 or without a birthday. */
 import { MEMBER, accountRoutes, answerDialog, api, fail, mockRoute, mockRouter, ok, renderApp, settle, shownDialog, signIn } from './system/support/harness';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { granted, movieRoutes } from './system/support/fixtures';
@@ -19,7 +19,7 @@ async function pressPlay() {
 }
 
 describe('T18 episode refused by the player (AGE_RESTRICTED)', () => {
-  it('asks a Guest to sign in with an adult account', async () => {
+  it('asks a signed-out viewer to sign in with an adult account', async () => {
     await pressPlay();
     expect(shownDialog()).toMatchObject({ title: 'Tập dành cho người từ 18 tuổi', message: 'Đăng nhập bằng tài khoản đủ 18 tuổi để xem tập này.' });
     await answerDialog('Đăng nhập');

@@ -3,7 +3,7 @@ import { fireEvent, screen, within } from '@testing-library/react-native';
 import { aiLabels, episodePlayer, playEpisode, playTo } from './support/watch';
 
 describe('ST-MOB-12 AI label and controls', () => {
-  it('ST-MOB-12 keeps the AI label over the poster, the playing video and fullscreen (BR-10)', async () => {
+  it('ST-MOB-12 keeps the AI label over the poster, the playing video and fullscreen (BR-35)', async () => {
     await playEpisode();
     expect(aiLabels()).toHaveLength(1);
     expect(within(aiLabels()[0]).getByText('Nội dung được tạo bằng AI')).toBeOnTheScreen();

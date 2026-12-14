@@ -19,7 +19,7 @@ describe('ST-MOB-15 Buy the Monthly plan', () => {
     await settle();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Đăng ký' }));
-    // BR-01 on the plan too: Main Coins first, Bonus Coins for the rest.
+    // BR-24 on the plan too: Main Coins first, Bonus Coins for the rest.
     expect(shownDialog()?.message).toContain('Trừ 80 Xu chính và 19 Xu thưởng');
     // The account read after activation sees the running plan.
     accountRoutes({ main: 0, bonus: 21, subscription: plan });

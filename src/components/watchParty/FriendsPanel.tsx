@@ -12,7 +12,7 @@ interface FriendsPanelProps {
 }
 
 /**
- * BR-69 — friends next to the watch room: invite the ones already accepted, add a new friend by email and
+ * BR-60 — friends next to the watch room: invite the ones already accepted, add a new friend by email and
  * answer the requests received, without leaving the room or its lobby.
  */
 export const FriendsPanel: React.FC<FriendsPanelProps> = ({ onInvite }) => {

@@ -32,12 +32,10 @@ export interface Episode {
   thumbnailUrl: string;
   /** Coin price of the episode (BE `coinPrice`). */
   price: number;
-  /** Free once signed in (BE `isFreeForMember`). */
-  isFreeForMember: boolean;
-  /** UNDER_REVISION = taken down for fixing; shows `notice` and cannot be played (BR-56). */
+  /** UNDER_REVISION = taken down for fixing; shows `notice` and cannot be played (BR-49). */
   availability: EpisodeAvailability;
   notice: string | null;
-  /** AI content label text that must be shown with the episode (BR-10). */
+  /** AI content label text that must be shown with the episode (BR-35). */
   aiLabel: string | null;
   subtitles: SubtitleTrack[];
   /** Opened in this session (bought, plan, free); bought episodes from earlier come from `ownedEpisodeIds`. */
@@ -65,6 +63,6 @@ export interface Movie {
   badge?: string;
   /** Plays of all its episodes; only the ranking carries it. */
   viewCount?: number;
-  /** Why it is suggested (BR-68), e.g. "Hợp gu Hành động bạn hay xem hết"; only recommendations carry it. */
+  /** Why it is suggested (BR-59), e.g. "Hợp gu Hành động bạn hay xem hết"; only recommendations carry it. */
   recommendReason?: string;
 }

@@ -163,7 +163,7 @@ describe('Lịch sử xem: screen', () => {
     expect(api.called('GET /playback/history')).toHaveLength(2);
   });
 
-  it('asks a guest to sign in', async () => {
+  it('asks a signed-out viewer to sign in', async () => {
     await render(
       <ThemeProvider>
         <HistoryScreen />

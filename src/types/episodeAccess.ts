@@ -3,7 +3,7 @@
  * Mirrors the BE responses of AI_Cinema_BE src/modules/episode-access; field names are the BE ones.
  */
 
-export type AccessSourceName = 'NONE' | 'FREE_MEMBER' | 'FREE' | 'PLAN' | 'EPISODE_PURCHASE' | 'ADMIN_GRANT';
+export type AccessSourceName = 'NONE' | 'PLAN' | 'EPISODE_PURCHASE' | 'ADMIN_GRANT';
 export type AccessMethod = 'MONTHLY_PLAN' | 'UNLOCK_EPISODE' | 'OBTAIN_COIN';
 export type NextAction =
   | 'OBTAIN_COIN'
@@ -26,7 +26,6 @@ export interface AccessDecision {
   notice?: string | null;
   required: {
     coinPrice: number;
-    isFreeForMember?: boolean;
     monthlyPlanCoinPrice?: number | null;
     mainBalance?: number;
     bonusBalance?: number;
@@ -100,9 +99,7 @@ export type CoinEntryType =
   | 'REWARD_SPIN'
   | 'PLAN_PAYMENT'
   | 'PLAN_RENEWAL'
-  | 'REFUND'
-  | 'BONUS_EXPIRY'
-  | 'ADJUSTMENT';
+  | 'REFUND';
 
 /** GET /wallet/statements - one ledger line with the balances right after it. */
 export interface StatementLine {
@@ -119,28 +116,13 @@ export interface StatementLine {
   referenceId?: string | null;
 }
 
-export interface SubscriptionCycleView {
-  id: string;
-  cycleNumber: number;
-  /** REFUNDED: the Admin gave the Coins of this cycle back (the plan ended, CANCELLED_BY_ADMIN). */
-  status: 'PAID' | 'FAILED' | 'SKIPPED' | 'REFUNDED';
-  priceCoins: number;
-  periodStart: string;
-  periodEnd: string;
-  mainCoinsCharged: number;
-  bonusCoinsCharged: number;
-  failureReason: string | null;
-  attemptedAt: string;
-  createdAt: string;
-}
-
 /** GET /membership-plans */
 export interface MembershipPlan {
   id: string;
   code: string;
   name: string;
   description: string | null;
-  period: 'WEEKLY' | 'MONTHLY' | 'YEARLY';
+  period: 'MONTHLY';
   durationDays: number;
   isFree: boolean;
   isActive: boolean;
@@ -220,7 +202,7 @@ export interface CheckInResult {
   bonusBalance: number;
 }
 
-export type RewardPrizeType = 'BONUS_COIN' | 'PLAN_DAYS';
+export type RewardPrizeType = 'BONUS_COIN';
 
 export interface RewardPrize {
   id: string;
@@ -228,7 +210,6 @@ export interface RewardPrize {
   name: string;
   type: RewardPrizeType;
   bonusCoins: number | null;
-  planDays: number | null;
   chancePercent?: number;
 }
 
@@ -238,7 +219,6 @@ export interface WonPrize {
   name: string;
   type: RewardPrizeType;
   bonusCoins: number | null;
-  planDays: number | null;
 }
 
 export interface RewardSpinHistoryItem {
@@ -248,7 +228,6 @@ export interface RewardSpinHistoryItem {
   spunAt: string | null;
   prize: WonPrize | null;
   bonusCoins: number | null;
-  planDays: number | null;
 }
 
 /** GET /rewards/spins */
@@ -261,7 +240,6 @@ export interface RewardWheelStatus {
 /** POST /rewards/spins */
 export interface SpinResult extends RewardSpinHistoryItem {
   prize: WonPrize;
-  planActiveUntil: string | null;
   mainBalance: number;
   bonusBalance: number;
   availableSpins: number;

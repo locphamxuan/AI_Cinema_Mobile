@@ -12,7 +12,7 @@ const timeOf = (sentAt: number) => {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 };
 
-/** BR-69 — the chat beside the shared screen: everyone in the room, live, the latest 50 lines. */
+/** BR-60 — the chat beside the shared screen: everyone in the room, live, the latest 50 lines. */
 export function RoomChat({
   messages,
   me,

@@ -27,7 +27,7 @@ export const API_ROUTES = {
     SUBTITLE: (subtitleId: string) => `/subtitles/${subtitleId}`,
   },
 
-  // BR-68: recommendations (rule-based scoring, no AI model) read from the member's viewing behavior (BE RecommendationController)
+  // BR-59: recommendations (rule-based scoring, no AI model) read from the member's viewing behavior (BE RecommendationController)
   RECOMMENDATIONS: {
     AFTER: (movieId: string) => `/recommendations/after/${movieId}`,
     SIMILAR: (movieId: string) => `/recommendations/similar/${movieId}`,
@@ -44,7 +44,7 @@ export const API_ROUTES = {
     MINE: '/users/me/genres',
   },
 
-  // BR-69 Watch Party and friends (Member only, permission watch-party:use)
+  // BR-60 Watch Party and friends (Member only, permission watch-party:use)
   WATCH_ROOMS: {
     CREATE: '/watch-rooms',
     JOIN_BY_CODE: '/watch-rooms/join',
@@ -83,12 +83,10 @@ export const API_ROUTES = {
   // MF-2 - wallet & Coin top-ups
   WALLET: {
     INFO: '/wallet',
-    AFFORDABILITY: '/wallet/affordability',
     TOP_UPS: '/wallet/top-ups',
     TOP_UP_OPTIONS: '/wallet/top-ups/options',
     TOP_UP_DETAIL: (topUpId: string) => `/wallet/top-ups/${topUpId}`,
     STATEMENTS: '/wallet/statements',
-    TRANSACTION_DETAIL: (transactionId: string) => `/wallet/transactions/${transactionId}`,
   },
 
   // MF-2 - episode access decision and single-episode purchase
@@ -116,7 +114,6 @@ export const API_ROUTES = {
     ACTIVATE: (id: string) => `/subscriptions/${id}/activate`,
     CANCEL_RENEW: (id: string) => `/subscriptions/${id}/cancel-auto-renew`,
     RESUME_RENEW: (id: string) => `/subscriptions/${id}/resume-auto-renew`,
-    CYCLES: (id: string) => `/subscriptions/${id}/cycles`,
   },
 
   // MF-2 - daily check-in and reward wheel

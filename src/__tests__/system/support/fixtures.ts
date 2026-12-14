@@ -21,7 +21,6 @@ export const episodeDto = (n: number, overrides: Record<string, unknown> = {}) =
   title: `Tập ${n}`,
   durationSeconds: 1200,
   coinPrice: 30,
-  isFreeForMember: n <= 2,
   aiLabel: { labelText: 'Nội dung được tạo bằng AI' },
   subtitles: [
     { id: 'sub-vi', language: 'vi', label: 'Tiếng Việt', isDefault: true },
@@ -49,26 +48,20 @@ export const decision = (episodeId: string, overrides: Record<string, unknown> =
   nextAction: 'UNLOCK_EPISODE',
   ...overrides,
 });
-export const granted = (episodeId: string, source = 'FREE_MEMBER') =>
+export const granted = (episodeId: string, source = 'PLAN') =>
   decision(episodeId, { accessGranted: true, source, accessMethods: [], nextAction: 'HANDOFF_TO_PLAYBACK' });
 
-/** POST /playback/sessions: the stream, the AI label (BR-10) and the resume point. */
+/** POST /playback/sessions: the stream, the AI label (BR-35) and the resume point. */
 export const streamingSession = (episodeId: string, overrides: Record<string, unknown> = {}) => ({
   sessionId: `s-${episodeId}`,
   episodeId,
   movieId: MOVIE_ID,
-  accessType: 'FREE_STARTER',
+  accessType: 'COIN_UNLOCK',
   status: 'ACTIVE',
   stream: { masterUrl: `https://cdn.test/${episodeId}/master.m3u8`, qualities: ['720p'], durationSeconds: 1200 },
   aiLabel: { type: 'AI_GENERATED', text: 'Nội dung được tạo bằng AI', displayLocation: 'TOP_RIGHT' },
   ...overrides,
 });
-
-/** The playback calls every session makes in the background. */
-export function playbackRoutes() {
-  api.on('POST /playback/sessions', (call) => ok(streamingSession((call.body as { episodeId: string }).episodeId), 201));
-  api.on('POST /episodes/ep-1/views', ok({ counted: true, viewCount: 341 }));
-}
 
 export const hoursFromNow = (hours: number) => new Date(Date.now() + hours * 3_600_000).toISOString();
 

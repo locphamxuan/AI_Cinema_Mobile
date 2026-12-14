@@ -98,7 +98,6 @@ export function adaptApiEpisodeToEpisode(api: CatalogEpisodeDto, defaultIndex = 
     hlsUrl: api.videoUrl || api.hlsUrl || '',
     thumbnailUrl: api.thumbnailUrl || '',
     price: Number(api.coinPrice ?? api.price) || 0,
-    isFreeForMember: Boolean(api.isFreeForMember),
     availability: api.availability === 'UNDER_REVISION' ? 'UNDER_REVISION' : 'AVAILABLE',
     notice: api.notice || null,
     aiLabel: api.aiLabel?.labelText || null,

@@ -59,7 +59,7 @@ export default function WatchScreen() {
   const tracks = currentActiveEpisode?.subtitles ?? [];
   const subtitleTrackId = trackFor(subtitlesOn, tracks, chosenTrack);
 
-  // BR-68: once the member has seen the last episode through (85 % or its end), the AI suggests what to watch
+  // BR-59: once the member has seen the last episode through (85 % or its end), the AI suggests what to watch
   // next from this account's own behaviour.
   const { isAuthenticated } = useSessionStore();
   const lastEpisodeNumber = episodes.reduce((max, e) => Math.max(max, e.episodeNumber), 0);
@@ -72,7 +72,7 @@ export default function WatchScreen() {
     loadAfter();
   }, [isAuthenticated, currentActiveEpisode, lastEpisodeNumber, loadAfter]);
 
-  // BR-69: the lobby opens the room on this episode (the BE checks the Host's own right to watch it) and invites friends.
+  // BR-60: the lobby opens the room on this episode (the BE checks the Host's own right to watch it) and invites friends.
   const startWatchParty = useCallback(() => {
     if (!currentActiveEpisode || !movie) return;
     const label = encodeURIComponent(`${movie.title} · ${episodeLabel(currentActiveEpisode, movie.projectType, true)}`);

@@ -30,7 +30,7 @@ const profile = { name: 'Nguyễn Minh Anh', phone: '', dateOfBirth: '14/05/2003
 
 afterEach(() => jest.restoreAllMocks());
 
-describe('profile form (FE-12, BR-54)', () => {
+describe('profile form (FE-12, BR-48)', () => {
   it('accepts a valid profile with an empty phone number', () => {
     expect(profileFormErrors(profile, NOW)).toEqual({});
   });

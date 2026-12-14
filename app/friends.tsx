@@ -10,7 +10,7 @@ import { useTheme } from '../src/theme';
 import type { Friendship } from '../src/types/watchRoom';
 import { styles } from '../src/styles/screens/friends.styles';
 
-/** BR-69 — friends to invite into a watch room: add one by email, answer requests, block and unblock. */
+/** BR-60 — friends to invite into a watch room: add one by email, answer requests, block and unblock. */
 export default function FriendsScreen() {
   const { colors } = useTheme();
   const { isAuthenticated } = useSessionStore();

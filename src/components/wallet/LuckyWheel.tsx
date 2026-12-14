@@ -26,7 +26,7 @@ interface Props {
 }
 
 /**
- * BR-09: the lucky wheel. Coloured segments (one per prize, the label written along the radius),
+ * BR-07: the lucky wheel. Coloured segments (one per prize, the label written along the radius),
  * a brass rim with bulbs, a pointer at the top and the round "Quay" button in the centre. Built
  * from Views only (border triangles clipped by the round disc), so no native SVG module is needed.
  */

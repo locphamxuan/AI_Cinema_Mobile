@@ -62,15 +62,6 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  actionPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 999,
-  },
-  actionPillText: { ...textStyle.caption, fontSize: 11, fontFamily: fonts.semibold },
   banner: {
     marginTop: 10,
     borderRadius: 14,

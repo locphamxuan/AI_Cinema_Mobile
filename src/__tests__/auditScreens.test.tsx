@@ -54,7 +54,7 @@ const renderVip = async () => {
   });
 };
 
-describe('monthly plan (BR-30)', () => {
+describe('monthly plan (BR-27)', () => {
   it('offers a top-up instead of a doomed "Đăng ký" when the wallet is short', async () => {
     useAccountStore.setState({ wallet: { mainCoin: 30, bonusCoin: 10 } } as never);
     const join = jest.spyOn(episodeAccessService, 'joinPlan');
@@ -87,8 +87,8 @@ describe('monthly plan (BR-30)', () => {
   });
 });
 
-describe('join a watch room by code (BR-69)', () => {
-  it('sends a Guest to sign in instead of calling the BE', async () => {
+describe('join a watch room by code (BR-60)', () => {
+  it('sends a signed-out viewer to sign in instead of calling the BE', async () => {
     const openAuthModal = jest.fn();
     useUiStore.setState({ openAuthModal } as never);
     const join = jest.spyOn(watchRoomService, 'joinByCode');

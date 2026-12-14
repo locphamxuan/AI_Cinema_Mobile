@@ -24,7 +24,7 @@ const formatDateTime = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }) : 'chưa rõ';
 
 /**
- * BR-30: auto-renew can be stopped until `cancelDeadline` (the renewal date minus the window the
+ * BR-27: auto-renew can be stopped until `cancelDeadline` (the renewal date minus the window the
  * Admin sets). Which side of that line the member is on is shown before the switch is used.
  */
 export function cancelWindowText(plan: MySubscription, now = Date.now()): string {
@@ -97,7 +97,7 @@ export default function VipScreen() {
     const split = splitPrice(price, wallet.mainCoin);
     const short = price - wallet.mainCoin - wallet.bonusCoin;
     if (short > 0) {
-      // Nothing to confirm yet: the plan cannot be paid until the wallet holds the price (BR-10 re-check on return).
+      // Nothing to confirm yet: the plan cannot be paid until the wallet holds the price (BR-08 re-check on return).
       showDialog(
         `Chưa đủ Xu cho ${plan.name}`,
         `Gói giá ${price} Xu, ví còn thiếu ${short} Xu (đang có ${wallet.mainCoin} chính, ${wallet.bonusCoin} thưởng). Nạp thêm rồi quay lại đăng ký.`,
@@ -160,7 +160,7 @@ export default function VipScreen() {
     await reload();
   };
 
-  /** Turning renewal off is confirmed with the 24h-window side spelled out (BR-05); turning it on is not. */
+  /** Turning renewal off is confirmed with the 24h-window side spelled out (BR-27); turning it on is not. */
   const askRenew = (on: boolean) => {
     if (on || !open) return void toggleRenew(on);
     if (!cancelWindowOpen(open)) return showDialog('Chưa tắt được tự gia hạn', cancelWindowText(open));
