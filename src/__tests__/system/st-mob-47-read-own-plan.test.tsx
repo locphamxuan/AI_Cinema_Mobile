@@ -22,6 +22,21 @@ describe('ST-MOB-47 Read the plan the member holds', () => {
     expect(details.queryByText('Không tự gia hạn')).toBeNull();
   });
 
+  it('ST-MOB-47 shows the new price for the next period once the Admin raised it, beside what this one cost', async () => {
+    await signIn();
+    accountRoutes({ subscription: activePlan({ priceCoins: 10, nextPriceCoins: 299 }) });
+    api.on('GET /membership-plans', ok([{ ...monthlyPlan, priceCoins: 299 }]));
+    await act(() => useAccountStore.getState().loadAccountData());
+    await renderApp(<VipScreen />);
+    await settle();
+
+    const details = within(screen.getByTestId('plan-details'));
+    expect(details.getByText('299 Xu')).toBeOnTheScreen();
+    expect(details.getByText('Kỳ này đã trả')).toBeOnTheScreen();
+    expect(details.getByText('10 Xu')).toBeOnTheScreen();
+    expect(screen.getByText('299 Xu mỗi kỳ')).toBeOnTheScreen();
+  });
+
   it('ST-MOB-47 says the plan will not renew once auto-renew is off', async () => {
     await signIn();
     accountRoutes({ subscription: activePlan({ autoRenew: false, nextRenewalAt: null }) });

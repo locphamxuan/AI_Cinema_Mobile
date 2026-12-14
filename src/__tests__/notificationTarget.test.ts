@@ -33,6 +33,7 @@ describe('member notification routing', () => {
       'FRIEND_REQUEST',
       'FRIEND_ACCEPTED',
       'SUB_RENEWAL_REMINDER',
+      'SUB_PRICE_CHANGED',
       'SUPPORT_CASE_CLOSED',
       'EPISODE_UNDER_MAINTENANCE',
       'EPISODE_BACK',
@@ -50,5 +51,7 @@ describe('member notification routing', () => {
     expect(notificationIcon('STREAM_ENDED_BY_ADMIN')).toBe('phone-portrait-outline');
     expect(notificationIcon('FRIEND_REQUEST')).toBe('person-add-outline');
     expect(notificationIcon('SUB_RENEWAL_REMINDER')).toBe('alarm-outline');
+    expect(notificationIcon('SUB_PRICE_CHANGED')).toBe('pricetag-outline');
+    expect(notificationTarget({ type: 'SUB_PRICE_CHANGED', link: '/membership' })).toEqual({ kind: 'screen', path: '/vip' });
   });
 });

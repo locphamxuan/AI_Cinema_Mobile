@@ -157,7 +157,10 @@ export interface MySubscription {
   id: string;
   status: 'PENDING' | 'ACTIVE' | 'PAST_DUE';
   autoRenew: boolean;
+  /** What the running period was paid with. */
   priceCoins: number;
+  /** What the next renewal takes: the price in force at the end of the period. Missing from an older API. */
+  nextPriceCoins?: number;
   currentPeriodStart: string;
   currentPeriodEnd: string;
   nextRenewalAt: string | null;
