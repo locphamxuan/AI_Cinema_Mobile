@@ -99,9 +99,7 @@ export type CoinEntryType =
   | 'REWARD_SPIN'
   | 'PLAN_PAYMENT'
   | 'PLAN_RENEWAL'
-  | 'REFUND'
-  | 'BONUS_EXPIRY'
-  | 'ADJUSTMENT';
+  | 'REFUND';
 
 /** GET /wallet/statements - one ledger line with the balances right after it. */
 export interface StatementLine {
@@ -124,7 +122,7 @@ export interface MembershipPlan {
   code: string;
   name: string;
   description: string | null;
-  period: 'WEEKLY' | 'MONTHLY' | 'YEARLY';
+  period: 'MONTHLY';
   durationDays: number;
   isFree: boolean;
   isActive: boolean;
@@ -204,7 +202,7 @@ export interface CheckInResult {
   bonusBalance: number;
 }
 
-export type RewardPrizeType = 'BONUS_COIN' | 'PLAN_DAYS';
+export type RewardPrizeType = 'BONUS_COIN';
 
 export interface RewardPrize {
   id: string;
@@ -212,7 +210,6 @@ export interface RewardPrize {
   name: string;
   type: RewardPrizeType;
   bonusCoins: number | null;
-  planDays: number | null;
   chancePercent?: number;
 }
 
@@ -222,7 +219,6 @@ export interface WonPrize {
   name: string;
   type: RewardPrizeType;
   bonusCoins: number | null;
-  planDays: number | null;
 }
 
 export interface RewardSpinHistoryItem {
@@ -232,7 +228,6 @@ export interface RewardSpinHistoryItem {
   spunAt: string | null;
   prize: WonPrize | null;
   bonusCoins: number | null;
-  planDays: number | null;
 }
 
 /** GET /rewards/spins */
@@ -245,7 +240,6 @@ export interface RewardWheelStatus {
 /** POST /rewards/spins */
 export interface SpinResult extends RewardSpinHistoryItem {
   prize: WonPrize;
-  planActiveUntil: string | null;
   mainBalance: number;
   bonusBalance: number;
   availableSpins: number;

@@ -16,8 +16,6 @@ const ENTRY_LABEL: Record<CoinEntryType, string> = {
   REWARD_SPIN: 'Vòng quay',
   SIGNUP_BONUS: 'Quà chào mừng',
   REFUND: 'Hoàn Xu',
-  BONUS_EXPIRY: 'Xu thưởng hết hạn',
-  ADJUSTMENT: 'Điều chỉnh',
 };
 
 const FILTERS: { id: CoinEntryType | 'ALL'; label: string }[] = [
