@@ -22,7 +22,7 @@ const signedOutAccount = () => ({
 });
 
 interface AccountState {
-  /** Coin chính / Coin thưởng (BR-01), always the BE's numbers. */
+  /** Coin chính / Coin thưởng (BR-04), always the BE's numbers. */
   wallet: WalletState;
   setWalletBalance: (main: number, bonus: number) => void;
   /** Called after a purchase so the lock-icon hint disappears without reloading the whole account. */
@@ -38,7 +38,7 @@ interface AccountState {
   /** Reads the wallet, the plan and the owned episodes from the BE. */
   loadAccountData: () => Promise<void>;
 
-  // Daily check-in (BR-05) and the reward spins it can grant (BR-09)
+  // Daily check-in (BR-04) and the reward spins it can grant (BR-07)
   dailyReward: DailyRewardStatus | null;
   loadDailyReward: () => Promise<boolean>;
   claimDailyCheckIn: () => Promise<{ success: boolean; result?: CheckInResult; error?: string }>;

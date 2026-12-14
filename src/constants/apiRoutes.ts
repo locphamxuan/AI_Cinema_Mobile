@@ -27,7 +27,7 @@ export const API_ROUTES = {
     SUBTITLE: (subtitleId: string) => `/subtitles/${subtitleId}`,
   },
 
-  // BR-68: recommendations (rule-based scoring, no AI model) read from the member's viewing behavior (BE RecommendationController)
+  // BR-59: recommendations (rule-based scoring, no AI model) read from the member's viewing behavior (BE RecommendationController)
   RECOMMENDATIONS: {
     AFTER: (movieId: string) => `/recommendations/after/${movieId}`,
     SIMILAR: (movieId: string) => `/recommendations/similar/${movieId}`,
@@ -44,7 +44,7 @@ export const API_ROUTES = {
     MINE: '/users/me/genres',
   },
 
-  // BR-69 Watch Party and friends (Member only, permission watch-party:use)
+  // BR-60 Watch Party and friends (Member only, permission watch-party:use)
   WATCH_ROOMS: {
     CREATE: '/watch-rooms',
     JOIN_BY_CODE: '/watch-rooms/join',

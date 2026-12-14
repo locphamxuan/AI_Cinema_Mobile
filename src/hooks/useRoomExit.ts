@@ -15,7 +15,7 @@ interface RoomExitInput {
 }
 
 /**
- * BR-69 — leaving a watch room: a member just leaves; the Host first hands the room to another member or disbands it.
+ * BR-60 — leaving a watch room: a member just leaves; the Host first hands the room to another member or disbands it.
  * Android back leaves the same way (the fullscreen player registers its own handler later, so back leaves fullscreen
  * first). Leaving happens once: a double tap would send two leaves and go back twice.
  */

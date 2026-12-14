@@ -28,7 +28,7 @@ import type { StreamingSession } from '../../src/types/playback';
 import type { RoomPlaybackState, WatchRoom } from '../../src/types/watchRoom';
 import { styles } from '../../src/styles/screens/watchParty.styles';
 
-/** BR-69 — a watch room: the shared player, the room code, who leads, friends to invite and the room actions. */
+/** BR-60 — a watch room: the shared player, the room code, who leads, friends to invite and the room actions. */
 export default function WatchPartyScreen() {
   const { roomId } = useLocalSearchParams<{ roomId: string }>();
   const router = useRouter();

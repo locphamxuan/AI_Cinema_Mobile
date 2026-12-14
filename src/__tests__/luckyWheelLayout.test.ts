@@ -4,7 +4,7 @@ import { labelFontSize, POINTER_OVERHANG, segmentLabel, WHEEL_RIM, wheelLayout }
 const sizes = [232, 272, 320];
 const GLYPH = 0.62;
 
-describe('lucky wheel layout (BR-09)', () => {
+describe('lucky wheel layout (BR-07)', () => {
   it.each(sizes)('keeps every label between the rim and the hub on a %i-point wheel', (size) => {
     for (const count of [2, 3, 6, 8, 12]) {
       const { disc, r, hub, labelStart, labelLength } = wheelLayout(size, count);

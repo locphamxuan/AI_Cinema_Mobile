@@ -65,7 +65,7 @@ class EpisodeAccessService {
     return apiClient.post<SubscriptionActivation>(API_ROUTES.SUBSCRIPTION.ACTIVATE(intent.data.id), {}, once(`${key}:pay`));
   }
 
-  /** Stops or resumes auto-renew; stopping is refused once the cancel window has closed (BR-30). */
+  /** Stops or resumes auto-renew; stopping is refused once the cancel window has closed (BR-27). */
   setAutoRenew(subscriptionId: string, on: boolean): Promise<ApiResponse<AutoRenewState>> {
     const route = on ? API_ROUTES.SUBSCRIPTION.RESUME_RENEW : API_ROUTES.SUBSCRIPTION.CANCEL_RENEW;
     return apiClient.post<AutoRenewState>(route(subscriptionId), {});

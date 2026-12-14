@@ -5,7 +5,7 @@ import { watchRoomService } from '../services/watchRoomService';
 const ok = <T,>(data: T) => ({ success: true, statusCode: 200, data });
 const room = { id: 'r1', roomCode: 'AB2-CD9', episodeId: 'e1', hostUserId: 'u1', status: 'PLAYING', currentPositionSeconds: 0 };
 
-describe('watchRoomService (BR-69, Member only on the BE)', () => {
+describe('watchRoomService (BR-60, Member only on the BE)', () => {
   beforeEach(() => jest.restoreAllMocks());
 
   it('creates, joins by code and joins a room on the BE routes', async () => {

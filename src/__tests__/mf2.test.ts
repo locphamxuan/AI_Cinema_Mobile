@@ -58,12 +58,12 @@ describe('MF-2 rules on the client', () => {
     expect(planIsRunning(null)).toBe(false);
   });
 
-  it('says which side of the cancel deadline the member is on (BR-30)', () => {
+  it('says which side of the cancel deadline the member is on (BR-27)', () => {
     const now = Date.parse('2026-10-10T00:00:00.000Z');
     const before = plan('ACTIVE', '2026-10-31T00:00:00.000Z', { cancelDeadline: '2026-10-30T00:00:00.000Z' });
     const after = plan('ACTIVE', '2026-10-31T00:00:00.000Z', { cancelDeadline: '2026-10-09T00:00:00.000Z' });
     expect(cancelWindowText(before, now)).toContain('còn tắt được');
-    // The window length comes from the BE dates (renewal minus deadline), 24 hours here (BR-30).
+    // The window length comes from the BE dates (renewal minus deadline), 24 hours here (BR-27).
     expect(cancelWindowText(before, now)).toContain('ít nhất 24 giờ');
     expect(cancelWindowText(after, now)).toContain('Đã quá hạn tắt tự gia hạn');
     // Past the deadline the BE refuses (CANCELLATION_WINDOW_CLOSED): the next renewal still charges.

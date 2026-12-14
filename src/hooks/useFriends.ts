@@ -6,7 +6,7 @@ import { useSessionStore } from '../store';
 import type { Friendship } from '../types/watchRoom';
 
 /**
- * BR-69 friends, shared by the Friends screen and the watch-party panel: load, add by email, answer requests,
+ * BR-60 friends, shared by the Friends screen and the watch-party panel: load, add by email, answer requests,
  * block and unblock. Declining a request blocks its sender on the BE, so it asks first.
  */
 export function useFriends() {

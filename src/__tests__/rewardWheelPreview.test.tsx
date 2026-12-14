@@ -42,7 +42,7 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-describe('lucky wheel geometry (BR-09)', () => {
+describe('lucky wheel geometry (BR-07)', () => {
   it('lands every prize under the top pointer after the full turns', () => {
     for (const count of [1, 2, 3, 7, 12]) {
       for (let index = 0; index < count; index += 1) {
@@ -77,7 +77,7 @@ describe('lucky wheel geometry (BR-09)', () => {
   });
 });
 
-describe('reward wheel preview (BR-09)', () => {
+describe('reward wheel preview (BR-07)', () => {
   it('shows prize names without revealing win probabilities', () => {
     expect(prizeLabel(prizes[0])).toBe('+20 Xu thưởng');
     expect(prizeLabel(prizes[1])).toBe('Gói Tháng 30 ngày');

@@ -11,7 +11,7 @@ export const POLL_MS = 4000;
 const LIVE_STATUSES: SupportStatus[] = ['WAITING_FOR_STAFF', 'STAFF_HANDLING', 'RESOLVED'];
 
 /**
- * The member's support case on the BE (FE-11, BR-22): open or reuse a case, send messages to the AI, hand over to
+ * The member's support case on the BE (FE-11, BR-19): open or reuse a case, send messages to the AI, hand over to
  * Staff, confirm it is solved or say it is not, or start a fresh case. While the chat is open and Staff may answer,
  * the case is read again every few seconds, so a Staff reply shows without closing the chat. A signed-out viewer gets no case.
  */

@@ -44,7 +44,7 @@ const wonText = (won: SpinResult) =>
     ? `+${won.bonusCoins} Xu thưởng đã vào ví.`
     : `Gói Tháng đã bật${won.planActiveUntil ? `, dùng được đến ${new Date(won.planActiveUntil).toLocaleDateString('vi-VN')}` : ''}.`;
 
-/** BR-09: a milestone check-in earns a spin; the BE draws the prize and pays it out. */
+/** BR-07: a milestone check-in earns a spin; the BE draws the prize and pays it out. */
 export const RewardSpinModal: React.FC = () => {
   const isOpen = useUiStore((s) => s.isRewardSpinOpen);
   // Mounted only while open, so every opening starts from a fresh load.

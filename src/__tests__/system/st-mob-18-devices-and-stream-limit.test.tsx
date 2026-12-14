@@ -51,7 +51,7 @@ describe('ST-MOB-18 Devices and stream limit', () => {
     expect(screen.getByLabelText('Tối đa 1 thiết bị được xem cùng lúc')).toBeOnTheScreen();
     expect(screen.queryByText('1/1')).toBeNull();
     expect(screen.getByText('2/2')).toBeOnTheScreen();
-    // The new-device limit the Admin set on the plan (BR-34, 10/12/2026).
+    // The new-device limit the Admin set on the plan (BR-29, 10/12/2026).
     expect(screen.getByText(/Gói cho phép thêm tối đa 4 máy mới trong 30 ngày\./)).toBeOnTheScreen();
     expect(screen.getByText('Gió Đầu Mùa · Tập 9')).toBeOnTheScreen();
 

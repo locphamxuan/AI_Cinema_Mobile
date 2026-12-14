@@ -15,7 +15,7 @@ interface AgeConfirmModalProps {
   onConfirm: () => void;
 }
 
-/** BR-54: Explicit terms & 18+ age confirmation step shown before submitting account registration. */
+/** BR-48: Explicit terms & 18+ age confirmation step shown before submitting account registration. */
 export const AgeConfirmModal: React.FC<AgeConfirmModalProps> = ({
   visible,
   dateOfBirth,

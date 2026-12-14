@@ -9,7 +9,7 @@ describe('ST-MOB-23 Host quality and chat', () => {
     await enterRoom();
     expect(episodePlayer('ep-1')).toBeDefined();
 
-    // 1. The AI label stays on the shared screen (BR-10).
+    // 1. The AI label stays on the shared screen (BR-35).
     expect(screen.getAllByTestId('ai-label-overlay')).toHaveLength(1);
 
     // 2. The Host picked 720p: members follow and cannot change it.

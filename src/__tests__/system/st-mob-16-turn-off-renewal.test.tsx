@@ -14,7 +14,7 @@ async function openPlan(plan: ReturnType<typeof activePlan>) {
 }
 
 describe('ST-MOB-16 Turn off renewal', () => {
-  it('ST-MOB-16 before the 24 h mark shows the deadline in the confirmation and turns renewal off (BR-05)', async () => {
+  it('ST-MOB-16 before the 24 h mark shows the deadline in the confirmation and turns renewal off (BR-27)', async () => {
     const plan = activePlan();
     await openPlan(plan);
     api.on('POST /subscriptions/sub-1/cancel-auto-renew', ok({ id: 'sub-1', autoRenew: false, nextRenewalAt: null }));
@@ -34,7 +34,7 @@ describe('ST-MOB-16 Turn off renewal', () => {
     expect(screen.getByText(/^Đã tắt tự gia hạn\. Gói dừng khi hết kỳ/)).toBeOnTheScreen();
   });
 
-  it('ST-MOB-16 after the 24 h mark says which side of the mark it is and sends no cancel (BR-05)', async () => {
+  it('ST-MOB-16 after the 24 h mark says which side of the mark it is and sends no cancel (BR-27)', async () => {
     await openPlan(activePlan({ currentPeriodEnd: hoursFromNow(10), cancelDeadline: hoursFromNow(-14) }));
     expect(screen.getByText(/^Đã quá hạn tắt tự gia hạn của kỳ này \(phải tắt trước kỳ gia hạn ít nhất 24 giờ\)/)).toBeOnTheScreen();
 

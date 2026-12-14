@@ -9,7 +9,7 @@ export interface CatalogGenreDto {
   name: string;
 }
 
-/** The AI content label of an episode's approved media (BR-10). */
+/** The AI content label of an episode's approved media (BR-35). */
 export interface CatalogAiLabelDto {
   labelType: string;
   labelText: string;

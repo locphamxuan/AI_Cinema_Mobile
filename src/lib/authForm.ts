@@ -97,7 +97,7 @@ export function calculateAgeYears(dateOfBirth: string, now: Date = new Date()): 
   return age >= 0 ? age : null;
 }
 
-/** BR-54: Member registration requires age 18 or older. */
+/** BR-48: Member registration requires age 18 or older. */
 export function isAtLeast18(dateOfBirth: string, now: Date = new Date()): boolean {
   const age = calculateAgeYears(dateOfBirth, now);
   return age !== null && age >= 18;

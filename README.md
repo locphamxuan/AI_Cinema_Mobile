@@ -32,9 +32,9 @@ npx expo export --platform android   # the release bundle must build
 
 Rules the code must keep (also enforced in review):
 
-- every playback screen shows the AI label overlay (BR-10);
-- an unlock shows how many main and bonus Coins it uses, main first (BR-01);
-- the cancel screen shows which side of the 24 h line the member is on (BR-05);
+- every playback screen shows the AI label overlay (BR-35);
+- an unlock shows how many main and bonus Coins it uses, main first (BR-24);
+- the cancel screen shows which side of the 24 h line the member is on (BR-27);
 - access is always decided by `GET /episodes/:id/access`, never inferred from client cache.
 
 ## Structure

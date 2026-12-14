@@ -21,7 +21,7 @@ describe('ST-MOB-10 Unlock with Coins', () => {
 
     await fireEvent.press(screen.getByLabelText('Tập 3, 30 Xu'));
     await settle();
-    // BR-01: 30 Coin = all 20 Main Coins, then 10 Bonus Coins.
+    // BR-24: 30 Coin = all 20 Main Coins, then 10 Bonus Coins.
     expect(within(row('Trừ Xu chính')).getByText('20')).toBeOnTheScreen();
     expect(within(row('Trừ Xu thưởng')).getByText('10')).toBeOnTheScreen();
     expect(within(row('Còn lại')).getByText('0 chính, 5 thưởng')).toBeOnTheScreen();

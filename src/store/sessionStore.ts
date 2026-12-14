@@ -60,7 +60,7 @@ async function startSession(user: BEUserDto) {
 }
 
 /**
- * BR-34 (03/12/2026): a phone joins the account at sign-in. When the plan's device limit is already used by other
+ * BR-29 (03/12/2026): a phone joins the account at sign-in. When the plan's device limit is already used by other
  * phones, or the account added too many new phones lately, the new phone is refused right here: its tokens are
  * dropped and it stays on the sign-in screen.
  */

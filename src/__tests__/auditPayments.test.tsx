@@ -122,7 +122,7 @@ describe('paying actions send once on a double tap', () => {
     expect(tree.root.findAll((n) => n.props.accessibilityLabel === 'Xem kết quả').length).toBe(0);
   });
 
-  it('checks in once and rereads the day when the BE refuses (BR-08)', async () => {
+  it('checks in once and rereads the day when the BE refuses (BR-06)', async () => {
     const status = {
       checkedInToday: false,
       streakDay: 0,

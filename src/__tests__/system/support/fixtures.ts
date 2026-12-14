@@ -52,7 +52,7 @@ export const decision = (episodeId: string, overrides: Record<string, unknown> =
 export const granted = (episodeId: string, source = 'FREE_MEMBER') =>
   decision(episodeId, { accessGranted: true, source, accessMethods: [], nextAction: 'HANDOFF_TO_PLAYBACK' });
 
-/** POST /playback/sessions: the stream, the AI label (BR-10) and the resume point. */
+/** POST /playback/sessions: the stream, the AI label (BR-35) and the resume point. */
 export const streamingSession = (episodeId: string, overrides: Record<string, unknown> = {}) => ({
   sessionId: `s-${episodeId}`,
   episodeId,

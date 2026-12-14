@@ -23,7 +23,7 @@ export interface LiveStream {
 }
 
 export interface DeviceOverview {
-  /** `maxNewDevicesPer30Days` is null when the plan sets no 30-day limit on new devices (BR-34). */
+  /** `maxNewDevicesPer30Days` is null when the plan sets no 30-day limit on new devices (BR-29). */
   limits: { maxRegisteredDevices: number; maxConcurrentStreams: number; maxNewDevicesPer30Days: number | null };
   devices: RegisteredDevice[];
   activeSessions: LiveStream[];
