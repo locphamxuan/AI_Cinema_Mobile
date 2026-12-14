@@ -152,7 +152,6 @@ export const styles = StyleSheet.create({
   typingBubble: { paddingVertical: 12 },
   typingDots: { flexDirection: 'row', gap: 5, alignItems: 'center' },
   typingDot: { width: 7, height: 7, borderRadius: 4 },
-  sheetGlow: { position: 'absolute', top: 0, left: 0, right: 0, height: 170, borderTopLeftRadius: 28, borderTopRightRadius: 28 },
   assistantWrap: { gap: 4, maxWidth: '88%' },
   senderRow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 2 },
   senderName: { fontSize: 11, fontFamily: fonts.semibold },
