@@ -5,6 +5,8 @@ import { styles } from '../../styles/components/vip/PlanDetails.styles';
 
 const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('vi-VN') : 'chưa rõ');
 
+const coins = (amount: number) => `${amount.toLocaleString('vi-VN')} Xu`;
+
 /** The plan status as the member reads it. */
 const STATUS: Record<MySubscription['status'], string> = {
   ACTIVE: 'Đang dùng',
@@ -18,10 +20,15 @@ const STATUS: Record<MySubscription['status'], string> = {
  */
 export function PlanDetails({ subscription, plan }: { subscription: MySubscription; plan?: MembershipPlan }) {
   const { colors } = useTheme();
+  const nextPrice = subscription.nextPriceCoins ?? subscription.priceCoins;
   const rows: [string, string][] = [
     ['Gói', subscription.plan.name],
     ['Trạng thái', STATUS[subscription.status]],
-    ['Giá mỗi kỳ', `${subscription.priceCoins.toLocaleString('vi-VN')} Xu`],
+    ['Giá mỗi kỳ', coins(nextPrice)],
+    // The Admin changed the price since: the period running now stays as it was paid.
+    ...(nextPrice !== subscription.priceCoins
+      ? [['Kỳ này đã trả', coins(subscription.priceCoins)] as [string, string]]
+      : []),
     ['Thời hạn mỗi kỳ', `${subscription.plan.durationDays} ngày`],
     ['Kỳ hiện tại', `${day(subscription.currentPeriodStart)} – ${day(subscription.currentPeriodEnd)}`],
     [

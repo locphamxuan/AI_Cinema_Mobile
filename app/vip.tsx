@@ -212,7 +212,7 @@ export default function VipScreen() {
               <View style={styles.renewRow}>
                 <View style={styles.renewText}>
                   <Text style={[styles.renewTitle, { color: colors.text }]}>Tự gia hạn</Text>
-                  <Text style={[styles.renewPrice, { color: colors.textMuted }]}>{open.priceCoins} Xu mỗi kỳ</Text>
+                  <Text style={[styles.renewPrice, { color: colors.textMuted }]}>{(open.nextPriceCoins ?? open.priceCoins).toLocaleString('vi-VN')} Xu mỗi kỳ</Text>
                 </View>
                 {busy === 'renew' ? (
                   <ActivityIndicator color={colors.ruby} />

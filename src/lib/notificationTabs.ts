@@ -21,7 +21,7 @@ export const MEMBER_NOTIFICATION_TABS: MemberNotificationTab[] = [
   {
     key: 'plan',
     label: 'Gói Tháng',
-    types: ['SUB_RENEWAL_REMINDER', 'SUB_RENEWED', 'SUB_RENEWAL_FAILED', 'SUBSCRIPTION_CANCELLED'],
+    types: ['SUB_RENEWAL_REMINDER', 'SUB_PRICE_CHANGED', 'SUB_RENEWED', 'SUB_RENEWAL_FAILED', 'SUBSCRIPTION_CANCELLED'],
   },
   {
     key: 'movies',
@@ -50,6 +50,7 @@ export function notificationIcon(type: string): string {
   if (type.startsWith('COIN_TOPUP_FAILED')) return 'alert-circle-outline';
   if (type.startsWith('COIN')) return 'wallet-outline';
   if (type === 'SUB_RENEWAL_REMINDER') return 'alarm-outline';
+  if (type === 'SUB_PRICE_CHANGED') return 'pricetag-outline';
   if (type.startsWith('SUB')) return 'card-outline';
   if (type === 'REWARD_SPIN_WON') return 'gift-outline';
   if (type === 'EPISODE_ACCESS_REFUNDED') return 'wallet-outline';
