@@ -3,7 +3,7 @@
  * Mirrors the BE responses of AI_Cinema_BE src/modules/episode-access; field names are the BE ones.
  */
 
-export type AccessSourceName = 'NONE' | 'FREE_MEMBER' | 'FREE' | 'PLAN' | 'EPISODE_PURCHASE' | 'ADMIN_GRANT';
+export type AccessSourceName = 'NONE' | 'PLAN' | 'EPISODE_PURCHASE' | 'ADMIN_GRANT';
 export type AccessMethod = 'MONTHLY_PLAN' | 'UNLOCK_EPISODE' | 'OBTAIN_COIN';
 export type NextAction =
   | 'OBTAIN_COIN'
@@ -26,7 +26,6 @@ export interface AccessDecision {
   notice?: string | null;
   required: {
     coinPrice: number;
-    isFreeForMember?: boolean;
     monthlyPlanCoinPrice?: number | null;
     mainBalance?: number;
     bonusBalance?: number;

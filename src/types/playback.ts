@@ -5,7 +5,7 @@ import type { MovieProjectType } from './movie';
  */
 
 /** How the playback access was granted (MF-2 handoff access_type). */
-export type PlaybackAccessType = 'FREE_STARTER' | 'SUBSCRIPTION' | 'COIN_UNLOCK' | 'ADMIN_GRANT';
+export type PlaybackAccessType = 'SUBSCRIPTION' | 'COIN_UNLOCK' | 'ADMIN_GRANT';
 
 /** POST /playback/sessions */
 export interface StreamingSession {

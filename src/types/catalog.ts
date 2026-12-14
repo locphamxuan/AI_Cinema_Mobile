@@ -45,7 +45,6 @@ export interface CatalogEpisodeDto extends LegacyEpisodeFields {
   thumbnailUrl?: string | null;
   availability?: 'AVAILABLE' | 'UNDER_REVISION';
   notice?: string | null;
-  isFreeForMember?: boolean;
   coinPrice?: number;
   durationSeconds?: number | null;
   qualities?: string[];
