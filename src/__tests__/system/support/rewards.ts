@@ -18,9 +18,9 @@ export const dailyStatus = (overrides: Record<string, unknown> = {}) => ({
 });
 
 export const prizes = [
-  { id: 'pr-20', code: 'bonus_20', name: '20 Xu thưởng', type: 'BONUS_COIN', bonusCoins: 20, planDays: null, chancePercent: 70 },
-  { id: 'pr-50', code: 'bonus_50', name: '50 Xu thưởng', type: 'BONUS_COIN', bonusCoins: 50, planDays: null, chancePercent: 28 },
-  { id: 'pr-30d', code: 'plan_30', name: 'Gói Tháng 30 ngày', type: 'PLAN_DAYS', bonusCoins: null, planDays: 30, chancePercent: 2 },
+  { id: 'pr-20', code: 'bonus_20', name: '20 Xu thưởng', type: 'BONUS_COIN', bonusCoins: 20, chancePercent: 70 },
+  { id: 'pr-50', code: 'bonus_50', name: '50 Xu thưởng', type: 'BONUS_COIN', bonusCoins: 50, chancePercent: 28 },
+  { id: 'pr-100', code: 'bonus_100', name: '100 Xu thưởng', type: 'BONUS_COIN', bonusCoins: 100, chancePercent: 2 },
 ];
 
 export const wheel = (availableSpins: number) => ({ availableSpins, prizes, history: [] });
@@ -32,10 +32,8 @@ export const spinResult = (prizeIndex: number, overrides: Record<string, unknown
     status: 'USED',
     grantedAt: '2026-11-24T00:00:00.000Z',
     spunAt: '2026-11-24T08:00:00.000Z',
-    prize: { id: prize.id, name: prize.name, type: prize.type, bonusCoins: prize.bonusCoins, planDays: prize.planDays },
+    prize: { id: prize.id, name: prize.name, type: prize.type, bonusCoins: prize.bonusCoins },
     bonusCoins: prize.bonusCoins,
-    planDays: prize.planDays,
-    planActiveUntil: null,
     mainBalance: 20,
     bonusBalance: 60 + (prize.bonusCoins ?? 0),
     availableSpins: 0,

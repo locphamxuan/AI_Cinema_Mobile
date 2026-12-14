@@ -21,8 +21,8 @@ jest.mock('../services/rewardService', () => ({ rewardService: { getWheel: jest.
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const prizes = [
-  { id: 'a', code: 'bonus_20', name: '20 Coin', type: 'BONUS_COIN' as const, bonusCoins: 20, planDays: null, chancePercent: 98 },
-  { id: 'b', code: 'plan_30', name: '30 ngày', type: 'PLAN_DAYS' as const, bonusCoins: null, planDays: 30, chancePercent: 2 },
+  { id: 'a', code: 'bonus_20', name: '20 Coin', type: 'BONUS_COIN' as const, bonusCoins: 20, chancePercent: 98 },
+  { id: 'b', code: 'bonus_50', name: '50 Xu', type: 'BONUS_COIN' as const, bonusCoins: 50, chancePercent: 2 },
 ];
 
 let tree: ReactTestRenderer;
@@ -68,19 +68,19 @@ describe('lucky wheel geometry (BR-07)', () => {
 
   it('writes a short label on each segment', () => {
     expect(segmentLabel(prizes[0])).toBe('20 Xu');
-    expect(segmentLabel(prizes[1])).toBe('30 ngày');
+    expect(segmentLabel(prizes[1])).toBe('50 Xu');
   });
 
   it('finds the won prize by id, or by what it pays once deleted', () => {
-    expect(prizeIndexOf(prizes, { id: 'b', name: 'x', type: 'PLAN_DAYS', bonusCoins: null, planDays: 30 })).toBe(1);
-    expect(prizeIndexOf(prizes, { id: null, name: 'x', type: 'BONUS_COIN', bonusCoins: 20, planDays: null })).toBe(0);
+    expect(prizeIndexOf(prizes, { id: 'b', name: 'x', type: 'BONUS_COIN', bonusCoins: 50 })).toBe(1);
+    expect(prizeIndexOf(prizes, { id: null, name: 'x', type: 'BONUS_COIN', bonusCoins: 20 })).toBe(0);
   });
 });
 
 describe('reward wheel preview (BR-07)', () => {
   it('shows prize names without revealing win probabilities', () => {
     expect(prizeLabel(prizes[0])).toBe('+20 Xu thưởng');
-    expect(prizeLabel(prizes[1])).toBe('Gói Tháng 30 ngày');
+    expect(prizeLabel(prizes[1])).toBe('+50 Xu thưởng');
     expect(prizeLabel(prizes[0])).not.toMatch(/%/);
   });
 
@@ -88,13 +88,13 @@ describe('reward wheel preview (BR-07)', () => {
     jest.mocked(rewardService.getWheel).mockResolvedValue({ success: true, data: { availableSpins: 0, prizes, history: [] } } as never);
     await open();
 
-    expect(texts()).toEqual(expect.arrayContaining(['+20 Xu thưởng', 'Gói Tháng 30 ngày', '20 Xu', '30 ngày', 'Quay']));
+    expect(texts()).toEqual(expect.arrayContaining(['+20 Xu thưởng', '+50 Xu thưởng', '20 Xu', '50 Xu', 'Quay']));
     expect(texts().some((text) => text.includes('%'))).toBe(false);
     expect(texts().some((t) => t.includes('Bạn đang xem trước vòng quay'))).toBe(true);
     const button = hub('Chưa có lượt quay');
     expect(button.props.disabled).toBe(true);
     expect(button.props.accessibilityHint).toMatch(/xem trước/);
-    expect(tree.root.findAll((n) => n.props.accessibilityLabel === 'Vòng quay có 2 giải: 20 Xu, 30 ngày').length).toBeGreaterThan(0);
+    expect(tree.root.findAll((n) => n.props.accessibilityLabel === 'Vòng quay có 2 giải: 20 Xu, 50 Xu').length).toBeGreaterThan(0);
     expect(rewardService.spin).not.toHaveBeenCalled();
   });
 
@@ -107,10 +107,8 @@ describe('reward wheel preview (BR-07)', () => {
         status: 'USED',
         grantedAt: '2026-11-22T00:00:00Z',
         spunAt: '2026-11-22T00:00:01Z',
-        prize: { id: 'b', name: '30 ngày', type: 'PLAN_DAYS', bonusCoins: null, planDays: 30 },
-        bonusCoins: null,
-        planDays: 30,
-        planActiveUntil: null,
+        prize: { id: 'b', name: '50 Xu', type: 'BONUS_COIN', bonusCoins: 50 },
+        bonusCoins: 50,
         mainBalance: 0,
         bonusBalance: 0,
         availableSpins: 0,
@@ -129,6 +127,6 @@ describe('reward wheel preview (BR-07)', () => {
 
     expect(rewardService.spin).toHaveBeenCalledWith(expect.stringMatching(/^spin-/));
     expect(segmentAtPointer(toValue, prizes.length)).toBe(1);
-    expect(texts()).toContain('Bạn trúng 30 ngày');
+    expect(texts()).toContain('Bạn trúng 50 Xu');
   });
 });

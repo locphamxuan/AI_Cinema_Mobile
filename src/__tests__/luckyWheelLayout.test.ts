@@ -29,7 +29,7 @@ describe('lucky wheel layout (BR-07)', () => {
   it('fits the longest prize names on one line instead of clipping them', () => {
     for (const size of sizes) {
       const { labelLength, labelHeight } = wheelLayout(size, 8);
-      for (const text of [segmentLabel({ type: 'BONUS_COIN', bonusCoins: 5, planDays: null }), '1000 Coin', '30 ngày']) {
+      for (const text of [segmentLabel({ bonusCoins: 5 }), '1000 Coin', '1000 Xu']) {
         const font = labelFontSize(text, labelLength, labelHeight);
         expect(font).toBeGreaterThanOrEqual(9);
         expect(font).toBeLessThanOrEqual(14);
