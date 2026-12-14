@@ -156,7 +156,7 @@ describe('AI label in a watch room (BR-35)', () => {
     sessionId: 's1',
     episodeId: 'e1',
     movieId: 'm1',
-    accessType: 'FREE' as StreamingSession['accessType'],
+    accessType: 'COIN_UNLOCK' as StreamingSession['accessType'],
     status: 'ACTIVE',
     stream: { masterUrl: 'https://cdn/master.m3u8', qualities: [], durationSeconds: 600 },
     aiLabel: null,

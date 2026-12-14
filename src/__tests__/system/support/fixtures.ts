@@ -21,7 +21,6 @@ export const episodeDto = (n: number, overrides: Record<string, unknown> = {}) =
   title: `Tập ${n}`,
   durationSeconds: 1200,
   coinPrice: 30,
-  isFreeForMember: n <= 2,
   aiLabel: { labelText: 'Nội dung được tạo bằng AI' },
   subtitles: [
     { id: 'sub-vi', language: 'vi', label: 'Tiếng Việt', isDefault: true },
@@ -49,7 +48,7 @@ export const decision = (episodeId: string, overrides: Record<string, unknown> =
   nextAction: 'UNLOCK_EPISODE',
   ...overrides,
 });
-export const granted = (episodeId: string, source = 'FREE_MEMBER') =>
+export const granted = (episodeId: string, source = 'PLAN') =>
   decision(episodeId, { accessGranted: true, source, accessMethods: [], nextAction: 'HANDOFF_TO_PLAYBACK' });
 
 /** POST /playback/sessions: the stream, the AI label (BR-35) and the resume point. */
@@ -57,7 +56,7 @@ export const streamingSession = (episodeId: string, overrides: Record<string, un
   sessionId: `s-${episodeId}`,
   episodeId,
   movieId: MOVIE_ID,
-  accessType: 'FREE_STARTER',
+  accessType: 'COIN_UNLOCK',
   status: 'ACTIVE',
   stream: { masterUrl: `https://cdn.test/${episodeId}/master.m3u8`, qualities: ['720p'], durationSeconds: 1200 },
   aiLabel: { type: 'AI_GENERATED', text: 'Nội dung được tạo bằng AI', displayLocation: 'TOP_RIGHT' },
