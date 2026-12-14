@@ -19,6 +19,8 @@ export function useSupportChat(open: boolean, isAuthenticated: boolean) {
   const [conversation, setConversation] = useState<SupportConversation | null>(null);
   const [messages, setMessages] = useState<SupportMessage[]>([]);
   const [quickReplies, setQuickReplies] = useState<SupportQuickReply[]>([]);
+  /** The message on its way to the BE, shown at once; the stored one takes its place when the answer arrives. */
+  const [outgoing, setOutgoing] = useState<SupportMessage | null>(null);
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -105,6 +107,7 @@ export function useSupportChat(open: boolean, isAuthenticated: boolean) {
     if (pending.current?.text !== clean) pending.current = { text: clean, id: `mob-${Date.now()}-${Math.random().toString(36).slice(2, 10)}` };
     setError(null);
     setSending(true);
+    setOutgoing({ id: pending.current.id, senderType: 'MEMBER', content: clean, createdAt: new Date().toISOString() });
     try {
       const res = await supportService.sendMessage(conversation.id, clean, pending.current.id);
       if (!res.success || !res.data) {
@@ -124,6 +127,7 @@ export function useSupportChat(open: boolean, isAuthenticated: boolean) {
       if (res.data.quickReplies?.length) setQuickReplies(res.data.quickReplies);
       return true;
     } finally {
+      setOutgoing(null);
       setSending(false);
     }
   };
@@ -150,5 +154,6 @@ export function useSupportChat(open: boolean, isAuthenticated: boolean) {
     await refresh();
   };
 
-  return { conversation, messages, quickReplies, loading, sending, error, startNew, send, refresh, requestStaff, confirmResolved };
+  const shown = outgoing ? [...messages, outgoing] : messages;
+  return { conversation, messages: shown, quickReplies, loading, sending, error, startNew, send, refresh, requestStaff, confirmResolved };
 }

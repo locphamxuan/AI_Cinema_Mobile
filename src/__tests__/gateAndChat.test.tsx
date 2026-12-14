@@ -173,6 +173,24 @@ describe('useSupportChat with Staff', () => {
     expect(send.mock.calls[0][2]).not.toBe(send.mock.calls[1][2]);
   });
 
+  it('shows the prompt while the AI is still answering, and takes it back when the send fails', async () => {
+    const ai = { id: 'c1', status: 'AI_HANDLING' } as SupportConversation;
+    jest.spyOn(supportService, 'startOrGetOpen').mockResolvedValue(ok(ai));
+    jest.spyOn(supportService, 'getDetail').mockResolvedValue(ok({ conversation: ai, messages: [], quickReplies: [] }));
+    let answer: (res: never) => void = () => undefined;
+    jest.spyOn(supportService, 'sendMessage').mockImplementation(() => new Promise((resolve) => { answer = resolve as typeof answer; }));
+    const chat = renderHook(() => useSupportChat(true, true));
+    await flush();
+    let done: Promise<boolean> = Promise.resolve(true);
+    act(() => { done = chat.current.send('Còn bao nhiêu Xu?'); });
+    expect(chat.current.messages).toMatchObject([{ senderType: 'MEMBER', content: 'Còn bao nhiêu Xu?' }]);
+    await act(async () => {
+      answer({ success: false, message: 'Lỗi mạng' } as never);
+      await done;
+    });
+    expect(chat.current.messages).toEqual([]);
+  });
+
   it('closes a resolved case on confirmation, and sends it back to Staff when it is not solved', async () => {
     const resolved = { id: 'c1', status: 'RESOLVED' } as SupportConversation;
     jest.spyOn(supportService, 'startOrGetOpen').mockResolvedValue(ok(resolved));
