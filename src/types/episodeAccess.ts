@@ -119,21 +119,6 @@ export interface StatementLine {
   referenceId?: string | null;
 }
 
-export interface SubscriptionCycleView {
-  id: string;
-  cycleNumber: number;
-  /** REFUNDED: the Admin gave the Coins of this cycle back (the plan ended, CANCELLED_BY_ADMIN). */
-  status: 'PAID' | 'FAILED' | 'SKIPPED' | 'REFUNDED';
-  priceCoins: number;
-  periodStart: string;
-  periodEnd: string;
-  mainCoinsCharged: number;
-  bonusCoinsCharged: number;
-  failureReason: string | null;
-  attemptedAt: string;
-  createdAt: string;
-}
-
 /** GET /membership-plans */
 export interface MembershipPlan {
   id: string;

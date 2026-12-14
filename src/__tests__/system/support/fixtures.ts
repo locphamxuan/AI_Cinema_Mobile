@@ -64,12 +64,6 @@ export const streamingSession = (episodeId: string, overrides: Record<string, un
   ...overrides,
 });
 
-/** The playback calls every session makes in the background. */
-export function playbackRoutes() {
-  api.on('POST /playback/sessions', (call) => ok(streamingSession((call.body as { episodeId: string }).episodeId), 201));
-  api.on('POST /episodes/ep-1/views', ok({ counted: true, viewCount: 341 }));
-}
-
 export const hoursFromNow = (hours: number) => new Date(Date.now() + hours * 3_600_000).toISOString();
 
 export const activePlan = (overrides: Record<string, unknown> = {}) => ({
