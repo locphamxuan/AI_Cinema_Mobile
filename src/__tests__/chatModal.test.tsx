@@ -1,5 +1,5 @@
 import React from 'react';
-import { Modal, Text } from 'react-native';
+import { Modal, ScrollView, Text, TextInput } from 'react-native';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { ChatModal } from '../components/chat/ChatModal';
 import { useSupportChat } from '../hooks/useSupportChat';
@@ -54,6 +54,43 @@ describe('ChatModal', () => {
     render();
     press('Xác nhận đã giải quyết');
     expect(chat.confirmResolved).toHaveBeenCalled();
+  });
+
+  const ask = async (text: string) => {
+    act(() => tree.root.findByType(TextInput).props.onChangeText(text));
+    await act(async () => tree.root.findByType(TextInput).props.onSubmitEditing());
+  };
+  const mine = { id: 'm1', senderType: 'MEMBER', content: 'Xin chào', createdAt: '' };
+  const turns = () => tree.root.findAll((n) => n.props.testID === 'chat-turn' && typeof n.props.onLayout === 'function');
+
+  it('moves the prompt to the top of the list once, with room for the answer under it', async () => {
+    chatWith({ conversation: { id: 'c1', status: 'AI_HANDLING' } as never, messages: [mine] as never, send: jest.fn().mockResolvedValue(true) });
+    render();
+    expect(turns()).toHaveLength(0);
+    const list = tree.root.findAllByType(ScrollView).find((n) => n.props.onContentSizeChange)!;
+    act(() => list.props.onLayout({ nativeEvent: { layout: { height: 400 } } }));
+    await ask('Xin chào');
+    expect(tree.root.findByType(TextInput).props.value).toBe('');
+    expect(turns()[0].props.style).toContainEqual({ minHeight: 374 });
+    const scrollTo = jest.spyOn(list.instance, 'scrollTo').mockImplementation(() => undefined);
+    const layout = { nativeEvent: { layout: { y: 212 } } };
+    act(() => turns()[0].props.onLayout(layout));
+    act(() => turns()[0].props.onLayout(layout));
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+    expect(scrollTo).toHaveBeenCalledWith({ y: 200, animated: true });
+  });
+
+  it('gives the prompt back when it was not sent, and does not pin while Staff handles the case', async () => {
+    chatWith({ conversation: { id: 'c1', status: 'AI_HANDLING' } as never, messages: [mine] as never, send: jest.fn().mockResolvedValue(false) });
+    render();
+    await ask('Xin chào');
+    expect(tree.root.findByType(TextInput).props.value).toBe('Xin chào');
+    expect(turns()).toHaveLength(0);
+    act(() => tree.unmount());
+    chatWith({ conversation: { id: 'c1', status: 'STAFF_HANDLING' } as never, messages: [mine] as never, send: jest.fn().mockResolvedValue(true) });
+    render();
+    await ask('Xin chào');
+    expect(turns()).toHaveLength(0);
   });
 
   it('reads the case again from the error row, and closes with the back button of Android', () => {
