@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -12,6 +12,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSupportChat } from '../../hooks/useSupportChat';
+import { usePinnedPrompt } from '../../hooks/usePinnedPrompt';
 import { useWebDrag } from '../../hooks/useWebDrag';
 import { QUICK_ACTION } from '../../services/supportService';
 import { useSessionStore, useUiStore } from '../../store';
@@ -45,17 +46,26 @@ export const ChatModal: React.FC = () => {
   const { conversation, messages, quickReplies, loading, sending, error: errorMsg } = chat;
   const [draft, setDraft] = useState('');
   const drag = useWebDrag(440, 630);
-  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const { scrollRef, pinned, pin, unpin, onListLayout, onContentSizeChange, turn } = usePinnedPrompt(conversation?.status === 'AI_HANDLING');
 
-  // The draft is cleared only when the BE took the message, so nothing typed is lost while the chat is busy.
+  // The prompt leaves the box at once and moves to the top of the list; it comes back when the BE did not take it.
   const sendText = async (text: string, fromDraft = true) => {
-    const sent = await chat.send(text);
-    if (!sent) return;
-    if (fromDraft) setDraft((current) => (current.trim() === text.trim() ? '' : current));
-    setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 80);
+    if (!text.trim()) return;
+    pin();
+    if (fromDraft) setDraft('');
+    if (await chat.send(text)) return;
+    unpin();
+    if (fromDraft) setDraft((current) => current || text);
   };
 
-  const handleStartNewConversation = chat.startNew;
+  const handleStartNewConversation = () => {
+    unpin();
+    chat.startNew();
+  };
+  const close = () => {
+    unpin();
+    setChatModalOpen(false);
+  };
 
   const handleRequestStaff = () => void chat.requestStaff();
 
@@ -64,7 +74,7 @@ export const ChatModal: React.FC = () => {
   const isWaitingStaff =
     conversation?.status === 'WAITING_FOR_STAFF' || conversation?.status === 'STAFF_HANDLING';
   const isClosed = conversation?.status === 'RESOLVED' || conversation?.status === 'CLOSED';
-  const showHero = messages.length <= 1 && !loading && !isClosed;
+  const showHero = messages.length <= 1 && !pinned && !loading && !isClosed;
 
   const statusColor = isWaitingStaff ? colors.coin : isClosed ? colors.textMuted : colors.verified;
 
@@ -73,7 +83,7 @@ export const ChatModal: React.FC = () => {
       visible={isChatModalOpen}
       transparent
       animationType={Platform.OS === 'web' ? 'fade' : 'slide'}
-      onRequestClose={() => setChatModalOpen(false)}
+      onRequestClose={close}
       {...EDGE_TO_EDGE}
     >
       <KeyboardAvoidingView
@@ -134,7 +144,7 @@ export const ChatModal: React.FC = () => {
                 <Ionicons name="create-outline" size={16} color={colors.text} />
               </TouchableOpacity>
               <TouchableOpacity
-                onPress={() => setChatModalOpen(false)}
+                onPress={close}
                 hitSlop={10}
                 accessibilityLabel="Đóng trợ lý AI"
               >
@@ -208,7 +218,8 @@ export const ChatModal: React.FC = () => {
             ref={scrollRef}
             style={styles.messages}
             contentContainerStyle={styles.messageContent}
-            onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}
+            onLayout={onListLayout}
+            onContentSizeChange={onContentSizeChange}
             showsVerticalScrollIndicator={false}
           >
             {loading ? (
@@ -219,7 +230,7 @@ export const ChatModal: React.FC = () => {
                   <ChatHero colors={colors} isDark={isDark} disabled={sending} onAsk={(message) => void sendText(message, false)} />
                 )}
 
-                <ChatMessages messages={messages} colors={colors} isDark={isDark} typing={sending} />
+                <ChatMessages messages={messages} colors={colors} isDark={isDark} typing={sending} turn={turn} />
               </>
             )}
           </ScrollView>

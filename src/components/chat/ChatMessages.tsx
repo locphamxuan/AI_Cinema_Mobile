@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated, Text, View, type LayoutChangeEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ThemeColors } from '../../theme';
@@ -14,6 +14,8 @@ interface ChatMessagesProps {
   isDark: boolean;
   /** The AI is writing its answer. */
   typing: boolean;
+  /** Set while the last prompt is pinned to the top: that prompt and its answer share one block of this height. */
+  turn?: { minHeight: number; onLayout: (e: LayoutChangeEvent) => void };
 }
 
 /** "20:15", the time a message was sent, in the member's clock. */
@@ -64,67 +66,86 @@ function TypingDots({ color }: { color: string }) {
  * edge, a person from Staff with an amber edge and a headset, so who is speaking is clear before reading; system
  * lines sit in the middle as small notes. Every bubble carries the time it was sent.
  */
-export const ChatMessages: React.FC<ChatMessagesProps> = ({ messages, colors, isDark, typing }) => (
-  <>
-    {messages.map((msg) => {
-      const time = sentAt(msg.createdAt);
-      if (msg.senderType === 'SYSTEM') {
-        return (
-          <View key={msg.id} style={[styles.systemPill, { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : colors.card, borderColor: colors.border }]}>
-            <Ionicons name="information-circle-outline" size={14} color={colors.textMuted} />
-            <Text style={[styles.system, { color: colors.textSecondary }]}>{msg.content}</Text>
-          </View>
-        );
-      }
-      if (msg.senderType === 'MEMBER') {
-        return (
-          <View key={msg.id} style={[styles.bubbleRow, styles.bubbleRowMine]}>
-            <View style={styles.mineWrap}>
-              <LinearGradient colors={[colors.ruby, colors.rubyDark]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.bubble, styles.bubbleUser]}>
-                <Text style={[styles.bubbleText, { color: colors.white }]}>{msg.content}</Text>
-              </LinearGradient>
-              {!!time && <Text style={[styles.time, styles.timeMine, { color: colors.textMuted }]}>{time}</Text>}
-            </View>
-          </View>
-        );
-      }
-      const staff = msg.senderType === 'STAFF';
-      const edge = staff ? colors.coin : sharedColors.aiAccent;
+export const ChatMessages: React.FC<ChatMessagesProps> = ({ messages, colors, isDark, typing, turn }) => {
+  const renderMessage = (msg: SupportMessage) => {
+    const time = sentAt(msg.createdAt);
+    if (msg.senderType === 'SYSTEM') {
       return (
-        <View key={msg.id} style={styles.assistantWrap}>
-          <View style={styles.senderRow}>
-            {staff ? (
-              <View style={[styles.staffAvatar, { backgroundColor: colors.coinSoft }]}>
-                <Ionicons name="headset" size={11} color={colors.coin} />
-              </View>
-            ) : (
-              <AiOrb size="xs" />
-            )}
-            <Text style={[styles.senderName, { color: staff ? colors.coin : colors.textSecondary }]}>{staff ? 'Nhân viên hỗ trợ' : 'Trợ lý AI'}</Text>
-            {!!time && <Text style={[styles.time, { color: colors.textMuted }]}>{time}</Text>}
-          </View>
-          <View
-            style={[
-              styles.bubble,
-              styles.bubbleAssistant,
-              { backgroundColor: isDark ? colors.cardAlt : colors.card, borderColor: colors.border, borderLeftColor: edge },
-            ]}
-          >
-            <Text style={[styles.bubbleText, { color: colors.text }]}>{msg.content}</Text>
+        <View key={msg.id} style={[styles.systemPill, { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : colors.card, borderColor: colors.border }]}>
+          <Ionicons name="information-circle-outline" size={14} color={colors.textMuted} />
+          <Text style={[styles.system, { color: colors.textSecondary }]}>{msg.content}</Text>
+        </View>
+      );
+    }
+    if (msg.senderType === 'MEMBER') {
+      return (
+        <View key={msg.id} style={[styles.bubbleRow, styles.bubbleRowMine]}>
+          <View style={styles.mineWrap}>
+            <LinearGradient colors={[colors.ruby, colors.rubyDark]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.bubble, styles.bubbleUser]}>
+              <Text style={[styles.bubbleText, { color: colors.white }]}>{msg.content}</Text>
+            </LinearGradient>
+            {!!time && <Text style={[styles.time, styles.timeMine, { color: colors.textMuted }]}>{time}</Text>}
           </View>
         </View>
       );
-    })}
-    {typing ? (
-      <View style={styles.assistantWrap}>
+    }
+    const staff = msg.senderType === 'STAFF';
+    const edge = staff ? colors.coin : sharedColors.aiAccent;
+    return (
+      <View key={msg.id} style={styles.assistantWrap}>
         <View style={styles.senderRow}>
-          <AiOrb size="xs" />
-          <Text style={[styles.senderName, { color: colors.textMuted }]}>Trợ lý AI đang trả lời</Text>
+          {staff ? (
+            <View style={[styles.staffAvatar, { backgroundColor: colors.coinSoft }]}>
+              <Ionicons name="headset" size={11} color={colors.coin} />
+            </View>
+          ) : (
+            <AiOrb size="xs" />
+          )}
+          <Text style={[styles.senderName, { color: staff ? colors.coin : colors.textSecondary }]}>{staff ? 'Nhân viên hỗ trợ' : 'Trợ lý AI'}</Text>
+          {!!time && <Text style={[styles.time, { color: colors.textMuted }]}>{time}</Text>}
         </View>
-        <View style={[styles.bubble, styles.bubbleAssistant, styles.typingBubble, { backgroundColor: isDark ? colors.cardAlt : colors.card, borderColor: colors.border, borderLeftColor: sharedColors.aiAccent }]}>
-          <TypingDots color={colors.textSecondary} />
+        <View
+          style={[
+            styles.bubble,
+            styles.bubbleAssistant,
+            { backgroundColor: isDark ? colors.cardAlt : colors.card, borderColor: colors.border, borderLeftColor: edge },
+          ]}
+        >
+          <Text style={[styles.bubbleText, { color: colors.text }]}>{msg.content}</Text>
         </View>
       </View>
-    ) : null}
-  </>
-);
+    );
+  };
+
+  const typingRow = typing ? (
+    <View style={styles.assistantWrap}>
+      <View style={styles.senderRow}>
+        <AiOrb size="xs" />
+        <Text style={[styles.senderName, { color: colors.textMuted }]}>Trợ lý AI đang trả lời</Text>
+      </View>
+      <View style={[styles.bubble, styles.bubbleAssistant, styles.typingBubble, { backgroundColor: isDark ? colors.cardAlt : colors.card, borderColor: colors.border, borderLeftColor: sharedColors.aiAccent }]}>
+        <TypingDots color={colors.textSecondary} />
+      </View>
+    </View>
+  ) : null;
+
+  const start = turn ? messages.findLastIndex((m) => m.senderType === 'MEMBER') : -1;
+  if (!turn || start < 0) {
+    return (
+      <>
+        {messages.map(renderMessage)}
+        {typingRow}
+      </>
+    );
+  }
+  // Keyed by its position, so each new prompt mounts a new block and reports where it sits (also on Web).
+  return (
+    <>
+      {messages.slice(0, start).map(renderMessage)}
+      <View key={`turn-${start}`} testID="chat-turn" onLayout={turn.onLayout} style={[styles.turn, { minHeight: turn.minHeight }]}>
+        {messages.slice(start).map(renderMessage)}
+        {typingRow}
+      </View>
+    </>
+  );
+};

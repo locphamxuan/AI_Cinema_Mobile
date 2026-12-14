@@ -101,6 +101,7 @@ export const styles = StyleSheet.create({
   bannerBtnText: { fontSize: 11, fontFamily: fonts.semibold, color: '#FFFFFF' },
   messages: { flex: 1 },
   messageContent: { gap: 12, paddingVertical: 14 },
+  turn: { gap: 12 },
   hero: {
     alignItems: 'center',
     paddingVertical: 14,
