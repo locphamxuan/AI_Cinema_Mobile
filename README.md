@@ -1,4 +1,4 @@
-﻿# AI Cinema - Mobile
+# AI Cinema - Mobile
 
 Expo (React Native) app for viewers: browse the catalog, watch episodes, manage the Coin wallet and
 membership plan. It talks to the backend (`AI_Cinema_BE`) only through its REST API.
@@ -54,8 +54,8 @@ src/theme       color tokens, fonts, ThemeContext
 ## CI/CD
 
 `.github/workflows/ci.yml`: lint, typecheck, tests with coverage, Android and web bundles and a production
-dependency audit. Release builds go
-through EAS (`eas.json`: `development`, `preview` APK, `production`):
+dependency audit. Release builds go through
+EAS (`eas.json`: `development`, `preview` APK, `production`):
 
 ```bash
 npx eas-cli build --platform android --profile preview
