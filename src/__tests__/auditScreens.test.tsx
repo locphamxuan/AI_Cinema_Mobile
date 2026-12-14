@@ -88,7 +88,7 @@ describe('monthly plan (BR-30)', () => {
 });
 
 describe('join a watch room by code (BR-69)', () => {
-  it('sends a Guest to sign in instead of calling the BE', async () => {
+  it('sends a signed-out viewer to sign in instead of calling the BE', async () => {
     const openAuthModal = jest.fn();
     useUiStore.setState({ openAuthModal } as never);
     const join = jest.spyOn(watchRoomService, 'joinByCode');

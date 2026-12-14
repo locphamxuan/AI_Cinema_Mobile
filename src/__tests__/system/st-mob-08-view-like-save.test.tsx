@@ -8,7 +8,7 @@ import { SaveButton } from '../../components/movie/SaveButton';
 import { useUiStore } from '../../store';
 
 describe('ST-MOB-08 View, like and save', () => {
-  it('ST-MOB-08 shows the movie and asks a Guest to sign in before a heart', async () => {
+  it('ST-MOB-08 shows the movie and asks a signed-out viewer to sign in before a heart', async () => {
     movieRoutes();
     mockRoute.params = { id: 'm-1' };
     await renderApp(<MovieDetailScreen />);

@@ -24,7 +24,7 @@ describe('ST-MOB-34 Join a room by code', () => {
     expect(screen.getByLabelText('Mã phòng')).toHaveDisplayValue('AB2-CD9');
   });
 
-  it('ST-MOB-34 sends a Guest to sign in without calling the API', async () => {
+  it('ST-MOB-34 sends a signed-out viewer to sign in without calling the API', async () => {
     await renderApp(<JoinWatchPartyScreen />);
     await fireEvent.press(screen.getByText('Đăng nhập'));
     expect(useUiStore.getState().isAuthModalOpen).toBe(true);

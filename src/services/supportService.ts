@@ -49,7 +49,7 @@ const visible = (messages: BeMessage[] | undefined) =>
 
 /**
  * AI Customer Support on the BE (BR-22, BR-71): Gemini answers from the knowledge base and the member's own data,
- * "Gặp nhân viên" hands the case over to Staff with an AI summary. No local or canned answers: a guest is asked to
+ * "Gặp nhân viên" hands the case over to Staff with an AI summary. No local or canned answers: a signed-out viewer is asked to
  * sign in (the BE allows the chat to Members only).
  */
 export const supportService = {
