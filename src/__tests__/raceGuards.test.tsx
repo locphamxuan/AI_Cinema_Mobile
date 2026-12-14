@@ -15,7 +15,7 @@ describe('episode gate', () => {
     mockRoute.params = { id: 'm-1' };
     await renderApp(<MovieDetailScreen />);
     await settle();
-    await doubleTap(screen.getByLabelText('Tập 1'));
+    await doubleTap(screen.getByLabelText(/^Tập 1/));
     await settle();
     expect(api.called('GET /episodes/ep-1/access')).toHaveLength(1);
     expect(mockRouter.push).toHaveBeenCalledTimes(1);

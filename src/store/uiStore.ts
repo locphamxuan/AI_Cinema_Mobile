@@ -5,7 +5,7 @@ import type { Episode } from '../types/movie';
 export type AuthModalMode = 'login' | 'register';
 
 /**
- * What the member was paying for when the wallet ran short (BR-01): after the top-up is PAID the sheet offers to go
+ * What the member was paying for when the wallet ran short (BR-08): after the top-up is PAID the sheet offers to go
  * back to it. `gateId` names the screen's episode gate that asked, so only that screen reopens the episode; the BE
  * still decides access when it does.
  */

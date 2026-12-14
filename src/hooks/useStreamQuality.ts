@@ -9,7 +9,7 @@ import { type HlsRendition, parseMasterPlaylist, streamUrlFor } from '../lib/hls
  * Plays a stream at a chosen quality: `auto` is the master playlist (the player adapts), `720p` the closest
  * rendition at or below it. The master already holds only the renditions the viewer's plan allows (BE), so
  * the options never offer more. A watch room maps the Host's choice onto each member's own signed master
- * (BR-69). Switching keeps the position and the play state; on the web hls.js re-attaches to the new URL.
+ * (BR-60). Switching keeps the position and the play state; on the web hls.js re-attaches to the new URL.
  */
 export function useStreamQuality(player: VideoPlayer, masterUrl: string, quality: string) {
   const [renditions, setRenditions] = useState<HlsRendition[]>([]);

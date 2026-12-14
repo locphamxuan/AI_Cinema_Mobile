@@ -13,17 +13,17 @@ async function openMovie() {
   await settle();
 }
 
-describe('ST-MOB-09 Member free flags and owned episodes', () => {
-  it('ST-MOB-09 plays an episode free for Members to a Member, as the BE decides', async () => {
+describe('ST-MOB-09 Plan access and owned episodes', () => {
+  it('ST-MOB-09 plays an episode the Monthly plan covers, as the BE decides (no episode is free)', async () => {
     await signIn();
     movieRoutes();
     accountRoutes();
     api.on('GET /playback/history', ok([]));
-    api.on('GET /episodes/ep-2/access', ok(granted('ep-2', 'FREE')));
+    api.on('GET /episodes/ep-2/access', ok(granted('ep-2', 'PLAN')));
     await openMovie();
-    // The list hint shows no price for it, and the BE still decides when it opens.
-    expect(screen.getByLabelText('Tập 2')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByLabelText('Tập 2'));
+    // The BE decides when it opens: the list only hints at the price.
+    expect(screen.getByLabelText(/^Tập 2/)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByLabelText(/^Tập 2/));
     await settle();
     expect(api.called('GET /episodes/ep-2/access')).toHaveLength(1);
     watchEpisode('ep-2');

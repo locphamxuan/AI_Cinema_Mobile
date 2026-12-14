@@ -42,7 +42,7 @@ const REASON_MESSAGES: Record<string, string> = {
   EPISODE_UNDER_REVISION: 'Tập phim đang được chỉnh sửa, vui lòng quay lại sau.',
   PLAYBACK_ACCESS_REQUIRED: 'Bạn chưa có quyền xem tập này. Hãy mở khóa tập hoặc đăng ký gói.',
   PLAYBACK_ACCESS_REVOKED: 'Quyền xem tập này đã hết hiệu lực.',
-  // BR-69 watch-room gate
+  // BR-60 watch-room gate
   DEVICE_LIMIT_EXCEEDED: 'Tài khoản đang phát trên đủ số thiết bị của gói. Dừng xem ở một thiết bị rồi vào phòng lại.',
   ENTITLEMENT_REQUIRED: 'Bạn chưa có quyền xem tập này. Mở khóa tập hoặc đăng ký gói Tháng để vào phòng.',
   AGE_RESTRICTED: 'Tập này dành cho người từ 18 tuổi trở lên.',

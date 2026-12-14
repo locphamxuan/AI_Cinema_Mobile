@@ -28,7 +28,7 @@ const fire = (event: string, payload?: unknown) =>
     mockHandlers.get(event)?.(payload);
   });
 
-describe('useWatchRoomSocket shared screen (BR-69)', () => {
+describe('useWatchRoomSocket shared screen (BR-60)', () => {
   let root: ReactTestRenderer;
   beforeEach(async () => {
     mockHandlers.clear();

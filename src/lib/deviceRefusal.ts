@@ -1,5 +1,5 @@
 /**
- * BR-34: why the BE refused this phone a slot on the account (`details.reason`), in the words the sign-in screen and
+ * BR-29: why the BE refused this phone a slot on the account (`details.reason`), in the words the sign-in screen and
  * the app-start check show.
  */
 export const DEVICE_LIMIT_SIGN_IN_ERROR =

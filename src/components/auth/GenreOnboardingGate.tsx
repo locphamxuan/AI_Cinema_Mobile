@@ -8,7 +8,7 @@ const GENRE_PICKER_ROUTE = '/genres' as Href;
 
 /**
  * Sends a member who has declared no genre to the picker: right after signing up (a new account has none) and after
- * a sign-in or app start whose account still has none. Asked once per member per run of the app; a Guest never sees
+ * a sign-in or app start whose account still has none. Asked once per member per run of the app; a signed-out viewer never sees
  * it. A failed read leaves the member on Home: they are asked again next time.
  */
 export function GenreOnboardingGate() {

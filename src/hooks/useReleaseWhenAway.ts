@@ -3,7 +3,7 @@ import { AppState } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 
 /**
- * Lets the stream go as soon as the viewer is not watching (BR-34: only a playing stream holds a slot): another screen
+ * Lets the stream go as soon as the viewer is not watching (BR-29: only a playing stream holds a slot): another screen
  * pushed over the player, or the app sent to the background. `release` drops the session; the player's own cleanup
  * stops it at its position, and pressing play again opens a new one that resumes there.
  */

@@ -46,7 +46,7 @@ const pressLabel = (tree: ReactTestRenderer, label: string) =>
   });
 const texts = (tree: ReactTestRenderer) => tree.root.findAllByType(Text).map((t) => String(t.props.children));
 
-describe('FriendsPanel (BR-69)', () => {
+describe('FriendsPanel (BR-60)', () => {
   beforeEach(() => {
     jest.restoreAllMocks();
     jest.spyOn(watchRoomService, 'friends').mockResolvedValue(ok(friendships));

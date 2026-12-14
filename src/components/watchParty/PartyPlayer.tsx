@@ -58,9 +58,9 @@ export function syncTarget(sync: RoomSync, now = Date.now()): number | null {
 }
 
 /**
- * The shared screen of a watch room (BR-69, 13/11/2026): the room watches the Host's screen. The Host has the full
+ * The shared screen of a watch room (BR-60, 13/11/2026): the room watches the Host's screen. The Host has the full
  * controls (play, ±10 s, seek bar, quality, speed) and every action reaches the room; members follow the Host's clock,
- * quality and speed and only pick their own subtitles. The AI label stays on top the whole time (BR-10, mandatory).
+ * quality and speed and only pick their own subtitles. The AI label stays on top the whole time (BR-35, mandatory).
  */
 export function PartyPlayer(props: PartyPlayerProps) {
   const { session, isHost, sync, subtitles, audioLabel, onHostAction, onEnded } = props;
@@ -186,7 +186,7 @@ export function PartyPlayer(props: PartyPlayerProps) {
             </View>
           </View>
         ) : null}
-        {/* Last child: above the video and the controls (BR-10). */}
+        {/* Last child: above the video and the controls (BR-35). */}
         <AiLabelOverlay text={session.aiLabel?.text} />
       </View>
       <PlayerSettingsSheet

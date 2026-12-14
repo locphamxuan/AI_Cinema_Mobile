@@ -11,7 +11,7 @@ const thisDevice = async () => ({ headers: { 'X-Device-Id': await deviceKey() } 
 const F = API_ROUTES.FRIENDS;
 
 /**
- * BR-69 Watch Party over REST. A running Monthly plan and episode entitlement are both required; the BE remains
+ * BR-60 Watch Party over REST. A running Monthly plan and episode entitlement are both required; the BE remains
  * authoritative. The live sync runs on the `/watch` socket (useWatchRoomSocket).
  */
 export const watchRoomService = {
@@ -33,11 +33,10 @@ export const watchRoomService = {
     ),
 
   friends: (): Promise<ApiResponse<Friendship[]>> => apiClient.get<Friendship[]>(F.LIST),
-  addFriend: (receiverId: string) => apiClient.post<Friendship>(F.LIST, { receiverId }),
   /** A member usually knows a friend's email, not their id. */
   addFriendByEmail: (email: string) => apiClient.post<Friendship>(F.LIST, { receiverEmail: email.trim() }),
   respond: (friendshipId: string, accept: boolean) => apiClient.post<Friendship>(F.RESPOND(friendshipId), { accept }),
-  /** Blocks a member: they cannot invite you or see your rooms (BR-69). */
+  /** Blocks a member: they cannot invite you or see your rooms (BR-60). */
   block: (friendId: string) => apiClient.post<Friendship>(F.BLOCK(friendId), {}),
   /** Lifts a block you set; the friendship is gone and either side may send a new request. */
   unblock: (friendId: string) => apiClient.delete<boolean>(F.BLOCK(friendId)),

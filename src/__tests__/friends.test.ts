@@ -14,7 +14,7 @@ const row = (over: Partial<Friendship>): Friendship => ({
 
 afterEach(() => jest.restoreAllMocks());
 
-describe('friend groups (BR-69)', () => {
+describe('friend groups (BR-60)', () => {
   it('splits friends, requests and the blocks this member set', () => {
     const rows = [
       row({ id: 'a', friend: { id: 'u-a', fullName: 'A' } }),

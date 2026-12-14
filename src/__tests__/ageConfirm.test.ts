@@ -1,6 +1,6 @@
 import { authFormError, calculateAgeYears, formatDobDisplay, isAtLeast18, normalizeDateOfBirth } from '../lib/authForm';
 
-describe('age confirmation helpers (BR-54)', () => {
+describe('age confirmation helpers (BR-48)', () => {
   const refDate = new Date(2026, 10, 10); // 2026-11-10
 
   it('normalizes both YYYY-MM-DD and Vietnamese DD/MM/YYYY formats', () => {

@@ -131,7 +131,7 @@ describe('StatementList', () => {
   });
 });
 
-describe('AI label on the player (BR-10)', () => {
+describe('AI label on the player (BR-35)', () => {
   const overlayText = (root: ReactTestRenderer) =>
     root.root.findAll((n) => n.props.testID === 'ai-label-overlay', { deep: true })[0];
   const textOf = (node: ReturnType<typeof overlayText>) =>
@@ -151,12 +151,12 @@ describe('AI label on the player (BR-10)', () => {
   });
 });
 
-describe('AI label in a watch room (BR-10)', () => {
+describe('AI label in a watch room (BR-35)', () => {
   const session: StreamingSession = {
     sessionId: 's1',
     episodeId: 'e1',
     movieId: 'm1',
-    accessType: 'FREE' as StreamingSession['accessType'],
+    accessType: 'COIN_UNLOCK' as StreamingSession['accessType'],
     status: 'ACTIVE',
     stream: { masterUrl: 'https://cdn/master.m3u8', qualities: [], durationSeconds: 600 },
     aiLabel: null,

@@ -10,7 +10,6 @@ import type {
   PurchaseResult,
   SubscriptionActivation,
   SubscriptionIntent,
-  SubscriptionCycleView,
 } from '../types/episodeAccess';
 
 const once = (key: string) => ({ headers: { 'Idempotency-Key': key } });
@@ -56,11 +55,6 @@ class EpisodeAccessService {
     return apiClient.get<MySubscription | null>(API_ROUTES.SUBSCRIPTION.MINE);
   }
 
-  /** GET /subscriptions/:id/cycles - billing history, including unsuccessful renewal attempts. */
-  getSubscriptionCycles(subscriptionId: string): Promise<ApiResponse<SubscriptionCycleView[]>> {
-    return apiClient.get<SubscriptionCycleView[]>(API_ROUTES.SUBSCRIPTION.CYCLES(subscriptionId));
-  }
-
   /**
    * Joining is two calls: POST /subscriptions quotes a PENDING intent, then /activate takes the
    * Coins. A wallet short of Coins answers 422 on the second call and the intent stays PENDING.
@@ -71,7 +65,7 @@ class EpisodeAccessService {
     return apiClient.post<SubscriptionActivation>(API_ROUTES.SUBSCRIPTION.ACTIVATE(intent.data.id), {}, once(`${key}:pay`));
   }
 
-  /** Stops or resumes auto-renew; stopping is refused once the cancel window has closed (BR-30). */
+  /** Stops or resumes auto-renew; stopping is refused once the cancel window has closed (BR-27). */
   setAutoRenew(subscriptionId: string, on: boolean): Promise<ApiResponse<AutoRenewState>> {
     const route = on ? API_ROUTES.SUBSCRIPTION.RESUME_RENEW : API_ROUTES.SUBSCRIPTION.CANCEL_RENEW;
     return apiClient.post<AutoRenewState>(route(subscriptionId), {});

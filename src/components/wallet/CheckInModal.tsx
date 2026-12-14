@@ -30,7 +30,7 @@ export function ladderDays(status: DailyRewardStatus | null, claimedDay?: number
   });
 }
 
-/** BR-05: daily check-in pays bonus Coins only; the milestone day of the ladder also grants a spin (BR-09). */
+/** BR-04: daily check-in pays bonus Coins only; the milestone day of the ladder also grants a spin (BR-07). */
 export const CheckInModal: React.FC = () => {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
@@ -85,7 +85,7 @@ export const CheckInModal: React.FC = () => {
     setRewardSpinOpen(true);
   };
 
-  // One claim per tap burst (BR-08): a second tap in the same frame still sees `busy` false.
+  // One claim per tap burst (BR-06): a second tap in the same frame still sees `busy` false.
   const claiming = useRef(false);
   const handleClaim = async () => {
     if (claiming.current) return;
@@ -186,7 +186,7 @@ export const CheckInModal: React.FC = () => {
 
         {doneToday && dailyReward ? <NextCheckIn /> : null}
 
-        {/* Always reachable: with no spin the wheel opens as a preview of the prizes the Admin set (BR-09). */}
+        {/* Always reachable: with no spin the wheel opens as a preview of the prizes the Admin set (BR-07). */}
         <Button
           label={spins > 0 ? `Quay thưởng (còn ${spins} lượt)` : 'Xem vòng quay'}
           icon="gift-outline"

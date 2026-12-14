@@ -57,7 +57,7 @@ describe('ST-MOB-33 Unlock and plan refusals', () => {
     expect(api.called('POST /subscriptions')).toHaveLength(0);
   });
 
-  it('ST-MOB-33 sends no cancel past the 24 h mark (BR-05)', async () => {
+  it('ST-MOB-33 sends no cancel past the 24 h mark (BR-27)', async () => {
     await signIn();
     accountRoutes({ subscription: activePlan({ currentPeriodEnd: hoursFromNow(5), cancelDeadline: hoursFromNow(-19) }) });
     api.on('GET /membership-plans', ok([monthlyPlan]));

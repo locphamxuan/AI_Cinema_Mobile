@@ -83,7 +83,7 @@ describe('sign-in on the store', () => {
     expect(await storage.getString(STORAGE_KEYS.AUTH_TOKEN, '')).toBe('access');
   });
 
-  it('keeps a new phone on the sign-in screen when the plan has no device slot left (BR-34)', async () => {
+  it('keeps a new phone on the sign-in screen when the plan has no device slot left (BR-29)', async () => {
     routeFetch({
       'POST /auth/login': session('MEMBER'),
       'POST /devices': {
@@ -100,7 +100,7 @@ describe('sign-in on the store', () => {
     expect(await storage.getString(STORAGE_KEYS.AUTH_TOKEN, '')).toBe('');
   });
 
-  it('keeps a new phone signed out when the account added too many new phones in 30 days (BR-34)', async () => {
+  it('keeps a new phone signed out when the account added too many new phones in 30 days (BR-29)', async () => {
     routeFetch({
       'POST /auth/login': session('MEMBER'),
       'POST /devices': {

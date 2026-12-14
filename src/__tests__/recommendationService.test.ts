@@ -1,7 +1,7 @@
 import { recommendationService } from '../services/recommendationService';
 import { apiClient } from '../services/apiClient';
 
-describe('recommendationService (BR-68, real BE data)', () => {
+describe('recommendationService (BR-59, real BE data)', () => {
   beforeEach(() => jest.restoreAllMocks());
 
   it('maps the BE rows to movie cards without the AI reason line', async () => {

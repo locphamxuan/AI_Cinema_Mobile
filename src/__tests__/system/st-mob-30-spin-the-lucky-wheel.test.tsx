@@ -19,7 +19,7 @@ describe('ST-MOB-30 Spin the lucky wheel', () => {
 
     expect(screen.getByText('+20 Xu thưởng')).toBeOnTheScreen();
     expect(screen.getByText('+50 Xu thưởng')).toBeOnTheScreen();
-    expect(screen.getByText('Gói Tháng 30 ngày')).toBeOnTheScreen();
+    expect(screen.getByText('+100 Xu thưởng')).toBeOnTheScreen();
     expect(screen.queryByText(/%/)).toBeNull();
     const hub = screen.getByRole('button', { name: 'Chưa có lượt quay' });
     expect(hub).toBeDisabled();

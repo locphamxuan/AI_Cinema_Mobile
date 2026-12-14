@@ -6,13 +6,11 @@ export const sharedColors = {
   // `ruby` is the app-wide accent token; it is MultiShorts pink, not red.
   ruby: '#FF3D7F',
   rubyDark: '#E0245E',
-  rubyLight: '#FF6B9A',
   rubySoft: 'rgba(255, 61, 127, 0.14)',
   /** Main call to action (Nạp Coin, Đăng ký gói). */
   accentGradient: ['#FF5A8E', '#F0266A'] as [string, string],
   /** Tag text, e.g. the first genre of a ranked film. */
   neon: '#FF7A45',
-  neonSoft: 'rgba(255, 122, 69, 0.14)',
   coin: '#F5B90B',
   coinSoft: 'rgba(245, 185, 11, 0.14)',
   /** Green "Mới" badge, money received, a check-in done. */

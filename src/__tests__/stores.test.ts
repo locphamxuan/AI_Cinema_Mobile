@@ -177,7 +177,7 @@ describe('ui store', () => {
 });
 
 describe('start-up', () => {
-  it('a guest reads only the catalog', async () => {
+  it('a signed-out viewer reads only the catalog', async () => {
     const fetchMock = routeFetch({ 'GET /movies': { body: [{ id: 'm1', title: 'A' }] } });
 
     await loadInitialData();

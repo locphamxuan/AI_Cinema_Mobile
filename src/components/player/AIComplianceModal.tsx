@@ -10,7 +10,7 @@ export const DEFAULT_AI_LABEL = 'Nội dung được tạo bởi AI';
 interface AIComplianceModalProps {
   visible: boolean;
   onClose: () => void;
-  /** The label the episodes carry on screen (BR-10); the default text when the BE sends none. */
+  /** The label the episodes carry on screen (BR-35); the default text when the BE sends none. */
   aiLabel?: string | null;
   ageRating?: string;
 }

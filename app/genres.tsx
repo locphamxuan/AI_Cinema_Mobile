@@ -51,7 +51,7 @@ export default function GenrePickerScreen() {
     return () => sub.remove();
   }, []);
 
-  // Signed out meanwhile (another device, an expired session): a Guest never sees the picker.
+  // Signed out meanwhile (another device, an expired session): a signed-out viewer never sees the picker.
   React.useEffect(() => {
     if (!isAuthenticated) router.replace('/');
   }, [isAuthenticated, router]);

@@ -37,7 +37,7 @@ export async function onDeviceSignedOut(event: { deviceKey?: string; byAdmin?: b
 }
 
 /**
- * Registers this phone on the account right after sign-in or app start (BR-34), so every phone of the account shows
+ * Registers this phone on the account right after sign-in or app start (BR-29), so every phone of the account shows
  * in "Thiết bị của tôi" from the start. A removed phone is signed out; one over the plan's limit is told so.
  */
 export async function registerThisDevice(): Promise<void> {

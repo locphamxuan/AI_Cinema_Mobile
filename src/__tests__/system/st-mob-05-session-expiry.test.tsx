@@ -5,7 +5,7 @@ import MovieDetailScreen from '../../../app/movie/[id]';
 import { useSessionStore } from '../../store';
 
 describe('ST-MOB-05 Session expiry', () => {
-  it('ST-MOB-05 refreshes an expired access token before opening a locked episode, so the member is not read as a Guest (D-18)', async () => {
+  it('ST-MOB-05 refreshes an expired access token before opening a locked episode, so the member is not read as a signed-out viewer (D-18)', async () => {
     const fresh = accessToken(900);
     await signIn(undefined, accessToken(-60));
     api.on('POST /auth/refresh', ok({ accessToken: fresh, refreshToken: 'refresh-2' }));
@@ -19,7 +19,7 @@ describe('ST-MOB-05 Session expiry', () => {
     await fireEvent.press(screen.getByLabelText(/^Tập 3/));
     await settle();
 
-    // The BE reads an expired token on this public route as a Guest: the refresh must come first.
+    // The BE reads an expired token on this public route as a signed-out viewer: the refresh must come first.
     const refresh = api.calls.findIndex((c) => c.path === '/auth/refresh');
     const access = api.calls.findIndex((c) => c.path === '/episodes/ep-3/access');
     expect(refresh).toBeGreaterThanOrEqual(0);

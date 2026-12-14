@@ -13,7 +13,7 @@ interface MovieSectionProps {
   highlight?: boolean;
 }
 
-/** A titled group of movies (BR-68), three a row going down the page. Renders nothing when empty. */
+/** A titled group of movies (BR-59), three a row going down the page. Renders nothing when empty. */
 export function MovieSection({ title, caption, movies, onMoviePress, highlight = false }: MovieSectionProps) {
   const { colors } = useTheme();
   if (movies.length === 0) return null;

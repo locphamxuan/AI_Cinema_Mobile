@@ -11,7 +11,7 @@ const PLAYLIST = [
   'renditions/720p/index.m3u8?s=s1&exp=9&sig=x',
 ].join('\n');
 
-describe('watch room quality (BR-69, the Host picks for the room)', () => {
+describe('watch room quality (BR-60, the Host picks for the room)', () => {
   it('lists the renditions highest first, with their signed URLs resolved against the master', () => {
     const list = parseMasterPlaylist(PLAYLIST, MASTER);
     expect(list.map((r) => r.label)).toEqual(['1080p', '720p', '480p']);

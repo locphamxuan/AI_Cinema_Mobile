@@ -20,7 +20,7 @@ describe('ST-MOB-13 Resume and next episode', () => {
     await settle();
     expect(api.called('POST /playback/sessions/s-ep-1/complete')).toHaveLength(1);
 
-    api.on('GET /episodes/ep-2/access', ok(granted('ep-2', 'FREE')));
+    api.on('GET /episodes/ep-2/access', ok(granted('ep-2', 'PLAN')));
     api.on('POST /playback/sessions', ok(streamingSession('ep-2'), 201));
     const before = api.calls.length;
     await fireEvent.press(screen.getByLabelText(/^Tập 2/));

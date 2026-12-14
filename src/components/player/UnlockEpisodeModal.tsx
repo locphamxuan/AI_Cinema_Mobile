@@ -19,7 +19,7 @@ interface UnlockEpisodeModalProps {
   onUnlocked: (episode: Episode) => void;
 }
 
-/** Main Coins pay first, bonus Coins cover the rest (BR-01); shown before the member confirms. */
+/** Main Coins pay first, bonus Coins cover the rest (BR-24); shown before the member confirms. */
 export function splitPrice(price: number, mainCoin: number) {
   const main = Math.min(mainCoin, price);
   return { main, bonus: price - main };
@@ -37,7 +37,7 @@ export const UnlockEpisodeModal: React.FC<UnlockEpisodeModalProps> = ({ locked, 
   // The wallet changed since the BE quoted (spent on another device): the sheet turns to topping up.
   const [shortNow, setShortNow] = useState<string | null>(null);
   // A ref, not state: a second tap in the same frame sees the first one at once, and both share one key, so the
-  // purchase is sent and charged once (BR-01). A retry after a failure reuses the key too.
+  // purchase is sent and charged once (BR-05). A retry after a failure reuses the key too.
   const inFlight = useRef(false);
   const key = useRef({ episodeId: '', value: '' });
 

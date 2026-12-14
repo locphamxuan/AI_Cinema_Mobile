@@ -41,7 +41,7 @@ afterEach(() => {
   useUiStore.setState({ pendingPurchase: null, resumePurchase: null, isTopUpModalOpen: false });
 });
 
-describe('purchase intent across a top-up (BR-01)', () => {
+describe('purchase intent across a top-up (BR-08)', () => {
   it('remembers the episode when the wallet is short and asks the BE again after a PAID top-up', async () => {
     const check = jest
       .spyOn(episodeAccessService, 'checkAccess')

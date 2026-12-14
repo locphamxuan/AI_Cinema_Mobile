@@ -10,7 +10,7 @@ import { formatRoomCodeInput, ROOM_CAPACITY } from '../../src/lib/roomEvents';
 import { useTheme } from '../../src/theme';
 import { styles } from '../../src/styles/screens/watchParty.styles';
 
-/** BR-69 — join a friend's watch room with the code they shared. */
+/** BR-60 — join a friend's watch room with the code they shared. */
 export default function JoinWatchPartyScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();

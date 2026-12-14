@@ -33,7 +33,7 @@ interface EpisodePlayerProps {
   /** The streaming session the stream belongs to: heartbeat and the resume point. */
   session?: StreamingSession;
   posterUrl: string;
-  /** AI label text that stays on the picture while the video plays (BR-10). */
+  /** AI label text that stays on the picture while the video plays (BR-35). */
   aiLabel: string | null;
   checking: boolean;
   onRequestPlay: () => void;
