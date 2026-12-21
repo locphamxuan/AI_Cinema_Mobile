@@ -247,6 +247,21 @@ class ApiClient {
     }
   }
 
+  /**
+   * A plain-text body (a WebVTT file) read with the member's token, refreshed once on a 401; null when it cannot be
+   * read. 21/12/2026: subtitles were fetched without a token after the BE made every catalog route sign-in only.
+   */
+  public async getText(endpoint: string): Promise<string | null> {
+    const read = async () => fetch(this.buildUrl(endpoint), { headers: await this.getAuthHeaders() });
+    try {
+      let response = await read();
+      if (response.status === 401 && (await this.refreshSession())) response = await read();
+      return response.ok ? await response.text() : null;
+    } catch {
+      return null;
+    }
+  }
+
   public get<T>(endpoint: string, options?: RequestOptions) {
     return this.request<T>(endpoint, { ...options, method: 'GET' });
   }

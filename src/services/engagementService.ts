@@ -20,12 +20,5 @@ export const engagementService = {
   /** Counts a play once it started; the BE ignores a restart within 30 minutes. */
   recordView: (episodeId: string) => apiClient.post<{ counted: boolean; viewCount: number }>(API_ROUTES.MOVIES.VIEWS(episodeId)),
   /** The WebVTT of a track, or null when it cannot be read. */
-  async subtitleText(subtitleId: string): Promise<string | null> {
-    try {
-      const response = await fetch(`${apiClient.getBaseUrl()}${API_ROUTES.MOVIES.SUBTITLE(subtitleId)}`);
-      return response.ok ? await response.text() : null;
-    } catch {
-      return null;
-    }
-  },
+  subtitleText: (subtitleId: string): Promise<string | null> => apiClient.getText(API_ROUTES.MOVIES.SUBTITLE(subtitleId)),
 };
